@@ -1,0 +1,588 @@
+// Better Firefly theme.
+//
+// Maps the --bf-* tokens onto Bootstrap 5 and AdminLTE 4, then reshapes
+// the shared components (boxes, buttons, fields, tables, chips, bars,
+// sidebar). Loaded last from app.scss, so it wins over upstream styles
+// without editing them. Page layouts are not touched here.
+
+@use "tokens";
+
+// ---------------------------------------------------------------------------
+// Bootstrap colour, type and shape variables
+// ---------------------------------------------------------------------------
+// Same selectors as Bootstrap's own, so these win by coming later. The
+// tokens switch per mode, so one block serves light and dark.
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+    --bs-font-sans-serif: var(--bf-font);
+    --bs-body-font-family: var(--bf-font);
+    --bs-body-bg: var(--bf-surface);
+    --bs-body-bg-rgb: var(--bf-surface-rgb);
+    --bs-body-color: var(--bf-text);
+    --bs-body-color-rgb: var(--bf-text-rgb);
+    --bs-emphasis-color: var(--bf-text);
+    --bs-emphasis-color-rgb: var(--bf-text-rgb);
+    --bs-heading-color: var(--bf-text);
+    --bs-secondary-color: var(--bf-muted);
+    --bs-secondary-bg: var(--bf-surface-2);
+    --bs-secondary-bg-rgb: var(--bf-surface-2-rgb);
+    --bs-tertiary-color: var(--bf-muted);
+    --bs-tertiary-bg: var(--bf-bg);
+    --bs-tertiary-bg-rgb: var(--bf-bg-rgb);
+    --bs-border-color: var(--bf-border);
+    --bs-border-color-translucent: var(--bf-border);
+
+    --bs-primary: var(--bf-accent);
+    --bs-primary-rgb: var(--bf-accent-rgb);
+    --bs-primary-text-emphasis: var(--bf-accent);
+    --bs-primary-bg-subtle: var(--bf-accent-soft);
+    --bs-primary-border-subtle: var(--bf-accent);
+    --bs-info: var(--bf-accent);
+    --bs-info-rgb: var(--bf-accent-rgb);
+    --bs-info-text-emphasis: var(--bf-accent);
+    --bs-info-bg-subtle: var(--bf-accent-soft);
+    --bs-info-border-subtle: var(--bf-accent);
+    --bs-success: var(--bf-positive);
+    --bs-success-rgb: var(--bf-positive-rgb);
+    --bs-success-text-emphasis: var(--bf-positive);
+    --bs-success-bg-subtle: var(--bf-surface-2);
+    --bs-success-border-subtle: var(--bf-positive);
+    --bs-danger: var(--bf-negative);
+    --bs-danger-rgb: var(--bf-negative-rgb);
+    --bs-danger-text-emphasis: var(--bf-negative);
+    --bs-danger-bg-subtle: var(--bf-surface-2);
+    --bs-danger-border-subtle: var(--bf-negative);
+    --bs-warning: var(--bf-warning);
+    --bs-warning-rgb: var(--bf-warning-rgb);
+    --bs-warning-text-emphasis: var(--bf-warning);
+    --bs-warning-bg-subtle: var(--bf-surface-2);
+    --bs-warning-border-subtle: var(--bf-warning);
+
+    --bs-link-color: var(--bf-accent);
+    --bs-link-color-rgb: var(--bf-accent-rgb);
+    --bs-link-hover-color: var(--bf-accent-hover);
+    --bs-link-hover-color-rgb: var(--bf-accent-hover-rgb);
+    --bs-focus-ring-color: var(--bf-focus-colour);
+
+    --bs-border-radius: var(--bf-radius-field);
+    --bs-border-radius-sm: var(--bf-radius-field);
+    --bs-border-radius-lg: var(--bf-radius-control);
+    --bs-border-radius-pill: var(--bf-radius-pill);
+    // Flat: Bootstrap uses these in comma lists with focus rings, where
+    // "none" would void the whole rule, so they become empty shadows.
+    --bs-box-shadow: var(--bf-no-shadow);
+    --bs-box-shadow-sm: var(--bf-no-shadow);
+    --bs-box-shadow-lg: var(--bf-no-shadow);
+    --bs-box-shadow-inset: var(--bf-no-shadow);
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+// ---------------------------------------------------------------------------
+// Header and sidebar
+// ---------------------------------------------------------------------------
+// The layout marks these with Bootstrap's bg-body / bg-body-secondary
+// utilities, which use !important. Both sit on the page ground in the new
+// look, so they need !important too until the shell PR changes the markup.
+// The sign-in pages mark their ground the same way.
+.app-header.bg-body,
+.app-sidebar.bg-body-secondary,
+.login-page.bg-body-secondary {
+    background-color: var(--bf-bg) !important;
+}
+
+.app-sidebar {
+    border-right: var(--bf-line-width) solid var(--bf-border);
+}
+
+// AdminLTE sets these under [data-bs-theme="dark"] .app-sidebar; matching
+// that specificity lets one rule serve both modes.
+[data-bs-theme] .app-sidebar {
+    --lte-sidebar-color: var(--bf-text-2);
+    --lte-sidebar-hover-color: var(--bf-text);
+    --lte-sidebar-hover-bg: var(--bf-surface-2);
+    --lte-sidebar-active-color: var(--bf-text);
+    --lte-sidebar-menu-active-color: var(--bf-text);
+    --lte-sidebar-menu-active-bg: var(--bf-surface-2);
+    --lte-sidebar-submenu-bg: transparent;
+    --lte-sidebar-submenu-color: var(--bf-text-2);
+    --lte-sidebar-submenu-hover-color: var(--bf-text);
+    --lte-sidebar-submenu-hover-bg: var(--bf-surface-2);
+    --lte-sidebar-submenu-active-color: var(--bf-text);
+    --lte-sidebar-submenu-active-bg: var(--bf-surface-2);
+    --lte-sidebar-header-color: var(--bf-muted);
+}
+
+.app-sidebar .sidebar-menu .nav-link {
+    border-radius: var(--bf-radius-field);
+}
+
+.app-sidebar .sidebar-menu .nav-link.active {
+    font-weight: var(--bf-label-weight);
+}
+
+// ---------------------------------------------------------------------------
+// Status colours on chips, highlights and coloured boxes
+// ---------------------------------------------------------------------------
+// Bootstrap and AdminLTE bake the upstream palette into these at compile
+// time, so each status name is pointed back at its token.
+$status-tokens: (
+    "primary": "accent",
+    "info": "accent",
+    "success": "positive",
+    "danger": "negative",
+    "warning": "warning",
+);
+
+@each $name, $token in $status-tokens {
+    .text-bg-#{$name} {
+        color: var(--bf-on-accent) !important;
+        background-color: var(--bf-#{$token}) !important;
+    }
+
+    .card-#{$name} {
+        --lte-card-variant-bg: var(--bf-#{$token});
+        --lte-card-variant-bg-rgb: var(--bf-#{$token}-rgb);
+        --lte-card-variant-color: var(--bf-on-accent);
+        --lte-card-variant-color-rgb: var(--bf-on-accent-rgb);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Boxes (Bootstrap cards)
+// ---------------------------------------------------------------------------
+.card {
+    --bs-card-bg: var(--bf-surface);
+    --bs-card-border-radius: var(--bf-radius-box);
+    --bs-card-inner-border-radius: calc(var(--bf-radius-box) - var(--bf-line-width));
+    --bs-card-spacer-y: var(--bf-box-pad);
+    --bs-card-spacer-x: var(--bf-box-pad);
+    --bs-card-cap-bg: transparent;
+    // AdminLTE draws card shadows with a fixed value, not --bs-box-shadow.
+    box-shadow: none;
+}
+
+// AdminLTE paints a thick coloured top edge on outlined cards; boxes keep
+// one even border instead, and a status box (card-danger and the like)
+// colours its heading rule.
+.card.card-outline {
+    border-top-width: var(--bs-card-border-width);
+    border-top-color: var(--bs-card-border-color);
+}
+
+.card.card-outline > .card-header {
+    border-bottom-color: var(--lte-card-variant-bg, var(--bf-rule));
+}
+
+// Every box in the content area gets the same gap below it, whatever
+// margin utility (or none) the upstream view gave it.
+.app-content .card {
+    margin-bottom: var(--bf-gap) !important;
+}
+
+// Box heading: small uppercase label over a strong rule, inset to the
+// box's padding so the rule lines up with the content below.
+// AdminLTE sets a fixed header padding, so it is replaced outright.
+.card > .card-header {
+    margin: 0 var(--bf-box-pad);
+    padding: var(--bf-box-pad) 0 var(--bf-box-head-gap);
+    border-bottom: var(--bf-rule-width) solid var(--bf-rule);
+}
+
+.card > .card-header > .card-tools {
+    margin-right: 0;
+}
+
+// A collapsed box shows only its heading, so it drops the rule.
+.card.collapsed-card > .card-header {
+    padding-bottom: var(--bf-box-pad);
+    border-bottom: 0;
+}
+
+.card > .card-header .card-title {
+    margin: 0;
+    font-size: var(--bf-label-size);
+    font-weight: var(--bf-label-weight);
+    font-stretch: var(--bf-label-stretch);
+    letter-spacing: var(--bf-label-tracking);
+    text-transform: uppercase;
+    color: var(--bf-text-2);
+}
+
+.card > .card-header .card-title a {
+    color: inherit;
+}
+
+.card > .card-header .card-title a:hover {
+    color: var(--bf-accent);
+}
+
+.card > .card-footer {
+    margin: 0 var(--bf-box-pad);
+    padding: var(--bf-box-foot-gap) 0 var(--bf-box-pad);
+    border-top: var(--bf-line-width) solid var(--bf-border);
+}
+
+// Tables that fill a padding-less box body: indent the outer cells so rows
+// line up with the inset box heading.
+.card > .card-body.p-0 .table > :not(caption) > * > :first-child {
+    padding-left: var(--bf-box-pad);
+}
+
+.card > .card-body.p-0 .table > :not(caption) > * > :last-child {
+    padding-right: var(--bf-box-pad);
+}
+
+// The last row of an edge-to-edge table sits in the box's rounded corners,
+// so its hover and stripe backgrounds follow them.
+.card > .card-body.p-0:last-child .table > :last-child > tr:last-child > :first-child {
+    border-bottom-left-radius: var(--bs-card-inner-border-radius);
+}
+
+.card > .card-body.p-0:last-child .table > :last-child > tr:last-child > :last-child {
+    border-bottom-right-radius: var(--bs-card-inner-border-radius);
+}
+
+// Sign-in pages: AdminLTE paints a square body over the rounded box and
+// uses its own padding and field-group corners.
+.login-card-body,
+.register-card-body {
+    padding: var(--bf-box-pad);
+    background-color: transparent;
+}
+
+.login-card-body .input-group .input-group-text,
+.register-card-body .input-group .input-group-text {
+    border-radius: 0;
+}
+
+.login-card-body .input-group > :last-child.input-group-text,
+.register-card-body .input-group > :last-child.input-group-text,
+.login-card-body .input-group > :last-child > .input-group-text,
+.register-card-body .input-group > :last-child > .input-group-text {
+    border-top-right-radius: var(--bs-border-radius);
+    border-bottom-right-radius: var(--bs-border-radius);
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+.btn {
+    --bs-btn-font-weight: var(--bf-button-weight);
+    --bs-btn-border-radius: var(--bf-radius-control);
+    --bs-btn-padding-x: var(--bf-button-pad-x);
+    --bs-btn-padding-y: var(--bf-button-pad-y);
+    --bs-btn-focus-box-shadow: var(--bf-focus-ring);
+    --bs-btn-box-shadow: var(--bf-no-shadow);
+    --bs-btn-active-shadow: var(--bf-no-shadow);
+}
+
+// The sizes below come after .btn so they keep winning, as in Bootstrap.
+.btn-sm,
+.btn-group-sm > .btn {
+    --bs-btn-border-radius: var(--bf-radius-field);
+    --bs-btn-padding-x: var(--bf-button-pad-x-sm);
+    --bs-btn-padding-y: var(--bf-button-pad-y-sm);
+}
+
+.btn-lg,
+.btn-group-lg > .btn {
+    --bs-btn-border-radius: var(--bf-radius-control);
+    --bs-btn-padding-x: var(--bf-button-pad-x-lg);
+    --bs-btn-padding-y: var(--bf-button-pad-y-lg);
+}
+
+// AdminLTE's small icon buttons in box headings keep their own size.
+.btn-tool {
+    --bs-btn-padding-x: var(--bf-tool-pad-x);
+    --bs-btn-padding-y: var(--bf-tool-pad-y);
+    --bs-btn-border-radius: var(--bf-radius-field);
+}
+
+// Icon buttons in a heading reach a little past the title's line height,
+// so they pull in to keep the heading the same height as the others.
+.card > .card-header .btn-tool {
+    margin-block: var(--bf-tool-pull);
+}
+
+.btn-link {
+    --bs-btn-font-weight: var(--bf-text-weight);
+}
+
+@mixin solid-button($bg, $bg-hover, $text) {
+    --bs-btn-color: #{$text};
+    --bs-btn-bg: #{$bg};
+    --bs-btn-border-color: #{$bg};
+    --bs-btn-hover-color: #{$text};
+    --bs-btn-hover-bg: #{$bg-hover};
+    --bs-btn-hover-border-color: #{$bg-hover};
+    --bs-btn-active-color: #{$text};
+    --bs-btn-active-bg: #{$bg-hover};
+    --bs-btn-active-border-color: #{$bg-hover};
+    --bs-btn-disabled-color: #{$text};
+    --bs-btn-disabled-bg: #{$bg};
+    --bs-btn-disabled-border-color: #{$bg};
+}
+
+@mixin outline-button($color) {
+    --bs-btn-color: #{$color};
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--bf-border);
+    --bs-btn-hover-color: #{$color};
+    --bs-btn-hover-bg: var(--bf-surface-2);
+    --bs-btn-hover-border-color: var(--bf-border);
+    --bs-btn-active-color: #{$color};
+    --bs-btn-active-bg: var(--bf-surface-2);
+    --bs-btn-active-border-color: var(--bf-border);
+    --bs-btn-disabled-color: var(--bf-muted);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: var(--bf-border);
+}
+
+// Variant selectors carry [data-bs-theme] to match AdminLTE's dark-mode
+// outline-button rules, which would otherwise win on specificity.
+//
+// Only the main action is filled. Upstream marks a form's main action
+// (store, update, submit, sign in) with either btn-primary or btn-success,
+// so both get the one filled accent style.
+[data-bs-theme] .btn-primary,
+[data-bs-theme] .btn-success {
+    @include solid-button(var(--bf-accent), var(--bf-accent-hover), var(--bf-on-accent));
+}
+
+// Every other kind of button is a quiet outline that only colours its text.
+[data-bs-theme] .btn-outline-success {
+    @include outline-button(var(--bf-positive));
+}
+
+[data-bs-theme] .btn-danger,
+[data-bs-theme] .btn-outline-danger {
+    @include outline-button(var(--bf-negative));
+}
+
+[data-bs-theme] .btn-warning,
+[data-bs-theme] .btn-outline-warning {
+    @include outline-button(var(--bf-warning));
+}
+
+[data-bs-theme] .btn-info,
+[data-bs-theme] .btn-outline-info,
+[data-bs-theme] .btn-outline-primary {
+    @include outline-button(var(--bf-accent));
+}
+
+[data-bs-theme] .btn-secondary,
+[data-bs-theme] .btn-outline-secondary {
+    @include outline-button(var(--bf-text-2));
+}
+
+// Upstream fixes a dark-mode text colour on these two with a selector
+// that beats Bootstrap's :disabled rule, so the disabled colour is
+// restated here. Hover and active use the same colour as at rest.
+html[data-bs-theme="dark"] .btn-outline-secondary {
+    color: var(--bs-btn-color);
+}
+
+html[data-bs-theme="dark"] .btn-outline-success {
+    color: var(--bs-btn-color) !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-secondary:disabled,
+html[data-bs-theme="dark"] .btn-outline-secondary.disabled {
+    color: var(--bs-btn-disabled-color);
+}
+
+html[data-bs-theme="dark"] .btn-outline-success:disabled,
+html[data-bs-theme="dark"] .btn-outline-success.disabled {
+    color: var(--bs-btn-disabled-color) !important;
+}
+
+// Some upstream buttons add text-white, which would vanish on an outline
+// button and fight the token text colour on a filled one.
+.btn.text-white {
+    color: var(--bs-btn-color) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Fields
+// ---------------------------------------------------------------------------
+.form-control,
+.form-select,
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--bf-bg);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--bf-accent);
+    box-shadow: var(--bf-focus-ring);
+}
+
+.form-check-input:checked,
+.form-check-input[type="checkbox"]:indeterminate {
+    background-color: var(--bf-accent);
+    border-color: var(--bf-accent);
+}
+
+.input-group-text {
+    background-color: var(--bf-surface-2);
+}
+
+// ---------------------------------------------------------------------------
+// Chips and bars
+// ---------------------------------------------------------------------------
+.badge {
+    --bs-badge-border-radius: var(--bf-radius-pill);
+    --bs-badge-font-weight: var(--bf-label-weight);
+    --bs-badge-padding-y: var(--bf-chip-pad-y);
+    --bs-badge-padding-x: var(--bf-chip-pad-x);
+}
+
+// .progress clips its bars, so a pill-shaped track is enough. In a stacked
+// bar only the outer track is rounded, so segments meet edge to edge.
+
+.progress,
+.progress-stacked {
+    --bs-progress-bg: var(--bf-track);
+    --bs-progress-bar-bg: var(--bf-accent);
+    --bs-progress-border-radius: var(--bf-radius-pill);
+}
+
+// AdminLTE fixes the track's corner at 1px, so it reads the variable again.
+.progress,
+.progress-stacked {
+    border-radius: var(--bs-progress-border-radius);
+}
+
+.progress-stacked > .progress {
+    --bs-progress-border-radius: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--bf-text-2);
+    --bs-table-border-color: var(--bf-border);
+    --bs-table-hover-bg: var(--bf-surface-2);
+    --bs-table-hover-color: var(--bf-text);
+    --bs-table-striped-bg: var(--bf-surface-2);
+}
+
+// Bootstrap writes cell padding as fixed values, not variables.
+.table > :not(caption) > * > * {
+    padding: var(--bf-cell-pad-y) var(--bf-cell-pad-x);
+}
+
+.table-sm > :not(caption) > * > * {
+    padding: var(--bf-cell-pad-y-sm) var(--bf-cell-pad-x);
+}
+
+.table > thead th {
+    font-size: var(--bf-label-size);
+    font-weight: var(--bf-label-weight);
+    color: var(--bf-muted);
+    border-bottom-width: var(--bf-line-width);
+}
+
+.table td,
+.table th {
+    font-variant-numeric: tabular-nums;
+}
+
+// ---------------------------------------------------------------------------
+// Menus, dialogs, alerts
+// ---------------------------------------------------------------------------
+.dropdown-menu {
+    --bs-dropdown-bg: var(--bf-surface);
+    --bs-dropdown-border-color: var(--bf-border);
+    --bs-dropdown-border-radius: var(--bf-radius-control);
+    --bs-dropdown-link-hover-bg: var(--bf-surface-2);
+    --bs-dropdown-link-active-bg: var(--bf-accent-soft);
+    --bs-dropdown-link-active-color: var(--bf-text);
+    --bs-dropdown-padding-x: var(--bf-menu-pad);
+    --bs-dropdown-item-border-radius: var(--bf-radius-item);
+}
+
+.modal {
+    --bs-modal-bg: var(--bf-surface);
+    --bs-modal-border-radius: var(--bf-radius-box);
+    --bs-modal-inner-border-radius: calc(var(--bf-radius-box) - var(--bf-line-width));
+}
+
+.alert {
+    --bs-alert-border-radius: var(--bf-radius-control);
+}
+
+.btn-close {
+    --bs-btn-close-focus-shadow: var(--bf-focus-ring);
+}
+
+.nav-link:focus-visible {
+    box-shadow: var(--bf-focus-ring);
+}
+
+// ---------------------------------------------------------------------------
+// Lists, pagination, accordions
+// ---------------------------------------------------------------------------
+// Bootstrap bakes the upstream blue into these at compile time, so each
+// active and focus colour is set from the tokens.
+.pagination {
+    --bs-pagination-color: var(--bf-accent);
+    --bs-pagination-bg: var(--bf-surface);
+    --bs-pagination-border-color: var(--bf-border);
+    --bs-pagination-hover-color: var(--bf-accent-hover);
+    --bs-pagination-hover-bg: var(--bf-surface-2);
+    --bs-pagination-hover-border-color: var(--bf-border);
+    --bs-pagination-focus-color: var(--bf-accent-hover);
+    --bs-pagination-focus-bg: var(--bf-surface-2);
+    --bs-pagination-focus-box-shadow: var(--bf-focus-ring);
+    --bs-pagination-active-color: var(--bf-on-accent);
+    --bs-pagination-active-bg: var(--bf-accent);
+    --bs-pagination-active-border-color: var(--bf-accent);
+    --bs-pagination-border-radius: var(--bf-radius-field);
+}
+
+.list-group {
+    --bs-list-group-bg: transparent;
+    --bs-list-group-border-color: var(--bf-border);
+    --bs-list-group-border-radius: var(--bf-radius-control);
+    --bs-list-group-action-hover-bg: var(--bf-surface-2);
+    --bs-list-group-action-active-bg: var(--bf-surface-2);
+    --bs-list-group-active-color: var(--bf-text);
+    --bs-list-group-active-bg: var(--bf-accent-soft);
+    --bs-list-group-active-border-color: var(--bf-accent);
+}
+
+.accordion {
+    --bs-accordion-bg: var(--bf-surface);
+    --bs-accordion-border-color: var(--bf-border);
+    --bs-accordion-border-radius: var(--bf-radius-control);
+    --bs-accordion-inner-border-radius: calc(var(--bf-radius-control) - var(--bf-line-width));
+    --bs-accordion-btn-focus-box-shadow: var(--bf-focus-ring);
+    --bs-accordion-active-color: var(--bf-text);
+    --bs-accordion-active-bg: var(--bf-surface-2);
+}
+
+// ---------------------------------------------------------------------------
+// Money colours
+// ---------------------------------------------------------------------------
+// Upstream sets these per mode with !important; the tokens already switch
+// per mode, so one rule each replaces both.
+html[data-bs-theme] .money-negative {
+    color: var(--bf-negative) !important;
+}
+
+html[data-bs-theme] .money-positive {
+    color: var(--bf-positive) !important;
+}
+
+html[data-bs-theme] .money-transfer {
+    color: var(--bf-transfer) !important;
+}

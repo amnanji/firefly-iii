@@ -1,0 +1,120 @@
+// Better Firefly design tokens.
+//
+// One place for every colour, size and spacing value of the new look.
+// Light and dark each set the same colour names; shape, type and spacing
+// are shared. The rest of better/ reads these names, not raw values.
+
+@use "sass:color";
+@use "sass:math";
+
+// bg: page ground. surface: boxes. surface-2: selected nav item, hover
+// rows, input add-ons. rule: strong line under box titles. on-accent: text
+// on anything filled with a token colour.
+$light: (
+    "bg": #f0ede6,
+    "surface": #fcfbf8,
+    "surface-2": #e9e5db,
+    "border": #dcd7cb,
+    "rule": #1c1b18,
+    "text": #1c1b18,
+    "text-2": #3d3a33,
+    "muted": #6b665b,
+    "accent": #a8480c,
+    "accent-hover": #8f3d0a,
+    "accent-soft": #f6e6da,
+    "on-accent": #fcfbf8,
+    "positive": #1d5c4a,
+    "negative": #a3392a,
+    "warning": #8a5a00,
+    "transfer": #3d3a33,
+    "track": #e5e1d7,
+);
+
+$dark: (
+    "bg": #050505,
+    "surface": #111111,
+    "surface-2": #1a1a1a,
+    "border": #2a2a2a,
+    "rule": #ffffff,
+    "text": #ffffff,
+    "text-2": #e6e6e6,
+    "muted": #a6a6a6,
+    "accent": #ff8a1f,
+    "accent-hover": #ffa04d,
+    "accent-soft": #2b1a0a,
+    "on-accent": #050505,
+    "positive": #4ade80,
+    "negative": #ff5c7a,
+    "warning": #ffd23f,
+    "transfer": #e6e6e6,
+    "track": #262626,
+);
+
+// Bootstrap needs some colours as "r, g, b" as well, so every colour is
+// written both ways from the one value above.
+@mixin colour-tokens($colours) {
+    @each $name, $value in $colours {
+        --bf-#{$name}: #{$value};
+        --bf-#{$name}-rgb: #{math.round(color.channel($value, "red", $space: rgb))}, #{math.round(color.channel($value, "green", $space: rgb))}, #{math.round(color.channel($value, "blue", $space: rgb))};
+    }
+}
+
+:root,
+[data-bs-theme="light"] {
+    @include colour-tokens($light);
+}
+
+[data-bs-theme="dark"] {
+    @include colour-tokens($dark);
+}
+
+:root {
+    // Type
+    --bf-font: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+    --bf-label-size: 12px; // box titles, table headings
+    --bf-label-weight: 650;
+    --bf-label-stretch: 85%;
+    --bf-label-tracking: 0.07em;
+    --bf-text-weight: 400;
+    --bf-button-weight: 600;
+
+    // Lines
+    --bf-line-width: 1px;
+    --bf-rule-width: 2px;
+
+    // Corners
+    --bf-radius-box: 16px;
+    --bf-radius-control: 12px; // buttons, menus, alerts
+    --bf-radius-field: 10px; // inputs, small buttons, nav items
+    --bf-radius-item: 8px; // items inside menus
+    --bf-radius-pill: 999px; // chips, bars
+
+    // Spacing
+    --bf-gap: 24px; // between boxes
+    --bf-box-pad: 24px; // inside boxes
+    --bf-box-head-gap: 12px; // box title to its rule
+    --bf-box-foot-gap: 16px; // footer rule to its buttons
+    --bf-cell-pad-y: 11px;
+    --bf-cell-pad-x: 10px;
+    --bf-cell-pad-y-sm: 8px;
+    --bf-button-pad-y: 9px;
+    --bf-button-pad-x: 16px;
+    --bf-button-pad-y-sm: 5px;
+    --bf-button-pad-x-sm: 12px;
+    --bf-button-pad-y-lg: 12px;
+    --bf-button-pad-x-lg: 22px;
+    --bf-tool-pad-y: 0.25rem; // icon buttons in box headings
+    --bf-tool-pad-x: 0.5rem;
+    --bf-tool-pull: -0.5rem;
+    --bf-menu-pad: 4px;
+    --bf-chip-pad-y: 0.4em;
+    --bf-chip-pad-x: 0.75em;
+
+    // Shadows: none in the new look. Bootstrap mixes these into comma
+    // lists with focus rings, so an empty shadow stands in for "none".
+    --bf-no-shadow: 0 0 0 transparent;
+
+    // Focus
+    --bf-focus-colour: rgba(var(--bf-accent-rgb), 0.35);
+    --bf-focus-ring: 0 0 0 2px var(--bf-focus-colour);
+}

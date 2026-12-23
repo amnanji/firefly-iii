@@ -773,3 +773,7 @@ td.thirty th.thirty {
 //// hover buttons
 //
 //
+
+// Better Firefly: new look (fork only). Kept in its own folder and loaded
+// last so upstream styles above stay untouched.
+@import "better/index";

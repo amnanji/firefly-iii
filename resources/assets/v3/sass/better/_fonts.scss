@@ -1,0 +1,4 @@
+// Instrument Sans, self-hosted from the npm package (no request to Google).
+// The "standard" faces carry both weight (400-700) and width (75-100%), so
+// labels can use font-stretch.
+@use "@fontsource-variable/instrument-sans/standard.css";
