@@ -69,9 +69,12 @@
     --bs-border-radius-sm: var(--bf-radius-field);
     --bs-border-radius-lg: var(--bf-radius-control);
     --bs-border-radius-pill: var(--bf-radius-pill);
-    --bs-box-shadow: none;
-    --bs-box-shadow-sm: none;
-    --bs-box-shadow-lg: none;
+    // Flat: Bootstrap uses these in comma lists with focus rings, where
+    // "none" would void the whole rule, so they become empty shadows.
+    --bs-box-shadow: var(--bf-no-shadow);
+    --bs-box-shadow-sm: var(--bf-no-shadow);
+    --bs-box-shadow-lg: var(--bf-no-shadow);
+    --bs-box-shadow-inset: var(--bf-no-shadow);
 }
 
 body {
@@ -273,6 +276,8 @@ $status-tokens: (
     --bs-btn-padding-x: var(--bf-button-pad-x);
     --bs-btn-padding-y: var(--bf-button-pad-y);
     --bs-btn-focus-box-shadow: var(--bf-focus-ring);
+    --bs-btn-box-shadow: var(--bf-no-shadow);
+    --bs-btn-active-shadow: var(--bf-no-shadow);
 }
 
 // The sizes below come after .btn so they keep winning, as in Bootstrap.
@@ -337,37 +342,40 @@ $status-tokens: (
     --bs-btn-disabled-border-color: var(--bf-border);
 }
 
+// Variant selectors carry [data-bs-theme] to match AdminLTE's dark-mode
+// outline-button rules, which would otherwise win on specificity.
+//
 // Only the main action is filled. Upstream marks a form's main action
 // (store, update, submit, sign in) with either btn-primary or btn-success,
 // so both get the one filled accent style.
-.btn-primary,
-.btn-success {
+[data-bs-theme] .btn-primary,
+[data-bs-theme] .btn-success {
     @include solid-button(var(--bf-accent), var(--bf-accent-hover), var(--bf-on-accent));
 }
 
 // Every other kind of button is a quiet outline that only colours its text.
-.btn-outline-success {
+[data-bs-theme] .btn-outline-success {
     @include outline-button(var(--bf-positive));
 }
 
-.btn-danger,
-.btn-outline-danger {
+[data-bs-theme] .btn-danger,
+[data-bs-theme] .btn-outline-danger {
     @include outline-button(var(--bf-negative));
 }
 
-.btn-warning,
-.btn-outline-warning {
+[data-bs-theme] .btn-warning,
+[data-bs-theme] .btn-outline-warning {
     @include outline-button(var(--bf-warning));
 }
 
-.btn-info,
-.btn-outline-info,
-.btn-outline-primary {
+[data-bs-theme] .btn-info,
+[data-bs-theme] .btn-outline-info,
+[data-bs-theme] .btn-outline-primary {
     @include outline-button(var(--bf-accent));
 }
 
-.btn-secondary,
-.btn-outline-secondary {
+[data-bs-theme] .btn-secondary,
+[data-bs-theme] .btn-outline-secondary {
     @include outline-button(var(--bf-text-2));
 }
 
@@ -402,10 +410,7 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
 // Fields
 // ---------------------------------------------------------------------------
 .form-control,
-.form-select {
-    background-color: var(--bf-bg);
-}
-
+.form-select,
 .form-control:focus,
 .form-select:focus {
     background-color: var(--bf-bg);
@@ -426,19 +431,6 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
 
 .input-group-text {
     background-color: var(--bf-surface-2);
-}
-
-.form-range::-webkit-slider-thumb {
-    background-color: var(--bf-accent);
-}
-
-.form-range::-moz-range-thumb {
-    background-color: var(--bf-accent);
-}
-
-.form-range:focus::-webkit-slider-thumb,
-.form-range:focus::-moz-range-thumb {
-    box-shadow: var(--bf-focus-ring);
 }
 
 // ---------------------------------------------------------------------------
@@ -477,6 +469,7 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
     --bs-table-striped-bg: var(--bf-surface-2);
 }
 
+// Bootstrap writes cell padding as fixed values, not variables.
 .table > :not(caption) > * > * {
     padding: var(--bf-cell-pad-y) var(--bf-cell-pad-x);
 }
@@ -500,8 +493,7 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
 // ---------------------------------------------------------------------------
 // Menus, dialogs, alerts
 // ---------------------------------------------------------------------------
-.dropdown-menu,
-.dropdown-menu-dark {
+.dropdown-menu {
     --bs-dropdown-bg: var(--bf-surface);
     --bs-dropdown-border-color: var(--bf-border);
     --bs-dropdown-border-radius: var(--bf-radius-control);
@@ -531,7 +523,7 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
 }
 
 // ---------------------------------------------------------------------------
-// Lists, pagination, pills, accordions
+// Lists, pagination, accordions
 // ---------------------------------------------------------------------------
 // Bootstrap bakes the upstream blue into these at compile time, so each
 // active and focus colour is set from the tokens.
@@ -560,12 +552,6 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
     --bs-list-group-active-color: var(--bf-text);
     --bs-list-group-active-bg: var(--bf-accent-soft);
     --bs-list-group-active-border-color: var(--bf-accent);
-}
-
-.nav-pills {
-    --bs-nav-pills-border-radius: var(--bf-radius-field);
-    --bs-nav-pills-link-active-color: var(--bf-text);
-    --bs-nav-pills-link-active-bg: var(--bf-surface-2);
 }
 
 .accordion {

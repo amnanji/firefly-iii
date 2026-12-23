@@ -110,6 +110,10 @@ $dark: (
     --bf-chip-pad-y: 0.4em;
     --bf-chip-pad-x: 0.75em;
 
+    // Shadows: none in the new look. Bootstrap mixes these into comma
+    // lists with focus rings, so an empty shadow stands in for "none".
+    --bf-no-shadow: 0 0 0 transparent;
+
     // Focus
     --bf-focus-colour: rgba(var(--bf-accent-rgb), 0.35);
     --bf-focus-ring: 0 0 0 2px var(--bf-focus-colour);
