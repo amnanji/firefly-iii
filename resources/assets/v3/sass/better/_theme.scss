@@ -15,6 +15,7 @@
 :root,
 [data-bs-theme="light"],
 [data-bs-theme="dark"] {
+    --bs-font-sans-serif: var(--bf-font);
     --bs-body-font-family: var(--bf-font);
     --bs-body-bg: var(--bf-surface);
     --bs-body-bg-rgb: var(--bf-surface-rgb);
@@ -62,7 +63,7 @@
     --bs-link-color-rgb: var(--bf-accent-rgb);
     --bs-link-hover-color: var(--bf-accent-hover);
     --bs-link-hover-color-rgb: var(--bf-accent-hover-rgb);
-    --bs-focus-ring-color: rgba(var(--bf-accent-rgb), 0.35);
+    --bs-focus-ring-color: var(--bf-focus-colour);
 
     --bs-border-radius: var(--bf-radius-field);
     --bs-border-radius-sm: var(--bf-radius-field);
@@ -123,6 +124,33 @@ body {
 }
 
 // ---------------------------------------------------------------------------
+// Status colours on chips, highlights and coloured boxes
+// ---------------------------------------------------------------------------
+// Bootstrap and AdminLTE bake the upstream palette into these at compile
+// time, so each status name is pointed back at its token.
+$status-tokens: (
+    "primary": "accent",
+    "info": "accent",
+    "success": "positive",
+    "danger": "negative",
+    "warning": "warning",
+);
+
+@each $name, $token in $status-tokens {
+    .text-bg-#{$name} {
+        color: var(--bf-on-accent) !important;
+        background-color: var(--bf-#{$token}) !important;
+    }
+
+    .card-#{$name} {
+        --lte-card-variant-bg: var(--bf-#{$token});
+        --lte-card-variant-bg-rgb: var(--bf-#{$token}-rgb);
+        --lte-card-variant-color: var(--bf-on-accent);
+        --lte-card-variant-color-rgb: var(--bf-on-accent-rgb);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Boxes (Bootstrap cards)
 // ---------------------------------------------------------------------------
 .card {
@@ -132,8 +160,8 @@ body {
     --bs-card-spacer-y: var(--bf-box-pad);
     --bs-card-spacer-x: var(--bf-box-pad);
     --bs-card-cap-bg: transparent;
-    --bs-card-cap-padding-y: var(--bf-box-head-gap);
-    --bs-card-cap-padding-x: 0;
+    // AdminLTE draws card shadows with a fixed value, not --bs-box-shadow.
+    box-shadow: none;
 }
 
 // AdminLTE paints a thick coloured top edge on outlined cards; boxes keep
@@ -151,10 +179,21 @@ body {
 
 // Box heading: small uppercase label over a strong rule, inset to the
 // box's padding so the rule lines up with the content below.
+// AdminLTE sets a fixed header padding, so it is replaced outright.
 .card > .card-header {
     margin: 0 var(--bf-box-pad);
-    padding-top: var(--bf-box-pad);
-    border-bottom: 2px solid var(--bf-rule);
+    padding: var(--bf-box-pad) 0 var(--bf-box-head-gap);
+    border-bottom: var(--bf-rule-width) solid var(--bf-rule);
+}
+
+.card > .card-header > .card-tools {
+    margin-right: 0;
+}
+
+// A collapsed box shows only its heading, so it drops the rule.
+.card.collapsed-card > .card-header {
+    padding-bottom: var(--bf-box-pad);
+    border-bottom: 0;
 }
 
 .card > .card-header .card-title {
@@ -219,8 +258,8 @@ body {
 
 // AdminLTE's small icon buttons in box headings keep their own size.
 .btn-tool {
-    --bs-btn-padding-x: 0.5rem;
-    --bs-btn-padding-y: 0.25rem;
+    --bs-btn-padding-x: var(--bf-tool-pad-x);
+    --bs-btn-padding-y: var(--bf-tool-pad-y);
     --bs-btn-border-radius: var(--bf-radius-field);
 }
 
@@ -262,13 +301,15 @@ body {
     --bs-btn-disabled-border-color: var(--bf-border);
 }
 
-// Only the primary action is filled.
-.btn-primary {
+// Only the main action is filled. Upstream marks a form's main action
+// (store, update, submit, sign in) with either btn-primary or btn-success,
+// so both get the one filled accent style.
+.btn-primary,
+.btn-success {
     @include solid-button(var(--bf-accent), var(--bf-accent-hover), var(--bf-on-accent));
 }
 
 // Every other kind of button is a quiet outline that only colours its text.
-.btn-success,
 .btn-outline-success {
     @include outline-button(var(--bf-positive));
 }
@@ -294,13 +335,30 @@ body {
     @include outline-button(var(--bf-text-2));
 }
 
-// Upstream fixes a dark-mode text colour on these two with high
-// specificity; hand it back to the button so hover and active work.
+// Upstream fixes a dark-mode text colour on these two with a selector
+// that beats Bootstrap's :disabled rule, so the disabled colour is
+// restated here. Hover and active use the same colour as at rest.
 html[data-bs-theme="dark"] .btn-outline-secondary {
     color: var(--bs-btn-color);
 }
 
 html[data-bs-theme="dark"] .btn-outline-success {
+    color: var(--bs-btn-color) !important;
+}
+
+html[data-bs-theme="dark"] .btn-outline-secondary:disabled,
+html[data-bs-theme="dark"] .btn-outline-secondary.disabled {
+    color: var(--bs-btn-disabled-color);
+}
+
+html[data-bs-theme="dark"] .btn-outline-success:disabled,
+html[data-bs-theme="dark"] .btn-outline-success.disabled {
+    color: var(--bs-btn-disabled-color) !important;
+}
+
+// Some upstream buttons add text-white, which would vanish on an outline
+// button and fight the token text colour on a filled one.
+.btn.text-white {
     color: var(--bs-btn-color) !important;
 }
 
@@ -313,19 +371,38 @@ html[data-bs-theme="dark"] .btn-outline-success {
 }
 
 .form-control:focus,
+.form-select:focus {
+    background-color: var(--bf-bg);
+}
+
+.form-control:focus,
 .form-select:focus,
 .form-check-input:focus {
     border-color: var(--bf-accent);
     box-shadow: var(--bf-focus-ring);
 }
 
-.form-check-input:checked {
+.form-check-input:checked,
+.form-check-input[type="checkbox"]:indeterminate {
     background-color: var(--bf-accent);
     border-color: var(--bf-accent);
 }
 
 .input-group-text {
     background-color: var(--bf-surface-2);
+}
+
+.form-range::-webkit-slider-thumb {
+    background-color: var(--bf-accent);
+}
+
+.form-range::-moz-range-thumb {
+    background-color: var(--bf-accent);
+}
+
+.form-range:focus::-webkit-slider-thumb,
+.form-range:focus::-moz-range-thumb {
+    box-shadow: var(--bf-focus-ring);
 }
 
 // ---------------------------------------------------------------------------
@@ -340,6 +417,7 @@ html[data-bs-theme="dark"] .btn-outline-success {
 
 // .progress clips its bars, so a pill-shaped track is enough. In a stacked
 // bar only the outer track is rounded, so segments meet edge to edge.
+
 .progress,
 .progress-stacked {
     --bs-progress-bg: var(--bf-track);
@@ -386,7 +464,8 @@ html[data-bs-theme="dark"] .btn-outline-success {
 // ---------------------------------------------------------------------------
 // Menus, dialogs, alerts
 // ---------------------------------------------------------------------------
-.dropdown-menu {
+.dropdown-menu,
+.dropdown-menu-dark {
     --bs-dropdown-bg: var(--bf-surface);
     --bs-dropdown-border-color: var(--bf-border);
     --bs-dropdown-border-radius: var(--bf-radius-control);
@@ -405,6 +484,62 @@ html[data-bs-theme="dark"] .btn-outline-success {
 
 .alert {
     --bs-alert-border-radius: var(--bf-radius-control);
+}
+
+.btn-close {
+    --bs-btn-close-focus-shadow: var(--bf-focus-ring);
+}
+
+.nav-link:focus-visible {
+    box-shadow: var(--bf-focus-ring);
+}
+
+// ---------------------------------------------------------------------------
+// Lists, pagination, pills, accordions
+// ---------------------------------------------------------------------------
+// Bootstrap bakes the upstream blue into these at compile time, so each
+// active and focus colour is set from the tokens.
+.pagination {
+    --bs-pagination-color: var(--bf-accent);
+    --bs-pagination-bg: var(--bf-surface);
+    --bs-pagination-border-color: var(--bf-border);
+    --bs-pagination-hover-color: var(--bf-accent-hover);
+    --bs-pagination-hover-bg: var(--bf-surface-2);
+    --bs-pagination-hover-border-color: var(--bf-border);
+    --bs-pagination-focus-color: var(--bf-accent-hover);
+    --bs-pagination-focus-bg: var(--bf-surface-2);
+    --bs-pagination-focus-box-shadow: var(--bf-focus-ring);
+    --bs-pagination-active-color: var(--bf-on-accent);
+    --bs-pagination-active-bg: var(--bf-accent);
+    --bs-pagination-active-border-color: var(--bf-accent);
+    --bs-pagination-border-radius: var(--bf-radius-field);
+}
+
+.list-group {
+    --bs-list-group-bg: transparent;
+    --bs-list-group-border-color: var(--bf-border);
+    --bs-list-group-border-radius: var(--bf-radius-control);
+    --bs-list-group-action-hover-bg: var(--bf-surface-2);
+    --bs-list-group-action-active-bg: var(--bf-surface-2);
+    --bs-list-group-active-color: var(--bf-text);
+    --bs-list-group-active-bg: var(--bf-accent-soft);
+    --bs-list-group-active-border-color: var(--bf-accent);
+}
+
+.nav-pills {
+    --bs-nav-pills-border-radius: var(--bf-radius-field);
+    --bs-nav-pills-link-active-color: var(--bf-text);
+    --bs-nav-pills-link-active-bg: var(--bf-surface-2);
+}
+
+.accordion {
+    --bs-accordion-bg: var(--bf-surface);
+    --bs-accordion-border-color: var(--bf-border);
+    --bs-accordion-border-radius: var(--bf-radius-control);
+    --bs-accordion-inner-border-radius: calc(var(--bf-radius-control) - 1px);
+    --bs-accordion-btn-focus-box-shadow: var(--bf-focus-ring);
+    --bs-accordion-active-color: var(--bf-text);
+    --bs-accordion-active-bg: var(--bf-surface-2);
 }
 
 // ---------------------------------------------------------------------------

@@ -3,65 +3,69 @@
 // One place for every colour, size and spacing value of the new look.
 // Light and dark each set the same colour names; shape, type and spacing
 // are shared. The rest of better/ reads these names, not raw values.
-// Bootstrap needs some colours as "r, g, b" too, so those come in pairs.
+
+@use "sass:color";
+@use "sass:math";
+
+// bg: page ground. surface: boxes. surface-2: selected nav item, hover
+// rows, input add-ons. rule: strong line under box titles. on-accent: text
+// on anything filled with a token colour.
+$light: (
+    "bg": #f0ede6,
+    "surface": #fcfbf8,
+    "surface-2": #e9e5db,
+    "border": #dcd7cb,
+    "rule": #1c1b18,
+    "text": #1c1b18,
+    "text-2": #3d3a33,
+    "muted": #6b665b,
+    "accent": #a8480c,
+    "accent-hover": #8f3d0a,
+    "accent-soft": #f6e6da,
+    "on-accent": #fcfbf8,
+    "positive": #1d5c4a,
+    "negative": #a3392a,
+    "warning": #8a5a00,
+    "transfer": #3d3a33,
+    "track": #e5e1d7,
+);
+
+$dark: (
+    "bg": #050505,
+    "surface": #111111,
+    "surface-2": #1a1a1a,
+    "border": #2a2a2a,
+    "rule": #ffffff,
+    "text": #ffffff,
+    "text-2": #e6e6e6,
+    "muted": #a6a6a6,
+    "accent": #ff8a1f,
+    "accent-hover": #ffa04d,
+    "accent-soft": #2b1a0a,
+    "on-accent": #050505,
+    "positive": #4ade80,
+    "negative": #ff5c7a,
+    "warning": #ffd23f,
+    "transfer": #e6e6e6,
+    "track": #262626,
+);
+
+// Bootstrap needs some colours as "r, g, b" as well, so every colour is
+// written both ways from the one value above.
+@mixin colour-tokens($colours) {
+    @each $name, $value in $colours {
+        --bf-#{$name}: #{$value};
+        --bf-#{$name}-rgb: #{math.round(color.channel($value, "red", $space: rgb))}, #{math.round(color.channel($value, "green", $space: rgb))}, #{math.round(color.channel($value, "blue", $space: rgb))};
+    }
+}
 
 :root,
 [data-bs-theme="light"] {
-    --bf-bg: #f0ede6; // page ground
-    --bf-bg-rgb: 240, 237, 230;
-    --bf-surface: #fcfbf8; // boxes
-    --bf-surface-rgb: 252, 251, 248;
-    --bf-surface-2: #e9e5db; // selected nav item, hover rows, input add-ons
-    --bf-surface-2-rgb: 233, 229, 219;
-    --bf-border: #dcd7cb;
-    --bf-rule: #1c1b18; // strong rule under box titles
-    --bf-text: #1c1b18;
-    --bf-text-rgb: 28, 27, 24;
-    --bf-text-2: #3d3a33;
-    --bf-muted: #6b665b;
-    --bf-accent: #a8480c;
-    --bf-accent-rgb: 168, 72, 12;
-    --bf-accent-hover: #8f3d0a;
-    --bf-accent-hover-rgb: 143, 61, 10;
-    --bf-accent-soft: #f6e6da;
-    --bf-on-accent: #fcfbf8;
-    --bf-positive: #1d5c4a;
-    --bf-positive-rgb: 29, 92, 74;
-    --bf-negative: #a3392a;
-    --bf-negative-rgb: 163, 57, 42;
-    --bf-warning: #8a5a00;
-    --bf-warning-rgb: 138, 90, 0;
-    --bf-transfer: #3d3a33;
-    --bf-track: #e5e1d7;
+    @include colour-tokens($light);
 }
 
 [data-bs-theme="dark"] {
-    --bf-bg: #050505;
-    --bf-bg-rgb: 5, 5, 5;
-    --bf-surface: #111111;
-    --bf-surface-rgb: 17, 17, 17;
-    --bf-surface-2: #1a1a1a;
-    --bf-surface-2-rgb: 26, 26, 26;
-    --bf-border: #2a2a2a;
-    --bf-rule: #ffffff;
-    --bf-text: #ffffff;
-    --bf-text-rgb: 255, 255, 255;
-    --bf-text-2: #e6e6e6;
-    --bf-muted: #a6a6a6;
-    --bf-accent: #ff8a1f;
-    --bf-accent-rgb: 255, 138, 31;
-    --bf-accent-hover: #ffa04d;
-    --bf-accent-hover-rgb: 255, 160, 77;
-    --bf-accent-soft: #2b1a0a;
-    --bf-on-accent: #050505;
-    --bf-positive: #4ade80;
-    --bf-positive-rgb: 74, 222, 128;
-    --bf-negative: #ff5c7a;
-    --bf-negative-rgb: 255, 92, 122;
-    --bf-warning: #ffd23f;
-    --bf-warning-rgb: 255, 210, 63;
-    --bf-transfer: #e6e6e6;
-    --bf-track: #262626;
+    @include colour-tokens($dark);
 }
 
 :root {
@@ -72,6 +76,9 @@
     --bf-label-stretch: 85%;
     --bf-label-tracking: 0.07em;
     --bf-button-weight: 600;
+
+    // Lines
+    --bf-rule-width: 2px;
 
     // Corners
     --bf-radius-box: 16px;
@@ -94,10 +101,13 @@
     --bf-button-pad-x-sm: 12px;
     --bf-button-pad-y-lg: 12px;
     --bf-button-pad-x-lg: 22px;
+    --bf-tool-pad-y: 0.25rem; // icon buttons in box headings
+    --bf-tool-pad-x: 0.5rem;
     --bf-menu-pad: 4px;
     --bf-chip-pad-y: 0.4em;
     --bf-chip-pad-x: 0.75em;
 
     // Focus
-    --bf-focus-ring: 0 0 0 2px rgba(var(--bf-accent-rgb), 0.35);
+    --bf-focus-colour: rgba(var(--bf-accent-rgb), 0.35);
+    --bf-focus-ring: 0 0 0 2px var(--bf-focus-colour);
 }
