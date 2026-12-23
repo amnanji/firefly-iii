@@ -1,0 +1,382 @@
+// Better Firefly theme.
+//
+// Maps the --bf-* tokens onto Bootstrap 5 and AdminLTE 4, then reshapes
+// the shared components (boxes, buttons, fields, tables, chips, bars,
+// sidebar). Loaded last from app.scss, so it wins over upstream styles
+// without editing them. Page layouts are not touched here.
+
+@use "tokens";
+
+// ---------------------------------------------------------------------------
+// Bootstrap colour and shape variables
+// ---------------------------------------------------------------------------
+// Same selectors as Bootstrap's own, so these win by coming later.
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+    --bs-body-font-family: var(--bf-font);
+    --bs-body-bg: var(--bf-surface);
+    --bs-body-color: var(--bf-text);
+    --bs-emphasis-color: var(--bf-text);
+    --bs-secondary-color: var(--bf-muted);
+    --bs-secondary-bg: var(--bf-surface-2);
+    --bs-tertiary-bg: var(--bf-bg);
+    --bs-tertiary-color: var(--bf-muted);
+    --bs-border-color: var(--bf-border);
+    --bs-border-color-translucent: var(--bf-border);
+    --bs-heading-color: var(--bf-text);
+
+    --bs-primary: var(--bf-accent);
+    --bs-primary-rgb: var(--bf-accent-rgb);
+    --bs-primary-text-emphasis: var(--bf-accent);
+    --bs-primary-bg-subtle: var(--bf-accent-soft);
+    --bs-primary-border-subtle: var(--bf-accent);
+    --bs-success: var(--bf-positive);
+    --bs-success-rgb: var(--bf-positive-rgb);
+    --bs-danger: var(--bf-negative);
+    --bs-danger-rgb: var(--bf-negative-rgb);
+    --bs-warning: var(--bf-warning);
+    --bs-warning-rgb: var(--bf-warning-rgb);
+
+    --bs-link-color: var(--bf-accent);
+    --bs-link-color-rgb: var(--bf-accent-rgb);
+    --bs-link-hover-color: var(--bf-accent-hover);
+    --bs-focus-ring-color: rgba(var(--bf-accent-rgb), 0.35);
+
+    --bs-border-radius: var(--bf-radius-field);
+    --bs-border-radius-sm: var(--bf-radius-field);
+    --bs-border-radius-lg: var(--bf-radius-box);
+    --bs-border-radius-pill: var(--bf-radius-pill);
+    --bs-box-shadow: none;
+    --bs-box-shadow-sm: none;
+}
+
+body {
+    font-family: var(--bf-font);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+}
+
+// Flat surfaces: the new look has borders, not shadows.
+.shadow,
+.shadow-sm,
+.shadow-lg {
+    box-shadow: none !important;
+}
+
+// ---------------------------------------------------------------------------
+// Header and sidebar
+// ---------------------------------------------------------------------------
+.app-header.bg-body {
+    background-color: var(--bf-bg) !important;
+    border-bottom: 1px solid var(--bf-border);
+}
+
+[data-bs-theme] .app-sidebar {
+    --lte-sidebar-color: var(--bf-text-2);
+    --lte-sidebar-hover-color: var(--bf-text);
+    --lte-sidebar-hover-bg: var(--bf-surface-2);
+    --lte-sidebar-active-color: var(--bf-text);
+    --lte-sidebar-menu-active-color: var(--bf-text);
+    --lte-sidebar-menu-active-bg: var(--bf-surface-2);
+    --lte-sidebar-submenu-bg: transparent;
+    --lte-sidebar-submenu-color: var(--bf-text-2);
+    --lte-sidebar-submenu-hover-color: var(--bf-text);
+    --lte-sidebar-submenu-hover-bg: var(--bf-surface-2);
+    --lte-sidebar-submenu-active-color: var(--bf-text);
+    --lte-sidebar-submenu-active-bg: var(--bf-surface-2);
+    --lte-sidebar-header-color: var(--bf-muted);
+}
+
+.app-sidebar.bg-body-secondary {
+    background-color: var(--bf-bg) !important;
+    border-right: 1px solid var(--bf-border);
+}
+
+.app-sidebar .sidebar-menu .nav-link {
+    border-radius: var(--bf-radius-field);
+}
+
+.app-sidebar .sidebar-menu .nav-link.active {
+    font-weight: 650;
+}
+
+// ---------------------------------------------------------------------------
+// Boxes (Bootstrap cards)
+// ---------------------------------------------------------------------------
+.card {
+    --bs-card-bg: var(--bf-surface);
+    --bs-card-border-color: var(--bf-border);
+    --bs-card-border-radius: var(--bf-radius-box);
+    --bs-card-inner-border-radius: calc(var(--bf-radius-box) - 1px);
+    --bs-card-spacer-y: var(--bf-box-pad-y);
+    --bs-card-spacer-x: var(--bf-box-pad-x);
+    --bs-card-cap-bg: transparent;
+    --bs-card-cap-padding-y: 0;
+    --bs-card-cap-padding-x: 0;
+    box-shadow: none;
+}
+
+// AdminLTE paints a thick coloured top edge on outlined cards; boxes keep
+// one even border instead.
+.card.card-outline {
+    border-top: 1px solid var(--bf-border);
+}
+
+.card.mb-2 {
+    margin-bottom: var(--bf-gap) !important;
+}
+
+// Box heading: small uppercase label over a strong rule.
+.card > .card-header {
+    margin: 0 var(--bf-box-pad-x);
+    padding: var(--bf-box-pad-y) 0 12px;
+    border-bottom: 2px solid var(--bf-rule);
+    background: transparent;
+}
+
+.card > .card-header .card-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 650;
+    font-stretch: 85%;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--bf-text-2);
+}
+
+.card > .card-header .card-title a {
+    color: inherit;
+}
+
+.card > .card-header .card-title a:hover {
+    color: var(--bf-accent);
+}
+
+// Tables that run edge to edge inside a box keep the box's side padding.
+.card > .card-body.p-0 > .table,
+.card > .card-body.p-0 > .table-responsive > .table {
+    margin: 0;
+}
+
+.card > .card-footer {
+    margin: 0 var(--bf-box-pad-x);
+    padding: 16px 0 var(--bf-box-pad-y);
+    border-top: 1px solid var(--bf-border);
+    background: transparent;
+}
+
+// Roomier grid gutters between boxes.
+.app-content .row {
+    --bs-gutter-x: var(--bf-gap);
+}
+
+// ---------------------------------------------------------------------------
+// Buttons
+// ---------------------------------------------------------------------------
+.btn {
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: var(--bf-radius-control);
+    --bs-btn-padding-x: 16px;
+    --bs-btn-padding-y: 9px;
+    --bs-btn-focus-box-shadow: 0 0 0 2px var(--bf-accent);
+}
+
+.btn-sm,
+.btn-group-sm > .btn {
+    --bs-btn-border-radius: var(--bf-radius-field);
+    --bs-btn-padding-x: 12px;
+    --bs-btn-padding-y: 5px;
+}
+
+@mixin solid-button($bg, $bg-hover, $text) {
+    --bs-btn-color: #{$text};
+    --bs-btn-bg: #{$bg};
+    --bs-btn-border-color: #{$bg};
+    --bs-btn-hover-color: #{$text};
+    --bs-btn-hover-bg: #{$bg-hover};
+    --bs-btn-hover-border-color: #{$bg-hover};
+    --bs-btn-active-color: #{$text};
+    --bs-btn-active-bg: #{$bg-hover};
+    --bs-btn-active-border-color: #{$bg-hover};
+    --bs-btn-disabled-color: #{$text};
+    --bs-btn-disabled-bg: #{$bg};
+    --bs-btn-disabled-border-color: #{$bg};
+}
+
+@mixin outline-button($color) {
+    --bs-btn-color: #{$color};
+    --bs-btn-border-color: var(--bf-border);
+    --bs-btn-hover-color: #{$color};
+    --bs-btn-hover-bg: var(--bf-surface-2);
+    --bs-btn-hover-border-color: var(--bf-border);
+    --bs-btn-active-color: #{$color};
+    --bs-btn-active-bg: var(--bf-surface-2);
+    --bs-btn-active-border-color: var(--bf-border);
+    --bs-btn-disabled-color: var(--bf-muted);
+    --bs-btn-disabled-border-color: var(--bf-border);
+}
+
+.btn-primary {
+    @include solid-button(var(--bf-accent), var(--bf-accent-hover), var(--bf-on-accent));
+}
+
+// Success and danger are still actions, so they keep a quiet outline and
+// only colour their text. Only the primary action is filled.
+.btn-success {
+    @include outline-button(var(--bf-positive));
+    --bs-btn-bg: transparent;
+}
+
+.btn-danger {
+    @include outline-button(var(--bf-negative));
+    --bs-btn-bg: transparent;
+}
+
+.btn-outline-primary {
+    @include outline-button(var(--bf-accent));
+}
+
+.btn-outline-secondary,
+.btn-secondary,
+.btn-light,
+.btn-default {
+    @include outline-button(var(--bf-text-2));
+    --bs-btn-bg: transparent;
+}
+
+// Upstream gives dark-mode outline buttons a fixed colour; follow the
+// tokens instead.
+html[data-bs-theme="dark"] .btn-outline-secondary {
+    color: var(--bf-text-2);
+}
+
+html[data-bs-theme="dark"] .btn-outline-success {
+    color: var(--bf-positive) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Fields
+// ---------------------------------------------------------------------------
+.form-control,
+.form-select {
+    border-radius: var(--bf-radius-field);
+    border-color: var(--bf-border);
+    background-color: var(--bf-bg);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--bf-accent);
+    box-shadow: 0 0 0 2px rgba(var(--bf-accent-rgb), 0.35);
+}
+
+.form-check-input:checked {
+    background-color: var(--bf-accent);
+    border-color: var(--bf-accent);
+}
+
+.input-group-text {
+    background-color: var(--bf-surface-2);
+    border-color: var(--bf-border);
+}
+
+// ---------------------------------------------------------------------------
+// Chips and bars
+// ---------------------------------------------------------------------------
+.badge {
+    border-radius: var(--bf-radius-pill);
+    font-weight: 600;
+    padding: 0.4em 0.75em;
+}
+
+.progress,
+.progress-stacked {
+    --bs-progress-bg: var(--bf-track);
+    --bs-progress-bar-bg: var(--bf-accent);
+    --bs-progress-border-radius: var(--bf-radius-pill);
+}
+
+.progress-bar:first-child {
+    border-top-left-radius: var(--bf-radius-pill);
+    border-bottom-left-radius: var(--bf-radius-pill);
+}
+
+.progress-bar:last-child {
+    border-top-right-radius: var(--bf-radius-pill);
+    border-bottom-right-radius: var(--bf-radius-pill);
+}
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--bf-text-2);
+    --bs-table-border-color: var(--bf-border);
+    --bs-table-hover-bg: var(--bf-surface-2);
+    --bs-table-hover-color: var(--bf-text);
+    --bs-table-striped-bg: var(--bf-surface-2);
+}
+
+.table > :not(caption) > * > * {
+    padding: 11px 10px;
+}
+
+.table-sm > :not(caption) > * > * {
+    padding: 8px 10px;
+}
+
+.table > thead th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--bf-muted);
+    border-bottom-width: 1px;
+}
+
+.table td,
+.table th {
+    font-variant-numeric: tabular-nums;
+}
+
+// ---------------------------------------------------------------------------
+// Menus, dialogs, alerts
+// ---------------------------------------------------------------------------
+.dropdown-menu {
+    --bs-dropdown-bg: var(--bf-surface);
+    --bs-dropdown-border-color: var(--bf-border);
+    --bs-dropdown-border-radius: var(--bf-radius-control);
+    --bs-dropdown-link-hover-bg: var(--bf-surface-2);
+    --bs-dropdown-link-active-bg: var(--bf-accent-soft);
+    --bs-dropdown-link-active-color: var(--bf-text);
+    --bs-dropdown-padding-x: 4px;
+    --bs-dropdown-item-border-radius: 8px;
+}
+
+.modal {
+    --bs-modal-bg: var(--bf-surface);
+    --bs-modal-border-color: var(--bf-border);
+    --bs-modal-border-radius: var(--bf-radius-box);
+    --bs-modal-inner-border-radius: calc(var(--bf-radius-box) - 1px);
+}
+
+.alert {
+    --bs-alert-border-radius: var(--bf-radius-control);
+}
+
+// ---------------------------------------------------------------------------
+// Money colours
+// ---------------------------------------------------------------------------
+// Upstream sets these per theme with !important; the tokens already switch
+// per theme, so one rule each replaces both.
+html[data-bs-theme] .money-negative {
+    color: var(--bf-negative) !important;
+}
+
+html[data-bs-theme] .money-positive {
+    color: var(--bf-positive) !important;
+}
+
+html[data-bs-theme] .money-transfer {
+    color: var(--bf-transfer) !important;
+}

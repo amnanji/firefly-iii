@@ -1,0 +1,68 @@
+// Better Firefly design tokens.
+//
+// One place for every colour, radius and spacing value of the new look.
+// Light and dark each set the same --bf-* names; everything else in
+// better/ reads these names and never a raw value.
+
+:root,
+[data-bs-theme="light"] {
+    --bf-bg: #f0ede6; // page ground
+    --bf-surface: #fcfbf8; // boxes, header
+    --bf-surface-2: #e9e5db; // selected nav item, input groups
+    --bf-border: #dcd7cb;
+    --bf-rule: #1c1b18; // heading rule under box titles
+    --bf-text: #1c1b18;
+    --bf-text-2: #3d3a33;
+    --bf-muted: #6b665b;
+    --bf-accent: #a8480c;
+    --bf-accent-rgb: 168, 72, 12;
+    --bf-accent-hover: #8f3d0a;
+    --bf-accent-soft: #f6e6da;
+    --bf-on-accent: #fcfbf8;
+    --bf-positive: #1d5c4a;
+    --bf-positive-rgb: 29, 92, 74;
+    --bf-negative: #a3392a;
+    --bf-negative-rgb: 163, 57, 42;
+    --bf-warning: #8a5a00;
+    --bf-warning-rgb: 138, 90, 0;
+    --bf-transfer: #3d3a33;
+    --bf-track: #e5e1d7;
+}
+
+[data-bs-theme="dark"] {
+    --bf-bg: #050505;
+    --bf-surface: #111111;
+    --bf-surface-2: #1a1a1a;
+    --bf-border: #2a2a2a;
+    --bf-rule: #ffffff;
+    --bf-text: #ffffff;
+    --bf-text-2: #e6e6e6;
+    --bf-muted: #a6a6a6;
+    --bf-accent: #ff8a1f;
+    --bf-accent-rgb: 255, 138, 31;
+    --bf-accent-hover: #ffa04d;
+    --bf-accent-soft: #2b1a0a;
+    --bf-on-accent: #050505;
+    --bf-positive: #4ade80;
+    --bf-positive-rgb: 74, 222, 128;
+    --bf-negative: #ff5c7a;
+    --bf-negative-rgb: 255, 92, 122;
+    --bf-warning: #ffd23f;
+    --bf-warning-rgb: 255, 210, 63;
+    --bf-transfer: #e6e6e6;
+    --bf-track: #262626;
+}
+
+// Shape and rhythm are the same in both modes.
+:root {
+    --bf-font: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+    --bf-radius-box: 16px;
+    --bf-radius-control: 12px;
+    --bf-radius-field: 10px;
+    --bf-radius-pill: 999px;
+    --bf-box-pad-y: 24px;
+    --bf-box-pad-x: 26px;
+    --bf-gap: 24px;
+    --bf-row-pad-y: 12px;
+    --bf-control-height: 44px;
+}
