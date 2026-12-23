@@ -29,8 +29,8 @@ use Exception;
 use FireflyIII\Enums\AccountTypeEnum;
 use FireflyIII\Events\Security\System\SystemRequestedVersionCheck;
 use FireflyIII\Exceptions\FireflyException;
-use FireflyIII\Helpers\Collector\GroupCollectorInterface;
 use FireflyIII\Http\Middleware\Installer;
+use FireflyIII\Models\Account;
 use FireflyIII\Repositories\Account\AccountRepositoryInterface;
 use FireflyIII\Repositories\Bill\BillRepositoryInterface;
 use FireflyIII\Support\Facades\Preferences;
@@ -38,7 +38,6 @@ use FireflyIII\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -146,7 +145,6 @@ final class HomeController extends Controller
         $count          = $repository->count($types);
         $subTitle       = (string) trans('firefly.welcome_back');
         $subTitleIcon   = 'bi-piggy-bank';
-        $transactions   = [];
         $frontpage      = Preferences::getFresh('frontpageAccounts', $repository->groupGetAccountsByType([AccountTypeEnum::ASSET->value])->pluck('id')->toArray());
         $frontpageArray = $frontpage->data;
         if (!is_array($frontpageArray)) {
@@ -158,33 +156,28 @@ final class HomeController extends Controller
 
         /** @var Carbon $end */
         $end            = session('end', today(config('app.timezone'))->endOfMonth());
-        $accounts       = $repository->getAccountsById($frontpageArray);
         $today          = today(config('app.timezone'));
-        $accounts       = $accounts->sortBy('order'); // sort frontpage accounts by order
+        // sort frontpage accounts by order; the dashboard filters recent transactions by them.
+        $accounts       = $repository->getAccountsById($frontpageArray)
+            ->sortBy('order')
+            ->map(static fn (Account $account): array => ['id' => $account->id, 'name' => $account->name])
+            ->values()
+            ->all();
 
         Log::debug('Frontpage accounts are ', $frontpageArray);
 
         /** @var BillRepositoryInterface $billRepository */
         $billRepository = app(BillRepositoryInterface::class);
         $billCount      = $billRepository->getBills()->count();
-        // collect groups for each transaction.
-        foreach ($accounts as $account) {
-            /** @var GroupCollectorInterface $collector */
-            $collector      = app(GroupCollectorInterface::class);
-            $collector->setAccounts(new Collection()->push($account))->withAccountInformation()->setRange($start, $end)->setLimit(10)->setPage(1);
-            $set            = $collector->getExtractedJournals();
-            $transactions[] = ['transactions' => $set, 'account' => $account];
-        }
-
         /** @var User $user */
         $user           = auth()->user();
         event(new SystemRequestedVersionCheck($user));
 
-        return view('index', [
+        return view('better.dashboard', [
             'count'        => $count,
             'subTitleIcon' => $subTitleIcon,
             'subTitle'     => $subTitle,
-            'transactions' => $transactions,
+            'accounts'     => $accounts,
             'billCount'    => $billCount,
             'start'        => $start,
             'end'          => $end,

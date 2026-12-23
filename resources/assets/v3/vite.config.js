@@ -43,6 +43,7 @@ export default defineConfig(({ command }) => {
                     // dashboard
                     "js/pages/dashboard/boxes.js",
                     "js/pages/dashboard/dashboard.js",
+                    "js/pages/dashboard/better/index.js",
 
                     // generic
                     "js/pages/generic.js",
