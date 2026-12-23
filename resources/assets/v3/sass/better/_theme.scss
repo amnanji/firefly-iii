@@ -453,6 +453,12 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
     --bs-progress-border-radius: var(--bf-radius-pill);
 }
 
+// AdminLTE fixes the track's corner at 1px, so it reads the variable again.
+.progress,
+.progress-stacked {
+    border-radius: var(--bs-progress-border-radius);
+}
+
 .progress-stacked > .progress {
     --bs-progress-border-radius: 0;
 }
