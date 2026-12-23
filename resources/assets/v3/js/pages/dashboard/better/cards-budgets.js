@@ -18,21 +18,18 @@ async function loadBudgets(ctx) {
         const amount = ctx.pick(limit, "amount");
         const spentList = (ctx.convert && limit.pc_spent?.length > 0 ? limit.pc_spent : limit.spent) ?? [];
         const spent = spentList.filter((entry) => entry.currency_code === amount.code).reduce((sum, entry) => sum + Math.abs(Number(entry.sum)), 0);
-        const key = `${limit.budget_id}-${amount.code}`;
-        const row = result.get(key) ?? {
-            id: limit.budget_id,
-            name: budget.name,
-            order: budget.order,
-            code: amount.code,
-            limit: 0,
-            spent: 0,
-            from: day(limit.start),
-            to: day(limit.end),
-        };
+        const from = day(limit.start);
+        const to = day(limit.end);
+        // Limits inside the period add up. One that reaches outside it (a yearly
+        // budget seen in one month) keeps its own row and dates, and stays out of
+        // the period's headline.
+        const inside = from >= ctx.start && to <= ctx.end;
+        const key = `${limit.budget_id}-${amount.code}-${inside ? "period" : `${limit.start}-${limit.end}`}`;
+        const row = result.get(key) ?? { id: limit.budget_id, name: budget.name, order: budget.order, code: amount.code, limit: 0, spent: 0, from, to, inside };
         row.limit += amount.amount;
         row.spent += spent;
-        row.from = day(limit.start) < row.from ? day(limit.start) : row.from;
-        row.to = day(limit.end) > row.to ? day(limit.end) : row.to;
+        row.from = from < row.from ? from : row.from;
+        row.to = to > row.to ? to : row.to;
         result.set(key, row);
     }
 
@@ -45,19 +42,10 @@ function sentence(ctx, key, amount, replace = {}) {
 }
 
 export async function thisMonth(ctx, body) {
-    const range = { start: ctx.startString, end: ctx.endString };
-    const [summary, budgets] = await Promise.all([ctx.get("summary/basic", range), loadBudgets(ctx)]);
-    const totals = {};
-    for (const entry of Object.values(summary)) {
-        const match = /^(spent|earned)-in-/.exec(entry.key);
-        if (match) {
-            totals[entry.currency_code] ??= { spent: 0, earned: 0 };
-            totals[entry.currency_code][match[1]] = Math.abs(Number(entry.monetary_value));
-        }
-    }
+    const [totals, budgets] = await Promise.all([ctx.totals(ctx.startString, ctx.endString), loadBudgets(ctx)]);
     const code = totals[ctx.primary] ? ctx.primary : (Object.keys(totals)[0] ?? ctx.primary);
     const total = totals[code] ?? { spent: 0, earned: 0 };
-    const own = budgets.filter((budget) => budget.code === code);
+    const own = budgets.filter((budget) => budget.inside && budget.code === code);
     const limit = own.reduce((sum, budget) => sum + budget.limit, 0);
     const spent = own.reduce((sum, budget) => sum + budget.spent, 0);
     const period = ctx.periodLabel();
@@ -80,10 +68,10 @@ export async function thisMonth(ctx, body) {
         main.push(h("p", { class: "bf-note" }, null === mark ? ctx.t("budget_used", { used }) : ctx.t("budget_used_today", { used, gone: Math.round(mark * 100) })));
     } else {
         main.push(sentence(ctx, "spent_period", ctx.money(total.spent, code), { period }));
-        main.push(h("p", { class: "bf-note" }, h("a", { href: "./budgets" }, ctx.t("set_budget"))));
+        main.push(h("p", { class: "bf-note" }, h("a", { href: "./budgets" }, ctx.t(budgets.length > 0 ? "see_budgets" : "set_budget"))));
     }
 
-    const others = Object.entries(totals).filter(([other, values]) => other !== code && values.spent > 0);
+    const others = Object.entries(totals).filter(([other, values]) => other !== code && values.spent + values.earned > 0);
     const row = (label, value, tone) => h("div", { class: "bf-row" }, h("span", { class: "bf-grow" }, label), h("span", { class: `bf-num ${tone}` }, value));
 
     body.replaceChildren(
@@ -99,7 +87,14 @@ export async function thisMonth(ctx, body) {
                 others.length > 0
                     ? row(
                           ctx.t("also"),
-                          others.map(([other, values]) => h("span", { class: "bf-chip" }, ctx.t("amount_spent", { amount: ctx.money(values.spent, other) }))),
+                          others.flatMap(([other, values]) =>
+                              [
+                                  ["amount_spent", values.spent],
+                                  ["amount_earned", values.earned],
+                              ]
+                                  .filter(([, amount]) => amount > 0)
+                                  .map(([key, amount]) => h("span", { class: "bf-chip" }, ctx.t(key, { amount: ctx.money(amount, other) }))),
+                          ),
                           "bf-chips",
                       )
                     : null,
@@ -151,7 +146,12 @@ export async function budgets(ctx, body, tools) {
                     return h(
                         "div",
                         { class: "bf-budget" },
-                        h("a", { class: "bf-budget-name", href: `./budgets/show/${budget.id}` }, budget.name),
+                        h(
+                            "span",
+                            {},
+                            h("a", { class: "bf-budget-name", href: `./budgets/show/${budget.id}` }, budget.name),
+                            budget.inside ? null : h("span", { class: "bf-sub" }, `${ctx.date(budget.from, "MMM d")} – ${ctx.date(budget.to, "MMM d")}`),
+                        ),
                         bar(used, over ? "negative" : ahead ? "warning" : "accent", mark),
                         h("span", { class: "bf-num" }, h("span", { class: over ? "bf-strong bf-out" : "bf-strong" }, ctx.money(budget.spent, code)), h("span", { class: "bf-muted" }, ` / ${ctx.money(budget.limit, code)}`)),
                         h("span", { class: `bf-num bf-small ${over ? "bf-out" : "bf-muted"}` }, note),

@@ -79,7 +79,9 @@ export function createContext(config) {
         // With "convert to primary currency" on, use the converted value.
         pick(record, field) {
             const converted = record[`pc_${field}`];
-            if (this.convert && null !== converted && undefined !== converted) {
+            // a converted zero for a real amount means no rate has been applied yet
+            const missing = 0 === Number(converted) && 0 !== Number(record[field]);
+            if (this.convert && record.currency_code !== this.primary && null !== converted && undefined !== converted && !missing) {
                 return { amount: Number(converted), code: record.primary_currency_code ?? this.primary };
             }
             return { amount: Number(record[field]), code: record.currency_code ?? this.primary };
@@ -87,6 +89,20 @@ export function createContext(config) {
 
         get(path, params = {}) {
             return window.axios.get(`./api/v1/${path}`, { params }).then((response) => response.data);
+        },
+
+        // income and spending between two dates, per currency
+        async totals(from, to) {
+            const summary = await this.get("summary/basic", { start: from, end: to });
+            const totals = {};
+            for (const entry of Object.values(summary)) {
+                const match = /^(spent|earned)-in-/.exec(entry.key);
+                if (match) {
+                    totals[entry.currency_code] ??= { spent: 0, earned: 0 };
+                    totals[entry.currency_code][match[1]] = Math.abs(Number(entry.monetary_value));
+                }
+            }
+            return totals;
         },
 
         // every page of a paginated list

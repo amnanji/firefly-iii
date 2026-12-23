@@ -377,7 +377,9 @@
         }
 
         > :last-child {
-            display: none;
+            grid-column: 1 / -1;
+            order: 4;
+            text-align: left;
         }
     }
 }

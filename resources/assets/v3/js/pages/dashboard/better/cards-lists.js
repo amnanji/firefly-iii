@@ -1,7 +1,14 @@
 // Subscriptions, piggy banks and recent transactions.
 
+import { differenceInCalendarDays } from "date-fns";
 import { bar, choices, h } from "./dom.js";
 import { day, iso } from "./context.js";
+
+const REPEAT_DAYS = { weekly: 7, monthly: 30, quarterly: 91, "half-year": 182, yearly: 365 };
+
+function halfRepeat({ repeat_freq: frequency, skip }) {
+    return Math.floor(((REPEAT_DAYS[frequency] ?? 30) * ((skip ?? 0) + 1)) / 2);
+}
 
 export async function subscriptions(ctx, body, tools) {
     const data = await ctx.all("subscriptions", { start: ctx.startString, end: ctx.endString });
@@ -12,10 +19,14 @@ export async function subscriptions(ctx, body, tools) {
         if (false === attributes.active) {
             continue;
         }
-        const paidCount = attributes.paid_dates?.length ?? 0;
-        paid += paidCount;
+        const payments = (attributes.paid_dates ?? []).map((entry) => entry.date.slice(0, 10)).sort();
+        paid += payments.length;
         const dates = (attributes.pay_dates ?? []).map((value) => value.slice(0, 10)).filter((value) => value >= ctx.startString && value <= ctx.endString);
-        for (const date of dates.sort().slice(paidCount)) {
+        dates.sort();
+        // The API has dropped every due date up to the last payment. A payment made
+        // early still covers the next one, if it came within half a repeat of it.
+        const early = payments.length > 0 && dates.length > 0 && differenceInCalendarDays(day(dates[0]), day(payments.at(-1))) <= halfRepeat(attributes);
+        for (const date of dates.slice(early ? 1 : 0)) {
             due.push({ id, name: attributes.name, date, ...ctx.pick(attributes, "amount_avg") });
         }
     }
@@ -125,8 +136,8 @@ function transactionRow(ctx, group, account) {
         sign = "+";
         // money received in another currency
         if (null !== first.foreign_amount) {
-            value = Number(first.foreign_amount);
             code = first.foreign_currency_code;
+            value = splits.filter((split) => split.foreign_currency_code === code).reduce((sum, split) => sum + Number(split.foreign_amount), 0);
         }
     }
     const names = "deposit" === first.type ? first.destination_name : "transfer" === first.type ? `${first.source_name} → ${first.destination_name}` : first.source_name;

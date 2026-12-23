@@ -4,7 +4,7 @@
         $text = [];
         foreach ([
             'this_month', 'net_worth', 'accounts', 'budgets', 'subscriptions', 'cash_flow', 'where_it_went', 'money_flow', 'piggy_banks', 'recent',
-            'left_days', 'left_period', 'left_past', 'over_budget', 'spent_period', 'budget_used', 'budget_used_today', 'set_budget', 'income', 'spent', 'also', 'amount_spent',
+            'left_days', 'left_period', 'left_past', 'over_budget', 'spent_period', 'budget_used', 'budget_used_today', 'set_budget', 'see_budgets', 'amount_earned', 'income', 'spent', 'also', 'amount_spent',
             'amount_left', 'over_by', 'all_spent', 'per_day', 'budget_key', 'no_budgets',
             'no_accounts', 'kind_default', 'kind_shared', 'kind_savings', 'kind_card', 'kind_cash', 'kind_liability', 'worth_chart', 'change_1m', 'change_3m', 'change_1y',
             'no_category', 'no_spending', 'no_cash_flow', 'money_in', 'money_out', 'cash_flow_key', 'other_spending', 'kept', 'overspent', 'flow_chart', 'flow_key',

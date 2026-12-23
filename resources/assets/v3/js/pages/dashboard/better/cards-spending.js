@@ -1,21 +1,38 @@
 // Cash flow, Where it went and Money flow.
 
-import { subMonths, startOfMonth } from "date-fns";
+import { endOfMonth, subMonths, startOfMonth } from "date-fns";
 import { bar, choices, h, s } from "./dom.js";
-import { day, iso } from "./context.js";
+import { iso } from "./context.js";
 
 // spending per category in the period, largest first, per currency
 let categoriesPromise = null;
 
 function loadCategories(ctx) {
-    const range = { start: ctx.startString, end: ctx.endString };
-    categoriesPromise ??= Promise.all([ctx.get("insight/expense/category", range), ctx.get("insight/expense/no-category", range)]).then(([named, unnamed]) =>
-        [...named, ...unnamed.map((entry) => ({ ...entry, id: null, name: ctx.t("no_category") }))]
-            .map((entry) => ({ id: entry.id, name: entry.name, code: entry.currency_code, amount: Math.abs(Number(entry.difference_float)) }))
-            .filter((entry) => entry.amount > 0)
-            .sort((a, b) => b.amount - a.amount),
-    );
+    categoriesPromise ??= ctx.all("transactions", { type: "withdrawal", start: ctx.startString, end: ctx.endString }).then((groups) => {
+        const sums = new Map();
+        for (const split of groups.flatMap((group) => group.attributes.transactions)) {
+            const { amount, code } = converted(ctx, split);
+            const key = `${split.category_id ?? ""}-${code}`;
+            const entry = sums.get(key) ?? { id: split.category_id, name: split.category_name ?? ctx.t("no_category"), code, amount: 0 };
+            entry.amount += amount;
+            sums.set(key, entry);
+        }
+        return [...sums.values()].filter((entry) => entry.amount > 0).sort((a, b) => b.amount - a.amount);
+    });
     return categoriesPromise;
+}
+
+// the amount of a split in the currency the totals use
+function converted(ctx, split) {
+    if (ctx.convert && split.currency_code !== ctx.primary) {
+        if (split.foreign_currency_code === ctx.primary && null !== split.foreign_amount) {
+            return { amount: Math.abs(Number(split.foreign_amount)), code: ctx.primary };
+        }
+        if (null !== split.pc_amount && undefined !== split.pc_amount) {
+            return { amount: Math.abs(Number(split.pc_amount)), code: ctx.primary };
+        }
+    }
+    return { amount: Math.abs(Number(split.amount)), code: split.currency_code };
 }
 
 export function resetCategories() {
@@ -82,24 +99,16 @@ export async function whereItWent(ctx, body, tools) {
 
 export async function cashFlow(ctx, body, tools) {
     const last = ctx.end < ctx.today ? ctx.end : ctx.today;
-    const first = startOfMonth(subMonths(last, 5));
-    const data = await ctx.get("chart/balance/balance", { start: iso(first), end: iso(last), period: "1M", preselected: "all" });
-    const sets = data.map((set) => {
-        const converted = ctx.convert && set.pc_entries && Object.keys(set.pc_entries).length > 0;
-        const entries = Object.entries(converted ? set.pc_entries : set.entries).map(([date, value]) => [date.slice(0, 7), Math.abs(Number(value))]);
-        return { label: set.label, code: converted ? set.primary_currency_code : set.currency_code, entries };
-    });
-    const months = Array.from({ length: 6 }, (_, index) => iso(startOfMonth(subMonths(last, 5 - index))).slice(0, 7));
+    const rows = await Promise.all(
+        Array.from({ length: 6 }, async (_, index) => {
+            const month = startOfMonth(subMonths(last, 5 - index));
+            return { month, totals: await ctx.totals(iso(month), iso(endOfMonth(month))) };
+        }),
+    );
 
-    perCurrency(ctx, tools, ctx.currencies(sets.map((set) => set.code)), null, (code) => {
-        const value = (label, month) =>
-            sets
-                .filter((set) => set.code === code && set.label === label)
-                .flatMap((set) => set.entries)
-                .filter(([key]) => key === month)
-                .reduce((sum, [, amount]) => sum + amount, 0);
-        const rows = months.map((month) => ({ month, in: value("earned", month), out: value("spent", month) }));
-        const max = Math.max(...rows.flatMap((row) => [row.in, row.out]));
+    perCurrency(ctx, tools, ctx.currencies(rows.flatMap((row) => Object.keys(row.totals))), null, (code) => {
+        const months = rows.map(({ month, totals }) => ({ month, in: totals[code]?.earned ?? 0, out: totals[code]?.spent ?? 0 }));
+        const max = Math.max(...months.flatMap((row) => [row.in, row.out]));
         if (!(max > 0)) {
             body.replaceChildren(ctx.empty("no_cash_flow"));
             return;
@@ -110,18 +119,21 @@ export async function cashFlow(ctx, body, tools) {
                 style: { height: `${(amount / max) * 100}%` },
                 title: `${ctx.t(key)} ${ctx.money(amount, code)}`,
             });
+        const figure = (amount, className, key) => h("div", { class: `bf-small ${className}`, "aria-label": `${ctx.t(key)} ${ctx.money(amount, code)}` }, ctx.compact(amount, code));
 
         body.replaceChildren(
             h("div", { class: "bf-key" }, h("span", {}, h("i", { class: "bf-context" }), ctx.t("money_in")), h("span", {}, h("i", { class: "bf-accent" }), ctx.t("money_out"))),
             h(
                 "div",
                 { class: "bf-columns" },
-                rows.map((row) =>
+                months.map((row) =>
                     h(
                         "div",
                         { class: "bf-month-column" },
                         h("div", { class: "bf-pair" }, column(row.in, "context", "money_in"), column(row.out, "accent", "money_out")),
-                        h("div", { class: "bf-muted bf-small" }, ctx.date(day(`${row.month}-01`), "MMM")),
+                        h("div", { class: "bf-muted bf-small" }, ctx.date(row.month, "MMM")),
+                        figure(row.in, "bf-muted", "money_in"),
+                        figure(row.out, "bf-figure", "money_out"),
                         h("div", { class: `bf-small bf-strong ${row.in - row.out < 0 ? "bf-out" : "bf-in"}` }, `${row.in - row.out < 0 ? "−" : "+"}${ctx.compact(Math.abs(row.in - row.out), code)}`),
                     ),
                 ),
@@ -137,16 +149,7 @@ function ribbon(y1, y2, x, height, tone) {
 }
 
 export async function moneyFlow(ctx, body, tools) {
-    const range = { start: ctx.startString, end: ctx.endString };
-    const [summary, categories] = await Promise.all([ctx.get("summary/basic", range), loadCategories(ctx)]);
-    const totals = {};
-    for (const entry of Object.values(summary)) {
-        const match = /^(spent|earned)-in-/.exec(entry.key);
-        if (match) {
-            totals[entry.currency_code] ??= { spent: 0, earned: 0 };
-            totals[entry.currency_code][match[1]] = Math.abs(Number(entry.monetary_value));
-        }
-    }
+    const [totals, categories] = await Promise.all([ctx.totals(ctx.startString, ctx.endString), loadCategories(ctx)]);
 
     perCurrency(ctx, tools, ctx.currencies(Object.keys(totals)), ctx.periodLabel(), (code) => {
         const { spent = 0, earned = 0 } = totals[code] ?? {};
@@ -180,7 +183,11 @@ export async function moneyFlow(ctx, body, tools) {
             const tone = group.kept ? "bf-flow-kept" : "bf-flow-spent";
             label = Math.max(target + size / 2 + 4, label + 15);
             parts.push(ribbon(source, target, nodeX, size, tone), s("rect", { class: group.kept ? "bf-node-kept" : "bf-node", x: nodeX, y: target, width: 8, height: Math.max(size, 1), rx: 2 }));
-            const text = s("text", { class: group.kept ? "bf-flow-label bf-strong" : "bf-flow-label", x: nodeX + 16, y: label }, `${group.name} ${ctx.money(group.amount, code)}`);
+            const amount = ctx.money(group.amount, code);
+            // about 6px a character at this size
+            const room = Math.max(6, Math.floor((width - nodeX - 16) / 6) - amount.length - 1);
+            const name = group.name.length > room ? `${group.name.slice(0, room - 1)}…` : group.name;
+            const text = s("text", { class: group.kept ? "bf-flow-label bf-strong" : "bf-flow-label", x: nodeX + 16, y: label }, s("title", {}, group.name), `${name} ${amount}`);
             parts.push(undefined !== group.id ? s("a", { href: categoryUrl(ctx, group) }, text) : text);
             source += size;
             target += size + gap;
@@ -192,7 +199,7 @@ export async function moneyFlow(ctx, body, tools) {
                 "svg",
                 { class: "bf-flow", width, height: bottom + 26, viewBox: `0 0 ${width} ${bottom + 26}`, role: "group", "aria-label": ctx.t("flow_chart", { amount: ctx.money(earned, code) }) },
                 s("rect", { class: "bf-source", x: 0, y: 10, width: 10, height: source - 10, rx: 3 }),
-                s("text", { class: "bf-flow-muted", x: 0, y: bottom + 20 }, `${ctx.t("income")} ${ctx.money(earned, code)}`),
+                s("text", { class: "bf-flow-muted", x: 0, y: bottom + 20 }, spent > earned ? `${ctx.t("spent")} ${ctx.money(spent, code)}` : `${ctx.t("income")} ${ctx.money(earned, code)}`),
                 parts,
             ),
             kept < -0.005 ? h("p", { class: "bf-note bf-out" }, ctx.t("overspent", { amount: ctx.money(-kept, code) })) : h("p", { class: "bf-note" }, ctx.t("flow_key")),
