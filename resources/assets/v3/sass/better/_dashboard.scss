@@ -1,0 +1,562 @@
+// The dashboard: a 12-column grid of cards and the small charts inside them.
+// Card frames and headings come from _theme.scss.
+
+#bf-dashboard {
+    container-type: inline-size;
+    font-size: 0.875rem;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    button:focus-visible {
+        outline: var(--bf-rule-width) solid var(--bf-accent);
+        outline-offset: 2px;
+    }
+}
+
+.bf-grid {
+    display: grid;
+    gap: var(--bf-gap);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    margin-bottom: var(--bf-gap);
+}
+
+// the grid spaces the cards, so undo the theme's gap under boxes
+.app-content .bf-grid > .card {
+    min-width: 0;
+    margin-bottom: 0 !important;
+
+    &[hidden] {
+        display: none;
+    }
+
+    > .card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+}
+
+.bf-span-12 {
+    grid-column: 1 / -1;
+}
+
+.bf-span-8 {
+    grid-column: span 8;
+}
+
+.bf-span-4 {
+    grid-column: span 4;
+}
+
+@container (max-width: 860px) {
+    .bf-span-8,
+    .bf-span-4 {
+        grid-column: 1 / -1;
+    }
+}
+
+// title on the left, chips and switches on the right
+.card-header.bf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    &::after {
+        display: none;
+    }
+
+    .card-title {
+        margin: 0 auto 0 0;
+    }
+}
+
+.bf-tools,
+.bf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.bf-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 12px;
+    border: var(--bf-line-width) solid var(--bf-border);
+    border-radius: var(--bf-radius-pill);
+    background: transparent;
+    color: var(--bf-text-2);
+    font-size: 0.75rem;
+    font-weight: var(--bf-button-weight);
+
+    &[aria-pressed="true"] {
+        background: var(--bf-text);
+        border-color: var(--bf-text);
+        color: var(--bf-bg);
+    }
+}
+
+.bf-switch {
+    display: inline-flex;
+    padding: 3px;
+    border: var(--bf-line-width) solid var(--bf-border);
+    border-radius: var(--bf-radius-control);
+}
+
+.bf-switch-button {
+    min-height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--bf-radius-item);
+    background: transparent;
+    color: var(--bf-muted);
+    font-size: 0.8125rem;
+    font-weight: var(--bf-button-weight);
+
+    &[aria-pressed="true"] {
+        background: var(--bf-text);
+        color: var(--bf-bg);
+    }
+}
+
+// text
+.bf-muted {
+    color: var(--bf-muted);
+}
+
+.bf-small {
+    font-size: 0.8125rem;
+}
+
+.bf-strong {
+    font-weight: 600;
+}
+
+.bf-in {
+    color: var(--bf-positive);
+}
+
+.bf-out {
+    color: var(--bf-negative);
+}
+
+.bf-num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.bf-note,
+.bf-empty {
+    margin: 0;
+    color: var(--bf-muted);
+    font-size: 0.8125rem;
+}
+
+.bf-note.bf-out {
+    color: var(--bf-negative);
+}
+
+.bf-big {
+    font-size: 1.625rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.bf-headline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 12px;
+}
+
+// lists
+.bf-list {
+    display: flex;
+    flex-direction: column;
+
+    > * + * {
+        border-top: var(--bf-line-width) solid var(--bf-border);
+    }
+}
+
+.bf-scroll {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.bf-row,
+.bf-line-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.bf-row {
+    padding: 11px 0;
+
+    &.bf-top {
+        align-items: flex-start;
+    }
+}
+
+.bf-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 0;
+}
+
+.bf-grow {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.bf-sub {
+    display: block;
+    color: var(--bf-muted);
+    font-size: 0.75rem;
+}
+
+.bf-date {
+    flex: none;
+    width: 52px;
+    color: var(--bf-muted);
+    font-size: 0.8125rem;
+
+    &.bf-out {
+        color: var(--bf-negative);
+    }
+}
+
+// bars
+.bf-bar {
+    position: relative;
+    height: 8px;
+    border-radius: var(--bf-radius-pill);
+    background: var(--bf-track);
+}
+
+.bf-fill {
+    height: 100%;
+    border-radius: var(--bf-radius-pill);
+}
+
+// where today falls
+.bf-mark {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--bf-rule);
+}
+
+.bf-accent {
+    background: var(--bf-accent);
+}
+
+.bf-warning {
+    background: var(--bf-warning);
+}
+
+.bf-negative {
+    background: var(--bf-negative);
+}
+
+.bf-track {
+    background: var(--bf-track);
+}
+
+// the grey of everything that is context rather than the point
+#bf-dashboard {
+    --bf-context: #b9b2a4;
+}
+
+[data-bs-theme="dark"] #bf-dashboard {
+    --bf-context: #4a4a4a;
+}
+
+.bf-context {
+    background: var(--bf-context);
+}
+
+.bf-segments {
+    display: flex;
+    gap: 4px;
+    height: 10px;
+
+    span {
+        flex: 1;
+        border-radius: var(--bf-radius-pill);
+    }
+}
+
+// this month
+.bf-month {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 20px 56px;
+}
+
+.bf-month-main {
+    display: flex;
+    flex: 3 1 340px;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+
+    .bf-bar {
+        height: 10px;
+    }
+}
+
+.bf-month-side {
+    display: flex;
+    flex: 2 1 240px;
+    flex-direction: column;
+
+    > * + * {
+        border-top: var(--bf-line-width) solid var(--bf-border);
+    }
+}
+
+.bf-sentence {
+    max-width: 24ch;
+    margin: 0;
+    font-size: 1.875rem;
+    font-stretch: 90%;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.bf-figure {
+    color: var(--bf-accent);
+    font-weight: inherit;
+}
+
+// budgets
+.bf-list.bf-budgets {
+    display: grid;
+    grid-template-columns: minmax(84px, 1fr) minmax(90px, 2.4fr) auto auto;
+    column-gap: 18px;
+}
+
+.bf-budget {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 13px 0;
+}
+
+@container (max-width: 560px) {
+    .bf-list.bf-budgets {
+        grid-template-columns: minmax(70px, 1fr) auto;
+        column-gap: 8px;
+    }
+
+    .bf-budget {
+        row-gap: 8px;
+
+        .bf-bar {
+            grid-column: 1 / -1;
+            order: 3;
+        }
+
+        > :last-child {
+            display: none;
+        }
+    }
+}
+
+// net worth line
+.bf-chart {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 8px;
+}
+
+.bf-y {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0 0 22px;
+    color: var(--bf-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.bf-x-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.bf-x {
+    display: flex;
+    justify-content: space-between;
+    color: var(--bf-muted);
+    font-size: 0.6875rem;
+}
+
+.bf-plot {
+    position: relative;
+    height: 190px;
+    border-bottom: var(--bf-line-width) solid var(--bf-border);
+    background-image: linear-gradient(var(--bf-border), var(--bf-border)), linear-gradient(var(--bf-border), var(--bf-border));
+    background-position:
+        0 0,
+        0 50%;
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+
+    svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+.bf-area {
+    fill: var(--bf-accent-soft);
+}
+
+.bf-line {
+    fill: none;
+    stroke: var(--bf-accent);
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+}
+
+.bf-dot {
+    position: absolute;
+    right: -5px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border: 2px solid var(--bf-surface);
+    border-radius: 50%;
+    background: var(--bf-accent);
+}
+
+.bf-cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--bf-muted);
+    pointer-events: none;
+}
+
+.bf-readout {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 4px 8px;
+    border: var(--bf-line-width) solid var(--bf-border);
+    border-radius: var(--bf-radius-item);
+    background: var(--bf-surface);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+
+// cash flow
+.bf-key {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    color: var(--bf-muted);
+    font-size: 0.75rem;
+
+    i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 6px;
+        border-radius: 3px;
+    }
+}
+
+.bf-columns {
+    display: flex;
+    gap: 12px;
+    height: 200px;
+}
+
+.bf-month-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.bf-pair {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    min-height: 0;
+}
+
+.bf-column {
+    width: 42%;
+    max-width: 26px;
+    border-radius: 6px 6px 2px 2px;
+}
+
+// money flow
+.bf-flow {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    font-size: 11px;
+
+    .bf-source {
+        fill: var(--bf-text);
+    }
+
+    .bf-flow-spent {
+        fill: var(--bf-track);
+    }
+
+    .bf-flow-kept {
+        fill: var(--bf-accent-soft);
+    }
+
+    .bf-node {
+        fill: var(--bf-context);
+    }
+
+    .bf-node-kept {
+        fill: var(--bf-accent);
+    }
+
+    .bf-flow-label {
+        fill: var(--bf-text-2);
+    }
+
+    .bf-flow-muted {
+        fill: var(--bf-muted);
+    }
+}
