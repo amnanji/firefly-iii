@@ -75,9 +75,11 @@ $dark: (
     --bf-label-weight: 650;
     --bf-label-stretch: 85%;
     --bf-label-tracking: 0.07em;
+    --bf-text-weight: 400;
     --bf-button-weight: 600;
 
     // Lines
+    --bf-line-width: 1px;
     --bf-rule-width: 2px;
 
     // Corners
@@ -103,6 +105,7 @@ $dark: (
     --bf-button-pad-x-lg: 22px;
     --bf-tool-pad-y: 0.25rem; // icon buttons in box headings
     --bf-tool-pad-x: 0.5rem;
+    --bf-tool-pull: -0.5rem;
     --bf-menu-pad: 4px;
     --bf-chip-pad-y: 0.4em;
     --bf-chip-pad-x: 0.75em;

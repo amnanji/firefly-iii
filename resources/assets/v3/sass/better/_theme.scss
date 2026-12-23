@@ -84,17 +84,15 @@ body {
 // The layout marks these with Bootstrap's bg-body / bg-body-secondary
 // utilities, which use !important. Both sit on the page ground in the new
 // look, so they need !important too until the shell PR changes the markup.
+// The sign-in pages mark their ground the same way.
 .app-header.bg-body,
-.app-sidebar.bg-body-secondary {
+.app-sidebar.bg-body-secondary,
+.login-page.bg-body-secondary {
     background-color: var(--bf-bg) !important;
 }
 
-.app-header {
-    border-bottom: 1px solid var(--bf-border);
-}
-
 .app-sidebar {
-    border-right: 1px solid var(--bf-border);
+    border-right: var(--bf-line-width) solid var(--bf-border);
 }
 
 // AdminLTE sets these under [data-bs-theme="dark"] .app-sidebar; matching
@@ -156,7 +154,7 @@ $status-tokens: (
 .card {
     --bs-card-bg: var(--bf-surface);
     --bs-card-border-radius: var(--bf-radius-box);
-    --bs-card-inner-border-radius: calc(var(--bf-radius-box) - 1px);
+    --bs-card-inner-border-radius: calc(var(--bf-radius-box) - var(--bf-line-width));
     --bs-card-spacer-y: var(--bf-box-pad);
     --bs-card-spacer-x: var(--bf-box-pad);
     --bs-card-cap-bg: transparent;
@@ -165,10 +163,15 @@ $status-tokens: (
 }
 
 // AdminLTE paints a thick coloured top edge on outlined cards; boxes keep
-// one even border instead.
+// one even border instead, and a status box (card-danger and the like)
+// colours its heading rule.
 .card.card-outline {
     border-top-width: var(--bs-card-border-width);
     border-top-color: var(--bs-card-border-color);
+}
+
+.card.card-outline > .card-header {
+    border-bottom-color: var(--lte-card-variant-bg, var(--bf-rule));
 }
 
 // Every box in the content area gets the same gap below it, whatever
@@ -217,7 +220,7 @@ $status-tokens: (
 .card > .card-footer {
     margin: 0 var(--bf-box-pad);
     padding: var(--bf-box-foot-gap) 0 var(--bf-box-pad);
-    border-top: 1px solid var(--bf-border);
+    border-top: var(--bf-line-width) solid var(--bf-border);
 }
 
 // Tables that fill a padding-less box body: indent the outer cells so rows
@@ -228,6 +231,37 @@ $status-tokens: (
 
 .card > .card-body.p-0 .table > :not(caption) > * > :last-child {
     padding-right: var(--bf-box-pad);
+}
+
+// The last row of an edge-to-edge table sits in the box's rounded corners,
+// so its hover and stripe backgrounds follow them.
+.card > .card-body.p-0:last-child .table > :last-child > tr:last-child > :first-child {
+    border-bottom-left-radius: var(--bs-card-inner-border-radius);
+}
+
+.card > .card-body.p-0:last-child .table > :last-child > tr:last-child > :last-child {
+    border-bottom-right-radius: var(--bs-card-inner-border-radius);
+}
+
+// Sign-in pages: AdminLTE paints a square body over the rounded box and
+// uses its own padding and field-group corners.
+.login-card-body,
+.register-card-body {
+    padding: var(--bf-box-pad);
+    background-color: transparent;
+}
+
+.login-card-body .input-group .input-group-text,
+.register-card-body .input-group .input-group-text {
+    border-radius: 0;
+}
+
+.login-card-body .input-group > :last-child.input-group-text,
+.register-card-body .input-group > :last-child.input-group-text,
+.login-card-body .input-group > :last-child > .input-group-text,
+.register-card-body .input-group > :last-child > .input-group-text {
+    border-top-right-radius: var(--bs-border-radius);
+    border-bottom-right-radius: var(--bs-border-radius);
 }
 
 // ---------------------------------------------------------------------------
@@ -263,12 +297,14 @@ $status-tokens: (
     --bs-btn-border-radius: var(--bf-radius-field);
 }
 
+// Icon buttons in a heading reach a little past the title's line height,
+// so they pull in to keep the heading the same height as the others.
 .card > .card-header .btn-tool {
-    margin: 0;
+    margin-block: var(--bf-tool-pull);
 }
 
 .btn-link {
-    --bs-btn-font-weight: 400;
+    --bs-btn-font-weight: var(--bf-text-weight);
 }
 
 @mixin solid-button($bg, $bg-hover, $text) {
@@ -410,7 +446,7 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
 // ---------------------------------------------------------------------------
 .badge {
     --bs-badge-border-radius: var(--bf-radius-pill);
-    --bs-badge-font-weight: var(--bf-button-weight);
+    --bs-badge-font-weight: var(--bf-label-weight);
     --bs-badge-padding-y: var(--bf-chip-pad-y);
     --bs-badge-padding-x: var(--bf-chip-pad-x);
 }
@@ -451,9 +487,9 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
 
 .table > thead th {
     font-size: var(--bf-label-size);
-    font-weight: var(--bf-button-weight);
+    font-weight: var(--bf-label-weight);
     color: var(--bf-muted);
-    border-bottom-width: 1px;
+    border-bottom-width: var(--bf-line-width);
 }
 
 .table td,
@@ -479,7 +515,7 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
 .modal {
     --bs-modal-bg: var(--bf-surface);
     --bs-modal-border-radius: var(--bf-radius-box);
-    --bs-modal-inner-border-radius: calc(var(--bf-radius-box) - 1px);
+    --bs-modal-inner-border-radius: calc(var(--bf-radius-box) - var(--bf-line-width));
 }
 
 .alert {
@@ -536,7 +572,7 @@ html[data-bs-theme="dark"] .btn-outline-success.disabled {
     --bs-accordion-bg: var(--bf-surface);
     --bs-accordion-border-color: var(--bf-border);
     --bs-accordion-border-radius: var(--bf-radius-control);
-    --bs-accordion-inner-border-radius: calc(var(--bf-radius-control) - 1px);
+    --bs-accordion-inner-border-radius: calc(var(--bf-radius-control) - var(--bf-line-width));
     --bs-accordion-btn-focus-box-shadow: var(--bf-focus-ring);
     --bs-accordion-active-color: var(--bf-text);
     --bs-accordion-active-bg: var(--bf-surface-2);
