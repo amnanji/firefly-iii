@@ -1,22 +1,28 @@
 // Better Firefly design tokens.
 //
-// One place for every colour, radius and spacing value of the new look.
-// Light and dark each set the same --bf-* names; everything else in
-// better/ reads these names and never a raw value.
+// One place for every colour, size and spacing value of the new look.
+// Light and dark each set the same colour names; shape, type and spacing
+// are shared. The rest of better/ reads these names, not raw values.
+// Bootstrap needs some colours as "r, g, b" too, so those come in pairs.
 
 :root,
 [data-bs-theme="light"] {
     --bf-bg: #f0ede6; // page ground
-    --bf-surface: #fcfbf8; // boxes, header
-    --bf-surface-2: #e9e5db; // selected nav item, input groups
+    --bf-bg-rgb: 240, 237, 230;
+    --bf-surface: #fcfbf8; // boxes
+    --bf-surface-rgb: 252, 251, 248;
+    --bf-surface-2: #e9e5db; // selected nav item, hover rows, input add-ons
+    --bf-surface-2-rgb: 233, 229, 219;
     --bf-border: #dcd7cb;
-    --bf-rule: #1c1b18; // heading rule under box titles
+    --bf-rule: #1c1b18; // strong rule under box titles
     --bf-text: #1c1b18;
+    --bf-text-rgb: 28, 27, 24;
     --bf-text-2: #3d3a33;
     --bf-muted: #6b665b;
     --bf-accent: #a8480c;
     --bf-accent-rgb: 168, 72, 12;
     --bf-accent-hover: #8f3d0a;
+    --bf-accent-hover-rgb: 143, 61, 10;
     --bf-accent-soft: #f6e6da;
     --bf-on-accent: #fcfbf8;
     --bf-positive: #1d5c4a;
@@ -31,16 +37,21 @@
 
 [data-bs-theme="dark"] {
     --bf-bg: #050505;
+    --bf-bg-rgb: 5, 5, 5;
     --bf-surface: #111111;
+    --bf-surface-rgb: 17, 17, 17;
     --bf-surface-2: #1a1a1a;
+    --bf-surface-2-rgb: 26, 26, 26;
     --bf-border: #2a2a2a;
     --bf-rule: #ffffff;
     --bf-text: #ffffff;
+    --bf-text-rgb: 255, 255, 255;
     --bf-text-2: #e6e6e6;
     --bf-muted: #a6a6a6;
     --bf-accent: #ff8a1f;
     --bf-accent-rgb: 255, 138, 31;
     --bf-accent-hover: #ffa04d;
+    --bf-accent-hover-rgb: 255, 160, 77;
     --bf-accent-soft: #2b1a0a;
     --bf-on-accent: #050505;
     --bf-positive: #4ade80;
@@ -53,16 +64,40 @@
     --bf-track: #262626;
 }
 
-// Shape and rhythm are the same in both modes.
 :root {
+    // Type
     --bf-font: "Instrument Sans Variable", "Instrument Sans", system-ui, sans-serif;
+    --bf-label-size: 12px; // box titles, table headings
+    --bf-label-weight: 650;
+    --bf-label-stretch: 85%;
+    --bf-label-tracking: 0.07em;
+    --bf-button-weight: 600;
+
+    // Corners
     --bf-radius-box: 16px;
-    --bf-radius-control: 12px;
-    --bf-radius-field: 10px;
-    --bf-radius-pill: 999px;
-    --bf-box-pad-y: 24px;
-    --bf-box-pad-x: 26px;
-    --bf-gap: 24px;
-    --bf-row-pad-y: 12px;
-    --bf-control-height: 44px;
+    --bf-radius-control: 12px; // buttons, menus, alerts
+    --bf-radius-field: 10px; // inputs, small buttons, nav items
+    --bf-radius-item: 8px; // items inside menus
+    --bf-radius-pill: 999px; // chips, bars
+
+    // Spacing
+    --bf-gap: 24px; // between boxes
+    --bf-box-pad: 24px; // inside boxes
+    --bf-box-head-gap: 12px; // box title to its rule
+    --bf-box-foot-gap: 16px; // footer rule to its buttons
+    --bf-cell-pad-y: 11px;
+    --bf-cell-pad-x: 10px;
+    --bf-cell-pad-y-sm: 8px;
+    --bf-button-pad-y: 9px;
+    --bf-button-pad-x: 16px;
+    --bf-button-pad-y-sm: 5px;
+    --bf-button-pad-x-sm: 12px;
+    --bf-button-pad-y-lg: 12px;
+    --bf-button-pad-x-lg: 22px;
+    --bf-menu-pad: 4px;
+    --bf-chip-pad-y: 0.4em;
+    --bf-chip-pad-x: 0.75em;
+
+    // Focus
+    --bf-focus-ring: 0 0 0 2px rgba(var(--bf-accent-rgb), 0.35);
 }
