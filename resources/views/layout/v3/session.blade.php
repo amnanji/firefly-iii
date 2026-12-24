@@ -34,7 +34,7 @@
             const prefersDark = globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
             // Back can show a page built before the theme last changed. The browser keeps a copy of the theme
             // for that, along with when (server time) the newest page it has seen was built.
-            const built = {{ (int) (microtime(true) * 1000) }};
+            const built = {{ number_format(microtime(true) * 1000, 0, '.', '') }};
             document.documentElement.dataset.ffBuilt = built;
             if (built < Number(localStorage.getItem('lte-theme-built'))) {
                 stored = localStorage.getItem('lte-theme') || stored;
@@ -362,8 +362,9 @@
 
         const setStoredTheme = (theme) => {
             localStorage.setItem(STORAGE_KEY, theme);
-            // this page and any older one still carry the previous theme.
-            localStorage.setItem('lte-theme-built', Number(document.documentElement.dataset.ffBuilt) + 1);
+            // every page seen so far still carries the previous theme, including newer ones reached by Forward.
+            const newest = Math.max(Number(document.documentElement.dataset.ffBuilt), Number(localStorage.getItem('lte-theme-built')));
+            localStorage.setItem('lte-theme-built', newest + 1);
             window.axios.put('api/v1/preferences/darkMode', {data: theme});
         }
 
