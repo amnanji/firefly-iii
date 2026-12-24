@@ -49,8 +49,8 @@
                             </div>
                         </div>
                     </div>
-                <div class="card-body p-0">
-                    <table :data-sort-identifier="tableId" class="table table-valign-middle table-sm table-hover sortable">
+                <div class="card-body p-0 bf-ct-box">
+                    <table :data-sort-identifier="tableId" class="table table-hover sortable bf-ct-list">
                     <thead>
                     <template x-if="sortableTable.totalPages[tableId] > 1">
                         <tr>
@@ -60,15 +60,15 @@
                         </tr>
                     </template>
                     <tr>
-                        <th data-sort-column="name" data-filter-column="name" class="w-40"><span class="title">{{ trans('list.name') }}</span></th>
-                        <th data-sort-column="last_activity"><span class="title">{{ trans('list.last_activity') }}</span></th>
-                        <th>&nbsp;</th>
+                        <th data-sort-column="name" data-filter-column="name" class="bf-ct-name"><span class="title">{{ trans('list.name') }}</span></th>
+                        <th data-sort-column="last_activity" class="bf-ct-activity"><span class="title">{{ trans('list.last_activity') }}</span></th>
+                        <th class="bf-ct-actions">&nbsp;</th>
                     </tr>
                     </thead>
                     <tbody>
                     <template x-for="category in data.items" :key="category.id">
                         <tr>
-                            <td>
+                            <td class="bf-ct-name">
                                 <template x-if="0 !== category.id">
                                     <span>
                                         <a :href="'./categories/show/' + category.id" :title="category.name" x-text="category.name"></a>
@@ -91,13 +91,14 @@
                                     </div>
                                 </form>
                             </td>
-                            <td>
+                            <td class="bf-ct-activity" :title="category.last_activity_full">
+                                <span class="bf-ct-label">{{ trans('list.last_activity') }}</span>
                                 <span x-text="category.last_activity"></span>
                             </td>
-                            <td class="text-end">
+                            <td class="bf-ct-actions text-end">
                                 <div class="dropdown">
-                                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        {{ __('firefly.actions') }}
+                                    <button class="btn btn-sm bf-ct-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('firefly.actions') }}">
+                                        <span class="bi bi-three-dots" aria-hidden="true"></span>
                                     </button>
                                     <ul class="dropdown-menu">
                                         <li><a class="dropdown-item" :href="'./categories/edit/' + category.id + '?_from={{ urlencode($FF3_FROM) }}'"><span class="bi bi-pencil"></span> {{ __('firefly.edit') }}</a></li>

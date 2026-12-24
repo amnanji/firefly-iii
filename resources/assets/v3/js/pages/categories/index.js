@@ -104,6 +104,9 @@ let index = function () {
             });
         },
 
+        // the latest download asked for, per table; answers to older ones are dropped.
+        requests: {},
+
         downloadObjects(tableId) {
             this.convertToPrimary = window.store.get("convert_to_primary");
             let downloadParams = {};
@@ -147,16 +150,21 @@ let index = function () {
                     page: page,
                     filter: filter, // same.
                 };
-                this.groupedObjects[tableId] = {
-                    items: [],
-                };
+                // keep the group's title and id while its rows are reloading
+                this.groupedObjects[tableId].items = [];
             }
+
+            const request = (this.requests[fallBackId] ?? 0) + 1;
+            this.requests[fallBackId] = request;
 
             new Get()
                 .list(downloadParams)
                 .then((response) => {
                     console.log("DownloadObject(" + tableId + ")", downloadParams);
                     console.log("Generic filter", this.filter);
+                    if (request !== this.requests[fallBackId]) {
+                        return;
+                    }
                     // safety catch for search.
                     if (null !== this.sortableTable) {
                         this.sortableTable.totalPages[fallBackId] = parseInt(response.data.meta.pagination.total_pages);
@@ -228,16 +236,18 @@ let index = function () {
                             }
 
                             let lastActivity = i18next.t("firefly.never");
+                            let lastActivityFull = "";
                             let lastActivityTimestamp = 0;
                             let noLastActivity = true;
                             if (null !== current.attributes.last_activity) {
                                 lastActivity = formatDate(
                                     current.attributes.last_activity,
-                                    i18next.t("config.date_time_fns", {
+                                    i18next.t("config.month_and_day_fns", {
                                         lng: locale,
                                     }),
                                     locale,
                                 );
+                                lastActivityFull = formatDate(current.attributes.last_activity, i18next.t("config.date_time_fns", { lng: locale }), locale);
                                 lastActivityTimestamp = new Date(current.attributes.last_activity).getTime();
                                 noLastActivity = false;
                             }
@@ -247,6 +257,7 @@ let index = function () {
                                 name: current.attributes.name,
                                 active: current.attributes.active,
                                 last_activity: lastActivity,
+                                last_activity_full: lastActivityFull,
                                 no_last_activity: noLastActivity,
                                 last_activity_timestamp: lastActivityTimestamp,
                             };
@@ -260,9 +271,7 @@ let index = function () {
                         if (Object.hasOwn(downloadedObjectGroups, tableId) && Object.hasOwn(downloadedObjectGroups[tableId], "items")) {
                             this.groupedObjects[tableId].items = downloadedObjectGroups[tableId].items;
                         } else {
-                            this.groupedObjects[tableId] = {
-                                items: [],
-                            };
+                            this.groupedObjects[tableId].items = [];
                         }
                     }
                     if (null === tableId) {
@@ -311,32 +320,20 @@ let index = function () {
                 });
         },
         submitInlineEdit(id, field, value) {
-            let tableId;
-            for (tableId in this.groupedObjects) {
-                if (Object.hasOwn(this.groupedObjects, tableId)) {
-                    for (let i = 0; i < this.groupedObjects[tableId].items.length; i++) {
-                        if (id === this.groupedObjects[tableId].items[i].id) {
-                            // submit, only change when comes back OK.
-                            // needs loading screen?
-                            let put = new Put();
-                            let submission = {};
-                            submission[field] = value;
-                            put.put(submission, {
-                                id: id,
-                            })
-                                .then(() => {
-                                    this.groupedObjects[tableId].items[i][field] = value;
-                                })
-                                .catch((e) => {
-                                    console.error(e);
-                                });
-
-                            // console.log('Found account', this.groupedObjects[tableId].items[i]);
-                        }
-                    }
+            for (const table of Object.values(this.groupedObjects)) {
+                const item = table.items.find((category) => id === category.id);
+                if (item) {
+                    // only change the row once the server has accepted it.
+                    new Put()
+                        .put({ [field]: value }, { id: id })
+                        .then(() => {
+                            item[field] = value;
+                        })
+                        .catch((e) => {
+                            console.error(e);
+                        });
                 }
             }
-            // console.log("Done met submitInlineEdit");
         },
     };
 };
