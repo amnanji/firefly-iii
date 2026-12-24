@@ -36,6 +36,11 @@ $narrow: 55.99rem;
         font-variant-numeric: tabular-nums;
     }
 
+    // a figure never breaks in the middle
+    [class*="money-"] {
+        white-space: nowrap;
+    }
+
     a:not(.btn, .dropdown-item) {
         color: inherit;
         text-decoration: none;
@@ -107,7 +112,7 @@ $narrow: 55.99rem;
     }
 }
 
-@container (max-width: #{$narrow}) {
+@mixin stacked {
     .bf-pg-list,
     .bf-pg-accounts {
         display: block;
@@ -244,5 +249,42 @@ $narrow: 55.99rem;
     .bf-pg-list.bf-pg-list.bf-pg-list.bf-pg-list.bf-pg-list tbody tr > td,
     .bf-pg-accounts.bf-pg-accounts.bf-pg-accounts.bf-pg-accounts.bf-pg-accounts tbody tr > td {
         padding-inline: 0;
+    }
+}
+
+@container (max-width: #{$narrow}) {
+    @include stacked;
+}
+
+// Below this window width the table has no progress column, so use blocks too.
+@media (max-width: 991.98px) {
+    @include stacked;
+}
+
+// Too narrow for two figures side by side.
+@container (max-width: 21.49rem) {
+    .bf-pg-list.bf-pg-list tbody tr {
+        grid-template-areas:
+            "grip name name actions"
+            "grip progress progress progress"
+            "grip saved saved saved"
+            "grip target target target"
+            "grip left left left"
+            "grip month month month"
+            "grip remove add add"
+            "grip mobile mobile mobile";
+
+        > td {
+            text-align: left !important;
+        }
+
+        > .bf-pg-actions,
+        > .bf-pg-add {
+            text-align: right !important;
+        }
+    }
+
+    .bf-pg-accounts.bf-pg-accounts tbody tr {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
