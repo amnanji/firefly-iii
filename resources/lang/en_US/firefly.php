@@ -3101,4 +3101,12 @@ return [
     'bf_quick_links'                                        => 'Quick links',
     'bf_previous_period'                                    => 'Previous period',
     'bf_next_period'                                        => 'Next period',
+    'bf_show'                                    => 'Show',
+    'bf_tab_all'                                 => 'All',
+    'bf_tab_spending'                            => 'Spending',
+    'bf_tab_income'                              => 'Income',
+    'bf_tab_transfers'                           => 'Transfers',
+    'bf_transaction_count'                       => '{1} :count transaction|[0,*] :count transactions',
+    'bf_select'                                  => 'Select',
+    'bf_select_all'                              => 'Select all',
 ];

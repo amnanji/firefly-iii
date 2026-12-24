@@ -1,11 +1,47 @@
 @extends('layout.v3.session')
 @section('content')
 
-    {{-- upper show-all instruction --}}
+    @php
+        $hasPeriods = is_countable($periods) && count($periods) > 0;
+        // Keep the dates in the tab links only when the address has them, so the period picker still works.
+        $dates      = array_values(array_filter([request()->route('start_date'), request()->route('end_date')]));
+    @endphp
+    <div class="bf-tx-filter">
+        <nav class="bf-tx-segments" aria-label="{{ __('firefly.bf_show') }}">
+            @foreach(['all' => 'bf_tab_all', 'withdrawal' => 'bf_tab_spending', 'deposit' => 'bf_tab_income', 'transfers' => 'bf_tab_transfers'] as $type => $label)
+                @php $current = $type === $objectType || ('transfers' === $type && 'transfer' === $objectType); @endphp
+                <a href="{{ $hasPeriods ? route('transactions.index', [$type, ...$dates]) : route('transactions.index.all', [$type]) }}"
+                   @if($current) class="active" aria-current="page" @endif>{{ __('firefly.'.$label) }}</a>
+            @endforeach
+        </nav>
+        <div class="bf-tx-summary">
+            <span class="bf-tx-count">{{ trans_choice('firefly.bf_transaction_count', $groups->total()) }}</span>
+            <a href="{{ route('transactions.create', [$objectType]) }}" class="btn btn-sm btn-outline-success">
+                <span class="bi bi-plus-circle" aria-hidden="true"></span> {{ __('firefly.create_new_transaction') }}
+            </a>
+        </div>
+    </div>
+
+    {{-- list with journals --}}
+    <div class="card mb-3">
+        <div class="card-body p-0">
+            <x-lists.groups-large :groups="$groups" :account="null" :show-category="true" :show-budget="true" />
+        </div>
+        <div class="card-footer">
+            {{-- links for other views --}}
+            <span class="bi bi-calendar"></span>
+            @if($hasPeriods)
+                <a href="{{ route('transactions.index.all', [$objectType]) }}">{{ __('firefly.show_all_no_filter') }}</a>
+            @else
+                <a href="{{ route('transactions.index', [$objectType]) }}">{{ __('firefly.show_the_current_period_and_overview') }}</a>
+            @endif
+        </div>
+    </div>
+
     @if(is_countable($periods) && count($periods) > 0)
         <div class="row">
             {{-- for withdrawals, deposits and transfers --}}
-            <div class="col-lg-4 col-md-6 col-sm-12 col-xs-12">
+            <div class="col-lg-4 col-md-6 col-12">
                 <div class="card mb-2">
                     <div class="card-header">
                         <h3 class="card-title">{{ __('firefly.categories') }}</h3>
@@ -17,7 +53,7 @@
             </div>
             {{-- only for withdrawals --}}
             @if('withdrawal' === $objectType)
-                <div class="col-lg-4 col-md-6 col-sm-12 col-xs-12">
+                <div class="col-lg-4 col-md-6 col-12">
                     <div class="card mb-2">
                         <div class="card-header">
                             <h3 class="card-title">{{ __('firefly.budgets') }}</h3>
@@ -29,7 +65,7 @@
                 </div>
             @endif
             @if('withdrawal' !== $objectType)
-                <div class="col-lg-4 col-md-6 col-sm-12 col-xs-12">
+                <div class="col-lg-4 col-md-6 col-12">
                     <div class="card mb-2">
                         <div class="card-header with-border">
                             <h3 class="card-title">{{ __('firefly.all_source_accounts') }}</h3>
@@ -41,7 +77,7 @@
                 </div>
             @endif
             {{-- for all --}}
-            <div class="col-lg-4 col-md-6 col-sm-12 col-xs-12">
+            <div class="col-lg-4 col-md-6 col-12">
                 <div class="card mb-2">
                     <div class="card-header with-border">
                         <h3 class="card-title">{{ __('firefly.all_destination_accounts') }}</h3>
@@ -52,56 +88,14 @@
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="offset-lg-10 col-lg-2 offset-md-10 col-md-2 col-sm-12 col-xs-12">
-                <p class="small text-center"><a href="{{ route('transactions.index.all',[$objectType]) }}">{{ __('firefly.showEverything') }}</a></p>
-            </div>
-        </div>
     @endif
 
-
-    {{-- list with journals --}}
-    <div class="row">
-        <div class="@if(is_countable($periods) && count($periods) > 0) col-lg-10 col-md-10 col-sm-12 @else col-lg-12 col-md-12 col-sm-12 @endif">
-            <div class="card mb-2">
-                <x-elements.card-header-with-menu :cardTitle="$subTitle" :route="route('transactions.create', [$objectType])" :linkTitle="__('firefly.create_new_transaction')" />
-                <div class="card-body p-0">
-                    <x-lists.groups-large :groups="$groups" :account="null" :show-category="true" :show-budget="true" />
-                </div>
-                <div class="card-footer">
-                    {{-- links for other views --}}
-                    @if(is_countable($periods) && count($periods) > 0)
-                        <p>
-                            <span class="bi bi-calendar"></span>
-                            <a href="{{ route('transactions.index.all', [$objectType]) }}">{{ __('firefly.show_all_no_filter') }}</a>
-                        </p>
-                    @else
-                        <p>
-                            <span class="bi bi-calendar"></span>
-                            <a href="{{ route('transactions.index', [$objectType]) }}">{{ __('firefly.show_the_current_period_and_overview') }}</a>
-                        </p>
-                    @endif
-                </div>
-            </div>
+    {{-- earlier periods --}}
+    @if($hasPeriods)
+        <div class="bf-tx-periods">
+            <x-lists.periods :periods="$periods" />
         </div>
-
-        {{-- boxes with info --}}
-        @if(is_countable($periods) && count($periods) > 0)
-            <div class="col-lg-2 col-md-2 col-sm-12 col-xs-12">
-                <x-lists.periods :periods="$periods" />
-            </div>
-        @endif
-
-    </div>
-
-    {{-- lower show-all instruction  --}}
-    @if(is_countable($periods) && count($periods) > 0)
-        <div class="row">
-            <div class="offset-lg-10 col-lg-2 offset-md-10 col-md-2 col-sm-12 col-xs-12">
-                <p class="small text-center"><a href="{{ route('transactions.index.all', [$objectType]) }}">{{ __('firefly.showEverything') }}</a></p>
-            </div>
-        </div>
-        @endif
+    @endif
 
 @endsection
 @section('scripts')
