@@ -3111,6 +3111,7 @@ return [
     'bf_budget_summary_over'                     => ':spent of :budgeted spent, :left over budget.',
     'bf_progress'                                => 'Progress',
     'bf_percent_spent'                           => ':percent percent spent',
+    'bf_own_order'                                => 'My order',
     'bf_balance'                                 => 'Balance',
     'bf_select'                                  => 'Select',
     'bf_select_all'                              => 'Select all',

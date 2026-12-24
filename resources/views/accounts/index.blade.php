@@ -42,8 +42,8 @@
 
                         </div>
                     </div>
-                    <div class="card-body p-0">
-                        <table :data-sort-identifier="tableId" class="table table-valign-middle table-sm table-hover sortable">
+                    <div class="card-body p-0 bf-ac-box">
+                        <table :data-sort-identifier="tableId" class="table table-hover sortable bf-ac-list">
                             <thead>
                             <template x-if="sortableTable.totalPages[tableId] > 1">
                                 <tr>
@@ -53,43 +53,39 @@
                                 </tr>
                             </template>
                             <tr>
-                                <th data-sort-column="order" data-edit-column="name" class="w-5">
-                                    <span class="title">&nbsp;</span>
+                                <th data-sort-column="order" data-edit-column="name" class="bf-ac-grip">
+                                    <span class="title">&nbsp;<span class="bf-ac-label">{{ __('firefly.bf_own_order') }}</span></span>
                                 </th>
-                                <th data-sort-column="name" data-filter-column="name" class="w-20"><span class="title">{{ trans('list.name') }}</span></th>
+                                <th data-sort-column="name" data-filter-column="name"><span class="title">{{ trans('list.name') }}</span></th>
                                 <template x-if="'asset' === objectType">
-                                    {{-- hide on LG and smaller. --}}
-                                    <th data-sort-column="role"  class="w-10 d-lg-table-cell d-none"><span class="title">{{ trans('list.role') }}</span></th>
+                                    <th data-sort-column="role"><span class="title">{{ trans('list.role') }}</span></th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
-                                    <th class="w-10" data-sort-column="account_type_id"><span class="title">{{ trans('list.liability_type') }}</span></th>
+                                    <th data-sort-column="account_type_id"><span class="title">{{ trans('list.liability_type') }}</span></th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
-                                    <th  class="w-10" data-sort-column="liability_direction"><span class="title">{{ trans('form.liability_direction') }}</span></th>
+                                    <th data-sort-column="liability_direction"><span class="title">{{ trans('form.liability_direction') }}</span></th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
                                     <th data-sort-column="liability_interest"><span class="title">{{ trans('list.interest') }}</span>
                                         ({{ trans('list.interest_period') }})
                                     </th>
                                 </template>
-                                <th  class="w-15" data-sort-column="account_number_and_iban" data-filter-column="account_number_and_iban"><span class="title">{{ trans('form.account_number') }}</span></th>
+                                <th data-sort-column="account_number_and_iban" data-filter-column="account_number_and_iban"><span class="title">{{ trans('form.account_number') }}</span></th>
                                 <template x-if="'liabilities' !== objectType">
-                                    <th  class="w-10" data-sort-column="current_balance"><span class="title">{{ trans('list.currentBalance') }}</span></th>
+                                    <th class="text-end" data-sort-column="current_balance"><span class="title">{{ trans('list.currentBalance') }}</span></th>
                                 </template>
                                 <template x-if="'liabilities' === objectType">
-                                    <th data-sort-column="debt_amount">
+                                    <th class="text-end" data-sort-column="debt_amount">
                                         <span class="title">{{ trans('firefly.left_in_debt') }}</span>
                                     </th>
                                 </template>
-                                <th  class="w-5" {{-- hide on SM --}} class="d-md-table-cell d-none">{{ trans('list.active') }}</th>
-                                {{-- hide last activity to make room for other stuff --}}
+                                <th class="bf-ac-active">{{ trans('list.active') }}</th>
                                 <template x-if="'liabilities' !== objectType">
-                                    {{-- hide on LG and smaller. --}}
-                                    <th data-sort-column="last_activity" class="w-10 d-lg-table-cell d-none"><span class="title">{{ trans('list.lastActivity') }}</span></th>
+                                    <th data-sort-column="last_activity"><span class="title">{{ trans('list.lastActivity') }}</span></th>
                                 </template>
-                                {{-- hide on SM --}}
-                                <th data-sort-column="balance_difference" class="w-10 text-end d-lg-table-cell d-none"><span class="title">{{ trans('list.balanceDiff') }}</span></th>
-                                <th  class="w-5">&nbsp;</th>
+                                <th data-sort-column="balance_difference" class="text-end"><span class="title">{{ trans('list.balanceDiff') }}</span></th>
+                                <th class="bf-ac-actions">&nbsp;</th>
                             </tr>
                             <tr x-show="true === sortableTable.loadingNewSorts[tableId]">
                                 <th colspan="12">
@@ -104,13 +100,13 @@
                             <tbody>
                             <template x-for="account in data.items" :key="account.id">
                                 <tr :data-id="account.id">
-                                    <td>
+                                    <td class="bf-ac-grip">
                                         <template
                                             x-if="('asset' === objectType || 'liabilities' === objectType) && 'asc' === sortableTable.sortDirections[tableId] && 'order' === sortableTable.sortColumns[tableId] && groupedObjects[tableId].items.length > 1">
                                             <span class="btn btn-outline-secondary btn-sm bi bi-list object-handle"></span>
                                         </template>
                                     </td>
-                                    <td>
+                                    <td class="bf-ac-name">
                                         <a :href="'./accounts/show/' + account.id" :title="account.name"
                                            x-text="account.name" class="abc"></a>
                                         <template x-if="account.location">
@@ -136,39 +132,39 @@
                                         </form>
                                     </td>
                                     <template x-if="'asset' === objectType">
-                                        <td class="d-lg-table-cell d-none">
+                                        <td class="bf-ac-role">
                                             <template x-if="null !== account.role">
                                                 <span x-text="i18next.t('firefly.account_role_' + account.role)"></span>
                                             </template>
                                             <template x-if="null === account.role || '' === account.role">
-                                                <span>~</span>
+                                                <span class="text-muted">~</span>
                                             </template>
                                         </td>
                                     </template>
                                     <template x-if="'liabilities' === objectType">
-                                        <td>
+                                        <td class="bf-ac-role">
                                             <span x-text="account.liability_type"></span>
                                         </td>
                                     </template>
                                     <template x-if="'liabilities' === objectType">
-                                        <td>
+                                        <td class="bf-ac-direction">
                                             <span x-text="account.liability_direction"></span>
                                         </td>
                                     </template>
                                     <template x-if="'liabilities' === objectType">
-                                        <td>
+                                        <td class="bf-ac-interest">
                                             <span x-text="account.liability_interest"></span>%
                                             (<span x-text="account.liability_interest_period"></span>)
                                         </td>
                                     </template>
-                                    <td>
+                                    <td class="bf-ac-number">
                                         <span x-text="account.iban"></span>
                                         <template x-if="'' === account.iban">
                                             <span x-text="account.account_number"></span>
                                         </template>
                                     </td>
                                     <template x-if="'liabilities' !== objectType">
-                                        <td class="text-end">
+                                        <td class="bf-ac-balance text-end">
                                             <template x-if="!convertToPrimary || account.primary_currency_id === account.currency_id">
                                             <span>
                                                 <template x-if="0.0 === account.current_balance_float">
@@ -207,7 +203,7 @@
                                         </td>
                                     </template>
                                     <template x-if="'liabilities' === objectType">
-                                        <td class="text-end">
+                                        <td class="bf-ac-balance text-end">
                                             <template x-if="!convertToPrimary || account.primary_currency_id === account.currency_id">
                                             <span>
                                                 <template x-if="0.0 === account.current_debt_float">
@@ -245,16 +241,20 @@
                                             </template>
                                         </td>
                                     </template>
-                                    <td class="d-md-table-cell d-none">
+                                    <td class="bf-ac-active">
                                         <template x-if="true === account.active">
                                             <span class="bi bi-check text-success"></span>
                                         </template>
                                         <template x-if="false === account.active">
                                             <span class="bi bi-x text-danger"></span>
                                         </template>
+                                        <template x-if="false === account.active">
+                                            <span class="bf-ac-label">{{ __('firefly.inactive') }}</span>
+                                        </template>
                                     </td>
                                     <template x-if="'liabilities' !== objectType">
-                                        <td>
+                                        <td class="bf-ac-activity" :title="account.last_activity_full">
+                                            <span class="bf-ac-label">{{ trans('list.lastActivity') }}</span>
                                             <template x-if="true === account.no_last_activity">
                                                 <em class="text-muted" x-text="account.last_activity"></em>
                                             </template>
@@ -263,7 +263,8 @@
                                             </template>
                                         </td>
                                     </template>
-                                    <td class="text-end">
+                                    <td class="bf-ac-diff text-end">
+                                        <span class="bf-ac-label">{{ trans('list.balanceDiff') }}</span>
                                         <template x-if="!convertToPrimary || account.primary_currency_id === account.currency_id">
                                             <span>
                                                 <template x-if="0.0 === account.balance_difference_float">
@@ -300,12 +301,12 @@
                                             </span>
                                         </template>
                                     </td>
-                                    <td class="justify-content-end">
+                                    <td class="bf-ac-actions">
                                         <div class="dropdown">
-                                            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button"
+                                            <button class="btn btn-sm bf-ac-more" type="button"
                                                     :id="'action_menu_' + account.id" data-bs-toggle="dropdown"
-                                                    aria-expanded="false">
-                                                {{ __('firefly.actions') }}
+                                                    aria-expanded="false" aria-label="{{ __('firefly.actions') }}">
+                                                <span class="bi bi-three-dots" aria-hidden="true"></span>
                                             </button>
                                             <ul class="dropdown-menu" :aria-labelledby="'action_menu_' + account.id">
                                                 <li><a class="dropdown-item"
@@ -327,85 +328,61 @@
                             </template>
                             </tbody>
                             <tfoot>
+                            {{-- only when every account of the group is listed (no search, one page), or the sum would be partial --}}
                             <template
-                                x-if="data.items.length > 0 && ('asset' === objectType || 'liabilities' === objectType)">
-                                <tr>
-                                    <td colspan="3">&nbsp;</td>
-                                    <template x-if="'asset' === objectType">
-                                        <td>&nbsp;</td>
-                                    </template>
-                                    <template x-if="'liabilities' === objectType">
-                                        <td colspan="3">&nbsp;</td>
-                                    </template>
-                                    <template x-if="'liabilities' !== objectType">
-                                        <td class="text-end">
-                                            <template x-for="(sum, code) in sums">
-                                        <span>
-                                            <template x-if="sum > 0">
-                                                <span>
-                                                <span class="money-positive" x-text="formatMoney(sum, code)"></span>
-                                                    <br>
-                                                </span>
-                                            </template>
-                                            <template x-if="sum < 0">
-                                                <span>
-                                                <span class="money-negative" x-text="formatMoney(sum, code)"></span>
-                                                    <br>
-                                                </span>
-                                            </template>
-                                        </span>
-                                            </template>
-                                        </td>
-                                    </template>
-                                    <template x-if="'liabilities' === objectType">
-                                        <td class="text-end">
-                                            <template x-for="(sum, code) in debts">
-                                        <span>
-                                            <template x-if="sum > 0">
-                                                <span>
-                                                <span class="money-positive" x-text="formatMoney(sum, code)"></span>
-                                                    <br>
-                                                </span>
-                                            </template>
-                                            <template x-if="sum < 0">
-                                                <span>
-                                                <span class="money-negative" x-text="formatMoney(sum, code)"></span>
-                                                    <br>
-                                                </span>
-                                            </template>
-                                        </span>
-                                            </template>
-                                        </td>
-                                    </template>
-                                    <td>&nbsp;</td> <!-- is active column -->
-                                    <template x-if="'liabilities' !== objectType">
-                                        <td>&nbsp;</td> {{-- last activity column --}}
-                                    </template>
-                                    <td class="text-end">
-                                        <template x-for="(sum, code) in differences">
-                                        <span>
-                                            <template x-if="sum > 0">
-                                                <span>
-                                                <span class="money-positive" x-text="formatMoney(sum, code)"></span>
-                                                    <br>
-                                                </span>
-                                            </template>
-                                            <template x-if="sum < 0">
-                                                <span>
-                                                <span class="money-negative" x-text="formatMoney(sum, code)"></span>
-                                                    <br>
-                                                </span>
-                                            </template>
-                                        </span>
+                                x-if="data.items.length > 0 && !(sortableTable.totalPages[tableId] > 1) && data.items.length >= data.total && !isFiltered(tableId) && ('asset' === objectType || 'liabilities' === objectType)">
+                                <tr class="bf-ac-totals">
+                                    <td class="bf-ac-grip"></td>
+                                    <td class="bf-ac-name">{{ __('firefly.sum') }}</td>
+                                    <td class="bf-ac-gap" :colspan="'liabilities' === objectType ? 4 : 2"></td>
+                                    <td class="bf-ac-balance text-end">
+                                        <template x-if="'liabilities' !== objectType">
+                                            <span>
+                                        <template x-for="(sum, code) in sums[tableId]" :key="code">
+                                            <span class="bf-ac-sum">
+                                                <template x-if="sum > 0">
+                                                    <span class="money-positive" x-text="formatMoney(sum, code)"></span>
+                                                </template>
+                                                <template x-if="sum < 0">
+                                                    <span class="money-negative" x-text="formatMoney(sum, code)"></span>
+                                                </template>
+                                            </span>
+                                        </template>
+                                            </span>
+                                        </template>
+                                        <template x-if="'liabilities' === objectType">
+                                            <span>
+                                        <template x-for="(sum, code) in debts[tableId]" :key="code">
+                                            <span class="bf-ac-sum">
+                                                <template x-if="sum > 0">
+                                                    <span class="money-positive" x-text="formatMoney(sum, code)"></span>
+                                                </template>
+                                                <template x-if="sum < 0">
+                                                    <span class="money-negative" x-text="formatMoney(sum, code)"></span>
+                                                </template>
+                                            </span>
+                                        </template>
+                                            </span>
                                         </template>
                                     </td>
-                                    <template x-if="'liabilities' === objectType">
-                                        <td>&nbsp;</td>
-                                    </template>
-
+                                    <td class="bf-ac-gap"></td>
                                     <template x-if="'liabilities' !== objectType">
-                                        <td>&nbsp;</td>
+                                        <td class="bf-ac-gap"></td>
                                     </template>
+                                    <td class="bf-ac-diff text-end">
+                                        <span class="bf-ac-label">{{ trans('list.balanceDiff') }}</span>
+                                        <template x-for="(sum, code) in differences[tableId]" :key="code">
+                                            <span class="bf-ac-sum">
+                                                <template x-if="sum > 0">
+                                                    <span class="money-positive" x-text="formatMoney(sum, code)"></span>
+                                                </template>
+                                                <template x-if="sum < 0">
+                                                    <span class="money-negative" x-text="formatMoney(sum, code)"></span>
+                                                </template>
+                                            </span>
+                                        </template>
+                                    </td>
+                                    <td class="bf-ac-actions"></td>
                                 </tr>
                             </template>
                             <template x-if="sortableTable.totalPages[tableId] > 1">
