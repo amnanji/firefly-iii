@@ -3092,4 +3092,13 @@ return [
     'bf_show_spending'                                      => 'Show where it went',
     'bf_show_money_flow'                                    => 'Show money flow',
     'bf_show_piggy_banks'                                   => 'Show piggy banks',
+    'bf_add'                                                => 'Add',
+    'bf_add_transaction'                                    => 'Add transaction',
+    'bf_overview'                                           => 'Overview',
+    'bf_activity'                                           => 'Activity',
+    'bf_more'                                               => 'More',
+    'bf_menu'                                               => 'Show or hide the menu',
+    'bf_quick_links'                                        => 'Quick links',
+    'bf_previous_period'                                    => 'Previous period',
+    'bf_next_period'                                        => 'Next period',
 ];

@@ -81,47 +81,10 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-// ---------------------------------------------------------------------------
-// Header and sidebar
-// ---------------------------------------------------------------------------
-// The layout marks these with Bootstrap's bg-body / bg-body-secondary
-// utilities, which use !important. Both sit on the page ground in the new
-// look, so they need !important too until the shell PR changes the markup.
-// The sign-in pages mark their ground the same way.
-.app-header.bg-body,
-.app-sidebar.bg-body-secondary,
+// The sign-in pages mark their ground with Bootstrap's !important utility.
+// The header, sidebar and footer are in _shell.scss.
 .login-page.bg-body-secondary {
     background-color: var(--bf-bg) !important;
-}
-
-.app-sidebar {
-    border-right: var(--bf-line-width) solid var(--bf-border);
-}
-
-// AdminLTE sets these under [data-bs-theme="dark"] .app-sidebar; matching
-// that specificity lets one rule serve both modes.
-[data-bs-theme] .app-sidebar {
-    --lte-sidebar-color: var(--bf-text-2);
-    --lte-sidebar-hover-color: var(--bf-text);
-    --lte-sidebar-hover-bg: var(--bf-surface-2);
-    --lte-sidebar-active-color: var(--bf-text);
-    --lte-sidebar-menu-active-color: var(--bf-text);
-    --lte-sidebar-menu-active-bg: var(--bf-surface-2);
-    --lte-sidebar-submenu-bg: transparent;
-    --lte-sidebar-submenu-color: var(--bf-text-2);
-    --lte-sidebar-submenu-hover-color: var(--bf-text);
-    --lte-sidebar-submenu-hover-bg: var(--bf-surface-2);
-    --lte-sidebar-submenu-active-color: var(--bf-text);
-    --lte-sidebar-submenu-active-bg: var(--bf-surface-2);
-    --lte-sidebar-header-color: var(--bf-muted);
-}
-
-.app-sidebar .sidebar-menu .nav-link {
-    border-radius: var(--bf-radius-field);
-}
-
-.app-sidebar .sidebar-menu .nav-link.active {
-    font-weight: var(--bf-label-weight);
 }
 
 // ---------------------------------------------------------------------------
