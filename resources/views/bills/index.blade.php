@@ -145,7 +145,7 @@
                                     <td class="bf-sb-amount text-end">
                                         <span class="mr-2 money-positive" :title="subscription.amount_min_formatted + ' -- ' + subscription.amount_max_formatted" x-text="subscription.amount_formatted"></span>
                                         <template x-if="null !== subscription.pc_amount_min">
-                                            ~ <span class=" money-positive" :title="subscription.pc_amount_min_formatted + ' -- ' + subscription.pc_amount_max_formatted" x-text="subscription.pc_amount_formatted"></span>
+                                            <span class="bf-sb-converted">~ <span class="money-positive" :title="subscription.pc_amount_min_formatted + ' -- ' + subscription.pc_amount_max_formatted" x-text="subscription.pc_amount_formatted"></span></span>
                                         </template>
                                     </td>
                                     <td class="bf-sb-paid">
@@ -203,7 +203,7 @@
                             </tbody>
                             <tfoot>
                             <template x-for="(entry, key) in totalSubscriptions[tableId]">
-                                <template x-if="entry > 0 && !isFiltered(tableId)">
+                                <template x-if="entry > 0">
                                 <tr class="bf-sb-totals">
                                     <td class="bf-sb-total-label text-end" colspan="3">{{ __('firefly.sum') }} (<span x-text="key"></span>) ({{ __('firefly.active_bills_only') }})</td>
                                     <td class="bf-sb-total-amount text-end"><span class="money-positive" x-text="formatMoney(entry, key)"></span></td>
@@ -212,7 +212,7 @@
                                 </template>
                             </template>
                             <template x-for="(entry, key) in totalExpectedSubscriptions[tableId]">
-                                <template x-if="entry > 0 && !isFiltered(tableId)">
+                                <template x-if="entry > 0">
                                     <tr class="bf-sb-totals">
                                         <td class="bf-sb-total-label text-end" colspan="3">{{ __('firefly.sum') }} (<span x-text="key"></span>) ({{ __('firefly.active_exp_bills_only') }})</td>
                                         <td class="bf-sb-total-amount text-end"><span class="money-positive" x-text="formatMoney(entry, key)"></span></td>

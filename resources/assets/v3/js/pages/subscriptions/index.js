@@ -158,9 +158,6 @@ let index = function () {
         // the latest download asked for, per table; answers to older ones are dropped.
         requests: {},
 
-        isFiltered(tableId) {
-            return Object.values(this.filter[tableId] ?? {}).some((value) => "" !== value && null !== value && 0 !== value);
-        },
         downloadObjects(tableId) {
             // console.log('Now in downloadObjects("' + tableId + '")');
             this.convertToPrimary = window.store.get("convert_to_primary");

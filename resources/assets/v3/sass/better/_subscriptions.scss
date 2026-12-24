@@ -67,6 +67,16 @@
         display: none;
     }
 
+    // the converted amount goes under the original, so the pair stays narrow
+    .bf-sb-converted {
+        display: block;
+        white-space: nowrap;
+    }
+
+    tbody .bf-sb-paid:not(:has(a)) .bf-sb-label {
+        display: none;
+    }
+
     .bf-sb-more {
         color: var(--bf-muted);
     }
@@ -126,7 +136,7 @@
 
         tbody tr {
             display: grid;
-            grid-template-columns: 2.5rem minmax(0, 1fr) auto 2rem;
+            grid-template-columns: 2.5rem minmax(6.5rem, 1fr) auto 2rem;
             grid-template-areas:
                 "grip name amount actions"
                 "grip paid paid paid"
