@@ -27,25 +27,47 @@
                             </select>
     </div>
     {{-- what is spent and left, per currency --}}
+    @php
+        // Only amounts that lie wholly inside the period can be compared with what was spent. A currency
+        // with an amount that reaches outside it (a week of a monthly budget) gets no sentence.
+        $totals = [];
+        foreach (collect($budgets)->flatMap(fn (array $budget) => $budget['budgeted'])->groupBy('currency_id') as $currencyId => $limits) {
+            if ($limits->contains(fn (array $limit) => !$limit['contained'])) {
+                continue;
+            }
+            $totals[$currencyId] = [
+                'symbol'   => $limits->first()['currency_symbol'],
+                'places'   => $limits->first()['currency_decimal_places'],
+                'spent'    => $limits->reduce(fn (string $sum, array $limit) => bcsub($sum, (string) $limit['spent'], 12), '0'),
+                'budgeted' => $limits->reduce(fn (string $sum, array $limit) => bcadd($sum, (string) $limit['amount'], 12), '0'),
+            ];
+        }
+    @endphp
     <div class="bf-bg-summary">
-        @foreach($sums['budgeted'] as $currencyId => $sum)
+        @foreach($totals as $total)
             @php
-                $spentSum = (string) ($sums['spent'][$currencyId]['amount'] ?? '0');
-                $leftSum  = (string) ($sums['left'][$currencyId]['amount'] ?? '0');
-                $figure   = static fn (string $amount): string => format_amount_by_symbol($amount, $sum['currency_symbol'], $sum['currency_decimal_places'], false);
-                $over     = -1 === bccomp($leftSum, '0', 12);
+                $left   = bcsub($total['budgeted'], $total['spent'], 12);
+                $over   = -1 === bccomp($left, '0', 12);
+                $figure = static fn (string $amount): string => format_amount_by_symbol($amount, $total['symbol'], $total['places'], false);
             @endphp
             <p>{!! __($over ? 'firefly.bf_budget_summary_over' : 'firefly.bf_budget_summary', [
-                'spent'    => $figure(bcmul($spentSum, '-1', 12)),
-                'budgeted' => $figure((string) $sum['amount']),
-                'left'     => $figure($over ? bcmul($leftSum, '-1', 12) : $leftSum),
+                'spent'    => $figure($total['spent']),
+                'budgeted' => $figure($total['budgeted']),
+                'left'     => $figure($over ? bcmul($left, '-1', 12) : $left),
             ]) !!}</p>
         @endforeach
         @if(0 === count($availableBudgets))
+            {{-- the sentence already says this when there is one --}}
+            @if(!array_key_exists($primaryCurrency->id, $totals))
+                <small>{{ __('firefly.budgeted') }}:
+                    <span class="budgeted_amount" data-value="{{ $budgeted }}" data-id="0" data-currency="{{ $primaryCurrency['id'] }}">{!! format_amount_by_symbol($budgeted, $primaryCurrency->symbol, $primaryCurrency->decimal_places) !!}</span>
+                </small>
+            @endif
             <small>{{ trans('firefly.spent_between', ['start' => $start->isoFormat($monthAndDayFormat), 'end' => $end->isoFormat($monthAndDayFormat)]) }}:
                 {!! format_amount_by_symbol($spent, $primaryCurrency->symbol, $primaryCurrency->decimal_places) !!}</small>
         @endif
     </div>
+
     @if(0 === count($budgets) && 0 === count($inactive))
         @php
             $shownDemo = true
@@ -119,7 +141,13 @@
                                                     ? min(100, $budgetLimit['active_days_passed'] / $budgetLimit['total_days'] * 100) : null;
                                                 $state  = $over ? 'over' : (null !== $today && $share < 100 && $share > $today + 10 ? 'ahead' : 'ok');
                                             @endphp
-                                            <div class="bf-bg-bar is-{{ $state }}" role="img" aria-label="{{ __('firefly.bf_percent_spent', ['percent' => (int) round($share)]) }}">
+                                            @php
+                                                $which = count($budget['budgeted']) > 1 ? sprintf('%s, %s – %s', $budgetLimit['currency_name'], $budgetLimit['start_date'], $budgetLimit['end_date']) : '';
+                                            @endphp
+                                            @if('' !== $which)
+                                                <small class="bf-bg-which">{{ $which }}</small>
+                                            @endif
+                                            <div class="bf-bg-bar is-{{ $state }}" role="img" aria-label="{{ trim($which.' '.__('firefly.bf_percent_spent', ['percent' => (int) round($share)])) }}">
                                                 <div style="width: {{ round($share, 1) }}%"></div>
                                                 @if(null !== $today)
                                                     <span style="left: {{ round($today, 1) }}%" title="{{ __('firefly.today') }}"></span>

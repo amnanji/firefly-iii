@@ -137,6 +137,16 @@ function refreshOverview() {
     $.get(window.location.href).done(function (html) {
         var page = $('<div>').append($.parseHTML(html));
         $('.bf-bg-summary').html(page.find('.bf-bg-summary').html());
+        // the available budget boxes say what is spent and left too.
+        $('.spentInfo').each(function () {
+            $(this).html(page.find('.spentInfo[data-id="' + $(this).data('id') + '"]').html());
+        });
+        $('.spent_bar').each(function () {
+            var fresh = page.find('.spent_bar[data-id="' + $(this).data('id') + '"]');
+            $(this).data('budgeted', fresh.data('budgeted'));
+            $(this).find('.progress').css('width', 0);
+        });
+        drawSpentBars();
         $('.bf-bg-progress').each(function () {
             $(this).html(page.find('.bf-bg-progress[data-budget="' + $(this).data('budget') + '"]').html());
         });
