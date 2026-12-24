@@ -106,7 +106,7 @@ function updateBudgetedAmount(e) {
             }
             // update budgeted amount
             updateTotalBudgetedAmount(data.transaction_currency_id);
-
+            refreshOverview();
         }).fail(function () {
             console.error('I failed :(');
         });
@@ -123,11 +123,24 @@ function updateBudgetedAmount(e) {
             }
             updateTotalBudgetedAmount(data.transaction_currency_id);
             // update budgeted amount
-
+            refreshOverview();
         }).fail(function () {
             console.error('I failed :(');
         });
     }
+}
+
+/**
+ * The summary sentence and the progress bars come from the server, so fetch them again after an amount changes.
+ */
+function refreshOverview() {
+    $.get(window.location.href).done(function (html) {
+        var page = $('<div>').append($.parseHTML(html));
+        $('.bf-bg-summary').html(page.find('.bf-bg-summary').html());
+        $('.bf-bg-progress').each(function () {
+            $(this).html(page.find('.bf-bg-progress[data-budget="' + $(this).data('budget') + '"]').html());
+        });
+    });
 }
 
 function updateTotalBudgetedAmount(currencyId) {
@@ -243,7 +256,8 @@ function deleteBudgetLimit(e) {
     var budgetLimitId = button.data('budget-limit-id');
     var url = deleteBudgetLimitUrl.replace('REPLACEME', budgetLimitId.toString());
     $.post(url, {_token: token}).then(function () {
-        $('.bl_entry[data-budget-limit-id="' + budgetLimitId + '"]').remove();
+        // the amount field, summary and bar all change, so load the page again.
+        window.location.reload();
     });
     return false;
 }
