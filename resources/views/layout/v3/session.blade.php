@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ __('config.html_language') }}" data-lte-print="plain" data-lte-contrast="aa">
+<html lang="{{ __('config.html_language') }}" data-lte-print="plain" data-lte-contrast="aa" data-lte-color-mode="off">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -32,6 +32,17 @@
             'use strict';
             let stored = '{{ $darkMode }}';
             const prefersDark = globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
+            // Back can show a page built before the theme last changed. The browser keeps a copy of the theme
+            // for that, along with when (server time) the newest page it has seen was built.
+            const built = {{ number_format(microtime(true) * 1000, 0, '.', '') }};
+            document.documentElement.dataset.ffBuilt = built;
+            if (built < Number(localStorage.getItem('lte-theme-built'))) {
+                stored = localStorage.getItem('lte-theme') || stored;
+            } else {
+                localStorage.setItem('lte-theme-built', built);
+                // also read by the login and error pages, which have no preference from the server.
+                localStorage.setItem('lte-theme', stored);
+            }
             // otherwise ("auto" or unset) fall back to the OS preference.
             let resolved = 'light';
             if (stored === 'dark' || stored === 'light') {
@@ -351,6 +362,9 @@
 
         const setStoredTheme = (theme) => {
             localStorage.setItem(STORAGE_KEY, theme);
+            // every page seen so far still carries the previous theme, including newer ones reached by Forward.
+            const newest = Math.max(Number(document.documentElement.dataset.ffBuilt), Number(localStorage.getItem('lte-theme-built')));
+            localStorage.setItem('lte-theme-built', newest + 1);
             window.axios.put('api/v1/preferences/darkMode', {data: theme});
         }
 
@@ -359,9 +373,13 @@
         const setTheme = (theme) => {
             const resolved = theme === 'browser' ? (prefersDark() ? 'dark' : 'light') : theme;
             document.documentElement.setAttribute('data-bs-theme', resolved);
+            document.documentElement.style.colorScheme = resolved;
         };
 
-        setTheme('{{ $darkMode }}');
+        // the head script and the menu keep this copy up to date.
+        const currentTheme = () => localStorage.getItem(STORAGE_KEY) || '{{ $darkMode }}';
+
+        setTheme(currentTheme());
 
         const showActiveTheme = (theme) => {
             // Highlight the active dropdown option
@@ -378,6 +396,9 @@
                 const check = active.querySelector('.bi-check-lg');
                 if (check) check.classList.remove('d-none');
             }
+            // on the Preferences page, saving the form must not bring an old theme back.
+            const radio = document.querySelector(`input[name="darkMode"][value="${theme}"]`);
+            if (radio) radio.checked = true;
             // Sync the topbar trigger icon
             document.querySelectorAll('[data-lte-theme-icon]').forEach((icon) => {
                 icon.classList.toggle('d-none', icon.dataset.lteThemeIcon !== theme);
@@ -385,12 +406,18 @@
         };
 
         globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-            const stored = '{{ $darkMode }}';
-            if (!stored || stored === 'browser') setTheme('{{ $darkMode }}');
+            if (currentTheme() === 'browser') setTheme('browser');
+        });
+
+        // Back can restore an old page, or old form values, so apply the current theme once the page shows.
+        globalThis.addEventListener('pageshow', () => {
+            setTheme(currentTheme());
+            // Chrome restores form values around this time, so go after it.
+            setTimeout(() => showActiveTheme(currentTheme()));
         });
 
         document.addEventListener('DOMContentLoaded', () => {
-            showActiveTheme('{{ $darkMode }}');
+            showActiveTheme(currentTheme());
             document.querySelectorAll('[data-bs-theme-value]').forEach((toggle) => {
                 toggle.addEventListener('click', () => {
                     const theme = toggle.getAttribute('data-bs-theme-value');
