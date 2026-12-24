@@ -198,11 +198,15 @@ $narrow: 44.99rem;
     .bf-tx-amount {
         font-variant-numeric: tabular-nums;
         text-align: right;
-        white-space: nowrap;
     }
 
     .bf-tx-amount {
         font-weight: 600;
+
+        // A figure stays whole; a foreign amount may drop to its own line.
+        span:not(.money-transfer, .bf-tx-balance) {
+            white-space: nowrap;
+        }
     }
 
     .bf-tx-actions {
@@ -303,7 +307,7 @@ $narrow: 44.99rem;
         .bf-tx-row,
         .bf-tx-split {
             display: grid;
-            grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+            grid-template-columns: 1.25rem minmax(0, 1fr) min-content; // as wide as one figure
             column-gap: 0.75rem;
             grid-template-areas:
                 "check desc amount"
