@@ -200,6 +200,12 @@ let index = function () {
             }
             return account;
         },
+        // the latest download asked for, per table; answers to older ones are dropped.
+        requests: {},
+
+        isFiltered(tableId) {
+            return Object.values(this.filter[tableId] ?? {}).some((value) => "" !== value && null !== value && 0 !== value);
+        },
         downloadObjects(tableId) {
             let downloadParams = {};
             const locale = window.store.get("locale");
@@ -243,11 +249,9 @@ let index = function () {
                     end: end,
                 };
             }
+            const request = (this.requests[fallBackId] ?? 0) + 1;
+            this.requests[fallBackId] = request;
             if (null !== tableId) {
-                this.sums[tableId] = {};
-                this.debts[tableId] = {};
-                this.differences[tableId] = {};
-
                 page = this.sortableTable.pages[tableId];
                 let filter = JSON.parse(JSON.stringify(this.filter))[tableId];
                 filter.object_group_id = 0;
@@ -267,7 +271,15 @@ let index = function () {
             new Get()
                 .list(downloadParams)
                 .then((response) => {
-                    // console.log("After download", downloadParams);
+                    if (request !== this.requests[fallBackId]) {
+                        return;
+                    }
+                    // start the totals over here, so two answers never add up.
+                    if (null !== tableId) {
+                        this.sums[tableId] = {};
+                        this.debts[tableId] = {};
+                        this.differences[tableId] = {};
+                    }
                     // safety catch for search.
                     if (null !== this.sortableTable) {
                         this.sortableTable.totalPages[fallBackId] = parseInt(response.data.meta.pagination.total_pages);
@@ -362,10 +374,12 @@ let index = function () {
                                 }),
                                 locale,
                             );
+                            let lastActivityFull = formatDate(current.attributes.last_activity, i18next.t("config.date_time_fns_short", { lng: locale }), locale);
                             let lastActivityTimestamp = new Date(current.attributes.last_activity).getTime();
                             let noLastActivity = false;
                             if (null === current.attributes.last_activity) {
                                 lastActivity = i18next.t("firefly.never");
+                                lastActivityFull = "";
                                 noLastActivity = true;
                                 lastActivityTimestamp = 0;
                             }
@@ -387,6 +401,7 @@ let index = function () {
 
                                 active: current.attributes.active,
                                 last_activity: lastActivity,
+                                last_activity_full: lastActivityFull,
                                 last_activity_timestamp: lastActivityTimestamp,
                                 no_last_activity: noLastActivity,
 
@@ -422,7 +437,7 @@ let index = function () {
                     // initialize sortable table.
                     if (null !== tableId) {
                         this.sortableTable.loadingNewSorts[tableId] = false;
-                        this.groupedObjects[tableId].items = downloadedObjectGroups[tableId].items;
+                        this.groupedObjects[tableId].items = downloadedObjectGroups[tableId]?.items ?? [];
                         // the totals row is only shown when all of these are listed.
                         this.groupedObjects[tableId].total = parseInt(response.data.meta.pagination.total);
                     }

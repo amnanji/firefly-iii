@@ -1,6 +1,8 @@
 // Accounts lists: a calm table where there is room, one block per account where there is not.
 
-$narrow: 55.99rem; // below this width of its own box, rows become blocks
+// Below this width of its own box, rows become blocks.
+$narrow: 55.99rem;
+$narrow-liabilities: 69.99rem;
 
 .bf-ac-box {
     container-type: inline-size;
@@ -58,10 +60,19 @@ $narrow: 55.99rem; // below this width of its own box, rows become blocks
         font-size: 0.875rem;
     }
 
-    td.bf-ac-activity,
+    td.bf-ac-activity {
+        white-space: nowrap;
+    }
+
     .bf-ac-balance,
     .bf-ac-diff {
         font-variant-numeric: tabular-nums;
+    }
+
+    // Each figure stays whole; a converted one and its original may sit on two lines.
+    .bf-ac-balance > span > span,
+    .bf-ac-diff > span > span,
+    .bf-ac-sum span {
         white-space: nowrap;
     }
 
@@ -82,7 +93,7 @@ $narrow: 55.99rem; // below this width of its own box, rows become blocks
     }
 }
 
-@container (max-width: #{$narrow}) {
+@mixin stacked {
     .bf-ac-list {
         display: block;
 
@@ -133,7 +144,7 @@ $narrow: 55.99rem; // below this width of its own box, rows become blocks
         tbody tr,
         tfoot tr.bf-ac-totals {
             display: grid;
-            grid-template-columns: 2.5rem minmax(0, 1fr) auto 2rem;
+            grid-template-columns: 2.5rem minmax(0, 1fr) fit-content(50%) 2rem;
             grid-template-areas:
                 "grip name balance actions"
                 "grip role role role"
@@ -164,7 +175,8 @@ $narrow: 55.99rem; // below this width of its own box, rows become blocks
             grid-area: grip;
         }
 
-        .bf-ac-name {
+        td.bf-ac-name {
+            min-width: 0;
             grid-area: name;
         }
 
@@ -224,8 +236,38 @@ $narrow: 55.99rem; // below this width of its own box, rows become blocks
     }
 
     // Outrank the theme's indent for the outer cells of a table in a box.
-    .card > .card-body.p-0 .bf-ac-list :is(tbody, tfoot) tr > :is(td.bf-ac-grip, td.bf-ac-actions) {
+    .bf-ac-list.bf-ac-list.bf-ac-list :is(tbody, tfoot) tr > :is(td.bf-ac-grip, td.bf-ac-actions) {
         padding: 0;
+    }
+}
+
+@container (max-width: #{$narrow}) {
+    @include stacked;
+}
+
+// Liabilities have three more columns, so they need blocks sooner.
+@container (max-width: #{$narrow-liabilities}) {
+    .accounts-card[data-type="liabilities"] {
+        @include stacked;
+    }
+}
+
+// Too narrow to share a line: the balance goes under the name.
+@container (max-width: 21.99rem) {
+    .bf-ac-list.bf-ac-list.bf-ac-list :is(tbody, tfoot) tr {
+        grid-template-areas:
+            "grip name name actions"
+            "grip balance balance balance"
+            "grip role role role"
+            "grip direction interest interest"
+            "grip number number number"
+            "grip diff diff diff"
+            "grip activity activity activity"
+            "grip active active active";
+
+        > .bf-ac-balance {
+            text-align: left !important;
+        }
     }
 }
 

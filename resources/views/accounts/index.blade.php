@@ -253,7 +253,7 @@
                                         </template>
                                     </td>
                                     <template x-if="'liabilities' !== objectType">
-                                        <td class="bf-ac-activity">
+                                        <td class="bf-ac-activity" :title="account.last_activity_full">
                                             <span class="bf-ac-label">{{ trans('list.lastActivity') }}</span>
                                             <template x-if="true === account.no_last_activity">
                                                 <em class="text-muted" x-text="account.last_activity"></em>
@@ -328,9 +328,9 @@
                             </template>
                             </tbody>
                             <tfoot>
-                            {{-- only when every account of the group is listed, or the sum would be partial --}}
+                            {{-- only when every account of the group is listed (no search, one page), or the sum would be partial --}}
                             <template
-                                x-if="data.items.length > 0 && !(sortableTable.totalPages[tableId] > 1) && data.items.length >= data.total && ('asset' === objectType || 'liabilities' === objectType)">
+                                x-if="data.items.length > 0 && !(sortableTable.totalPages[tableId] > 1) && data.items.length >= data.total && !isFiltered(tableId) && ('asset' === objectType || 'liabilities' === objectType)">
                                 <tr class="bf-ac-totals">
                                     <td class="bf-ac-grip"></td>
                                     <td class="bf-ac-name">{{ __('firefly.sum') }}</td>
