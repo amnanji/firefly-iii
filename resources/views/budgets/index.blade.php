@@ -29,10 +29,14 @@
     {{-- what is spent and left, per currency --}}
     @php
         // Only amounts that lie wholly inside the period can be compared with what was spent. A currency
-        // with an amount that reaches outside it (a week of a monthly budget) gets no sentence.
-        $totals = [];
+        // with an amount that reaches outside it (a week of a monthly budget) gets no sentence. Nor does one
+        // where a budget has two amounts for the same days, as their spending would be counted twice.
+        $doubled = collect($budgets)->flatMap(fn (array $budget) => collect($budget['budgeted'])->groupBy('currency_id')->filter(
+            fn ($limits) => $limits->sortBy('from')->values()->sliding(2)->contains(fn ($pair) => $pair->last()['from'] <= $pair->first()['to'])
+        )->keys());
+        $totals  = [];
         foreach (collect($budgets)->flatMap(fn (array $budget) => $budget['budgeted'])->groupBy('currency_id') as $currencyId => $limits) {
-            if ($limits->contains(fn (array $limit) => !$limit['contained'])) {
+            if ($doubled->contains($currencyId) || $limits->contains(fn (array $limit) => !$limit['contained'])) {
                 continue;
             }
             $totals[$currencyId] = [
