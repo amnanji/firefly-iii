@@ -1,0 +1,336 @@
+// Better Firefly shell: sidebar, header, page title, footer and the phone's
+// bottom bar. Built on AdminLTE's layout, so collapsing and the phone's
+// slide-out menu keep working as before.
+
+$phone: 991.98px; // AdminLTE's "lg": below it the sidebar slides out.
+
+body {
+    --lte-sidebar-width: 232px;
+    background-color: var(--bf-bg) !important;
+}
+
+// ---------------------------------------------------------------------------
+// Sidebar
+// ---------------------------------------------------------------------------
+.bf-sidebar {
+    background-color: var(--bf-bg);
+    border-right: var(--bf-line-width) solid var(--bf-border);
+}
+
+[data-bs-theme] .app-sidebar {
+    --lte-sidebar-color: var(--bf-text-2);
+    --lte-sidebar-hover-color: var(--bf-text);
+    --lte-sidebar-hover-bg: var(--bf-surface-2);
+    --lte-sidebar-active-color: var(--bf-text);
+    --lte-sidebar-menu-active-color: var(--bf-text);
+    --lte-sidebar-menu-active-bg: var(--bf-surface-2);
+    --lte-sidebar-submenu-bg: transparent;
+    --lte-sidebar-submenu-color: var(--bf-text-2);
+    --lte-sidebar-submenu-hover-color: var(--bf-text);
+    --lte-sidebar-submenu-hover-bg: var(--bf-surface-2);
+    --lte-sidebar-submenu-active-color: var(--bf-text);
+    --lte-sidebar-submenu-active-bg: var(--bf-surface-2);
+    --lte-sidebar-header-color: var(--bf-muted);
+}
+
+.bf-sidebar .sidebar-brand {
+    border-bottom: 0;
+    justify-content: flex-start;
+    padding-inline: 1.25rem;
+
+    .brand-link {
+        margin: 0;
+    }
+
+    .brand-text {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700 !important;
+        font-stretch: 80%;
+        color: var(--bf-text);
+    }
+}
+
+// The wordmark is the brand; the flame stands in when the sidebar is narrow.
+body:not(.sidebar-collapse) .bf-sidebar .brand-image {
+    display: none;
+}
+
+.bf-add {
+    padding: 0.25rem 0.75rem 0.5rem;
+
+    .btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+    }
+}
+
+.bf-sidebar .sidebar-menu {
+    .nav-link {
+        border-radius: var(--bf-radius-field);
+    }
+
+    .nav-link.active {
+        font-weight: var(--bf-label-weight);
+    }
+
+    .nav-header {
+        font-size: 0.7rem;
+        letter-spacing: var(--bf-label-tracking);
+        font-weight: var(--bf-label-weight);
+    }
+}
+
+@media (min-width: #{$phone + 0.02}) {
+    body.sidebar-collapse .bf-add .btn {
+        justify-content: center;
+        padding-inline: 0;
+
+        span {
+            display: none;
+        }
+    }
+}
+
+// A grid item is otherwise at least as wide as its contents.
+.app-wrapper > .bf-header {
+    min-width: 0;
+}
+
+// ---------------------------------------------------------------------------
+// Header: sits on the page ground, with the period on the left
+// ---------------------------------------------------------------------------
+.bf-header {
+    background-color: var(--bf-bg);
+    border-bottom: 0;
+
+    .navbar-nav {
+        align-items: center;
+    }
+
+    button.nav-link {
+        border: 0;
+        background: transparent;
+    }
+
+    // A custom or rolling period makes a long label. It is the part that
+    // gives way, so the header never gets wider than the page.
+    > .container-fluid,
+    .bf-period,
+    .navbar-nav.ms-auto {
+        flex-wrap: nowrap;
+        min-width: 0;
+    }
+
+    .bf-period {
+        flex: 1 1 0;
+
+        > .nav-item {
+            flex: none;
+        }
+
+        > #date-dropdown {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+    }
+
+    #date-range {
+        display: flex;
+        align-items: center;
+    }
+
+    .daterange-holder {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin-left: 0.35rem;
+        font-weight: 600;
+    }
+}
+
+// The arrows work through the period menu, so they only show once the date
+// script has filled it in, and not on pages without a date range.
+.bf-period:not(:has(.daterange-prev[data-start])) .bf-step {
+    visibility: hidden;
+}
+
+.bf-period:has(#date-dropdown[style*="none"]) .bf-step {
+    display: none;
+}
+
+.bf-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 15rem;
+    max-width: 100%;
+    min-width: 0;
+    margin-right: 0.5rem;
+    padding-left: 0.75rem;
+    border: var(--bf-line-width) solid var(--bf-border);
+    border-radius: var(--bf-radius-control);
+    color: var(--bf-muted);
+
+    &:focus-within {
+        border-color: var(--bf-accent);
+        box-shadow: var(--bf-focus-ring);
+    }
+
+    .form-control,
+    .form-control:focus {
+        min-width: 0;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+}
+
+// Small desktops: the search box and the icons give the period more room.
+@media (min-width: #{$phone + 0.02}) and (max-width: 1199.98px) {
+    .bf-search {
+        width: 9rem;
+    }
+
+    .bf-header .nav-link {
+        --bs-navbar-nav-link-padding-x: 0.35rem;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Page title and breadcrumbs
+// ---------------------------------------------------------------------------
+.app-content-header {
+    h3 {
+        font-size: 1.9rem;
+        font-weight: 700;
+        font-stretch: 82%;
+        letter-spacing: -0.01em;
+
+        > .bi {
+            display: none;
+        }
+
+        small {
+            font-size: 1rem;
+            font-weight: 500;
+            font-stretch: 100%;
+        }
+    }
+
+    .breadcrumb {
+        justify-content: flex-end;
+        font-size: 0.8rem;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Footer
+// ---------------------------------------------------------------------------
+.bf-footer {
+    background-color: var(--bf-bg);
+    border-top: var(--bf-line-width) solid var(--bf-border);
+    color: var(--bf-muted);
+    font-size: 0.75rem;
+
+    a {
+        color: inherit;
+        font-weight: 500;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Phone: bottom bar
+// ---------------------------------------------------------------------------
+.bf-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1030; // under the slide-out menu and its shade.
+    padding: 0.35rem 0.6rem calc(0.35rem + env(safe-area-inset-bottom));
+    background-color: var(--bf-bg);
+    border-top: var(--bf-line-width) solid var(--bf-border);
+
+    > a:not(.btn),
+    > button {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.1rem;
+        min-height: 3rem;
+        justify-content: center;
+        border: 0;
+        background: transparent;
+        color: var(--bf-muted);
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-decoration: none;
+
+        .bi {
+            font-size: 1.25rem;
+        }
+
+        &.active {
+            color: var(--bf-text);
+        }
+    }
+
+    .btn {
+        flex: 1.3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        min-height: 3rem;
+    }
+}
+
+@media (max-width: $phone) {
+    // room for the bar, so it never covers the end of a page.
+    body .app-wrapper {
+        padding-bottom: 4.5rem;
+    }
+
+    // A wide table scrolls inside its box. Without this it widens the whole
+    // page, which pushes the bottom bar off the screen.
+    .app-wrapper > .app-main,
+    .app-wrapper > .app-header,
+    .app-wrapper > .app-footer {
+        min-width: 0;
+        max-width: 100vw;
+    }
+
+    .app-content .card-body:has(table) {
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 575.98px) {
+    // the period takes its own line, the other controls the next.
+    .app-wrapper > .bf-header {
+        height: auto;
+        max-height: none; // AdminLTE's compact mode caps it at one line.
+        padding-block: 0.35rem;
+
+        > .container-fluid {
+            flex-wrap: wrap;
+        }
+
+        .bf-period {
+            flex: 0 0 100%;
+        }
+    }
+
+    .app-content-header .breadcrumb {
+        justify-content: flex-start;
+    }
+}

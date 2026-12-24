@@ -7,22 +7,7 @@
     id="navigation"
     x-data="sidebar"
 >
-    <li class="nav-item search-xl">
-        <form action="{{ route('search.index') }}" method="get" class="pb-2">
-            <div class="form-row align-items-center">
-                <div class="col-auto">
-                    <div class="input-group mb-2">
-                    <label class="sr-only" for="searchInput">{{ trans('firefly.searchPlaceholder') }}</label>
-                    <input autocomplete="off" type="text" id="searchInput" name="search" class="form-control" placeholder="{{ trans('firefly.searchPlaceholder') }}" value="{{ $query ?? '' }}" spellcheck="false">
-                        <div class="input-group-append">
-                            <button type='submit' name='go' id='search-btn' class="btn btn-outline-secondary"><span class="bi bi-search"></span></button>
-                        </div>
-                </div>
-            </div>
-            </div>
-        </form>
-    </li>
-    <li class="nav-item search-xs" style="display:none;">
+    <li class="nav-item d-lg-none">
         <a title="{{ __('firefly.search') }}" href="{{ route('search.index') }}" class="nav-link {{ menu_item_active('search.index') }}">
             <em title="{{ __('firefly.search') }}" class="nav-icon bi bi-search"></em>
             <p>{{ __('firefly.search') }}</p>

@@ -85,16 +85,35 @@
     }
 </script>
 <div class="app-wrapper compact-mode">
-    <nav class="app-header navbar navbar-expand bg-body">
+    <nav class="app-header navbar navbar-expand bf-header d-print-none">
         <div class="container-fluid">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+            <ul class="navbar-nav bf-period">
+                <li class="nav-item d-none d-lg-block">
+                    <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="{{ __('firefly.bf_menu') }}">
                         <i class="bi bi-list"></i>
                     </a>
                 </li>
+                <li class="nav-item bf-step">
+                    <button type="button" class="nav-link" data-bf-step="prev" aria-label="{{ __('firefly.bf_previous_period') }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                </li>
+                <x-layout.range/>
+                <li class="nav-item bf-step">
+                    <button type="button" class="nav-link" data-bf-step="next" aria-label="{{ __('firefly.bf_next_period') }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </li>
             </ul>
             <ul class="navbar-nav ms-auto">
+                <li class="nav-item d-none d-lg-block">
+                    <form action="{{ route('search.index') }}" method="get" class="bf-search" role="search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <label class="visually-hidden" for="searchInput">{{ __('firefly.searchPlaceholder') }}</label>
+                        <input autocomplete="off" type="search" id="searchInput" name="search" class="form-control"
+                               placeholder="{{ __('firefly.searchPlaceholder') }}" value="{{ $query ?? '' }}" spellcheck="false">
+                    </form>
+                </li>
                 @if($FF_IS_DEVELOP)
                 <li class="nav-item">
                     <span class="nav-link">
@@ -108,7 +127,6 @@
                     </span>
                 </li>
                 @endif
-                <x-layout.range/>
                 <li class="nav-item">
                     <a class="nav-link" href="#" id="anonymous">
                         @if($anonymous)
@@ -200,7 +218,7 @@
     </nav>
     <!--end::Header-->
     <!--begin::Sidebar-->
-    <aside class="app-sidebar bg-body-secondary shadow">
+    <aside class="app-sidebar bf-sidebar d-print-none">
         <!--begin::Sidebar Brand-->
         <div class="sidebar-brand">
             <!--begin::Brand Link-->
@@ -222,6 +240,13 @@
                 <!-- einde tussen -->
 
         <!--end::Sidebar Brand-->
+        <div class="bf-add">
+            <a class="btn btn-primary" href="{{ route('transactions.create', ['withdrawal']) }}?_from={{ urlencode($FF3_FROM) }}"
+               title="{{ __('firefly.bf_add_transaction') }}" aria-label="{{ __('firefly.bf_add_transaction') }}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>{{ __('firefly.bf_add_transaction') }}</span>
+            </a>
+        </div>
         <!--begin::Sidebar Wrapper-->
         <div class="sidebar-wrapper">
             <nav class="mt-2">
@@ -303,7 +328,7 @@
         </div>
         </div>
     </main>
-    <footer class="app-footer">
+    <footer class="app-footer bf-footer">
         <div class="float-end d-none d-sm-inline">
             <a href="{{route('debug')}}">v{{ $FF_VERSION }}</a>
         </div>
@@ -314,6 +339,23 @@
             @if($FF_IS_BETA)<small class="text-warning"><br>{{ __('firefly.is_beta_warning') }}</small>@endif
         </span>
     </footer>
+    <nav class="bf-tabs d-lg-none d-print-none" aria-label="{{ __('firefly.bf_quick_links') }}">
+        <a class="{{ menu_item_active('index') }}" href="{{ route('index') }}">
+            <i class="bi bi-house" aria-hidden="true"></i>{{ __('firefly.bf_overview') }}
+        </a>
+        <a class="{{ menu_item_active_partial('transactions.index') }}" href="{{ route('transactions.index', ['all']) }}">
+            <i class="bi bi-arrow-down-up" aria-hidden="true"></i>{{ __('firefly.bf_activity') }}
+        </a>
+        <a class="{{ menu_item_active_partial('budgets.') }}" href="{{ route('budgets.index') }}">
+            <i class="bi bi-bar-chart-steps" aria-hidden="true"></i>{{ __('firefly.budgets') }}
+        </a>
+        <button type="button" data-lte-toggle="sidebar">
+            <i class="bi bi-list" aria-hidden="true"></i>{{ __('firefly.bf_more') }}
+        </button>
+        <a class="btn btn-primary" href="{{ route('transactions.create', ['withdrawal']) }}?_from={{ urlencode($FF3_FROM) }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>{{ __('firefly.bf_add') }}
+        </a>
+    </nav>
 </div>
 
 {{-- Moment JS  --}}
@@ -355,6 +397,16 @@
 
 @yield('scripts')
 
+<script nonce="{{ $JS_NONCE }}">
+    // the arrows beside the period press the matching entry of the period menu.
+    document.querySelectorAll('[data-bf-step]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const entry = document.querySelector(`.daterange-${button.dataset.bfStep}`);
+            // without the date script, clicking the entry would follow its "#" link to the dashboard.
+            if (entry.dataset.start) entry.click();
+        });
+    });
+</script>
 <script nonce="{{ $JS_NONCE }}">
     (() => {
         'use strict';
