@@ -1,0 +1,253 @@
+// Subscriptions: a calm table where there is room, one block per subscription where there is not.
+
+.bf-sb-box {
+    container-type: inline-size;
+}
+
+.bf-sb-list {
+    margin-bottom: 0;
+
+    th,
+    td {
+        padding: 0.7rem 0.5rem;
+        vertical-align: middle;
+    }
+
+    th {
+        color: var(--bf-muted);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    td {
+        font-variant-numeric: tabular-nums;
+    }
+
+    // a figure never breaks in the middle
+    [class*="money-"] {
+        white-space: nowrap;
+    }
+
+    td.bf-sb-name a,
+    td.bf-sb-rules a {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .bf-sb-grip {
+        width: 2.5rem;
+
+        .btn {
+            border-color: transparent;
+            color: var(--bf-muted);
+            cursor: grab;
+        }
+    }
+
+    td.bf-sb-name {
+        min-width: 8rem;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    td.bf-sb-rules,
+    td.bf-sb-next,
+    td.bf-sb-repeat {
+        color: var(--bf-muted);
+        font-size: 0.875rem;
+    }
+
+    .bf-sb-label {
+        display: none;
+    }
+
+    // the converted amount goes under the original, so the pair stays narrow
+    .bf-sb-converted {
+        display: block;
+        white-space: nowrap;
+    }
+
+    tbody .bf-sb-paid:not(:has(a)) .bf-sb-label {
+        display: none;
+    }
+
+    .bf-sb-more {
+        color: var(--bf-muted);
+    }
+
+    .bf-sb-totals td {
+        font-weight: 600;
+    }
+}
+
+@mixin stacked {
+    .bf-sb-list {
+        display: block;
+
+        // The headers stay, in one row: they sort and search the list.
+        thead {
+            display: block;
+
+            tr {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                column-gap: 1rem;
+                padding-inline: 0.75rem;
+                border-bottom: 1px solid var(--bs-border-color);
+            }
+
+            th {
+                width: auto;
+                padding: 0.5rem 0;
+                border: 0;
+                text-align: left !important;
+            }
+
+            th[colspan] {
+                width: 100%;
+            }
+
+            th.bf-sb-grip {
+                width: auto;
+                white-space: nowrap;
+            }
+
+            th.bf-sb-rules,
+            th.bf-sb-actions {
+                display: none;
+            }
+
+            .bf-sb-label {
+                display: inline;
+            }
+        }
+
+        tbody,
+        tfoot {
+            display: block;
+        }
+
+        tbody tr {
+            display: grid;
+            grid-template-columns: 2.5rem minmax(6.5rem, 1fr) auto 2rem;
+            grid-template-areas:
+                "grip name amount actions"
+                "grip paid paid paid"
+                "grip next next next"
+                "grip repeat repeat repeat"
+                "grip rules rules rules";
+            align-content: start;
+            align-items: center;
+            column-gap: 0.5rem;
+            row-gap: 0.25rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--bs-border-color);
+
+            > td {
+                display: block;
+                width: auto;
+                min-width: 0;
+                padding: 0;
+                border: 0;
+            }
+        }
+
+        tfoot tr.bf-sb-totals {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.75rem;
+
+            > td {
+                width: auto;
+                padding: 0;
+                border: 0;
+            }
+
+            > .bf-sb-total-label {
+                text-align: left !important;
+            }
+
+            > .bf-sb-gap {
+                display: none;
+            }
+        }
+
+        .bf-sb-grip {
+            grid-area: grip;
+        }
+
+        td.bf-sb-name {
+            min-width: 0;
+            grid-area: name;
+        }
+
+        .bf-sb-amount {
+            grid-area: amount;
+        }
+
+        .bf-sb-actions {
+            grid-area: actions;
+        }
+
+        .bf-sb-paid {
+            grid-area: paid;
+        }
+
+        .bf-sb-next {
+            grid-area: next;
+        }
+
+        .bf-sb-repeat {
+            grid-area: repeat;
+        }
+
+        .bf-sb-rules {
+            grid-area: rules;
+        }
+
+        tbody .bf-sb-label {
+            display: block;
+            color: var(--bf-muted);
+            font-size: 0.75rem;
+        }
+    }
+
+    // Outrank the theme's indent for the outer cells of a table in a box.
+    .bf-sb-list.bf-sb-list.bf-sb-list.bf-sb-list.bf-sb-list :is(tbody, tfoot) tr > td {
+        padding-inline: 0;
+    }
+}
+
+@container (max-width: 55.99rem) {
+    @include stacked;
+}
+
+// Below this window width the page hides columns, so use blocks, which have room for all of them.
+@media (max-width: 1199.98px) {
+    @include stacked;
+}
+
+// Too narrow for the amount to share the line with the name.
+@container (max-width: 19.99rem) {
+    .bf-sb-list.bf-sb-list tbody tr {
+        grid-template-areas:
+            "grip name name actions"
+            "grip amount amount amount"
+            "grip paid paid paid"
+            "grip next next next"
+            "grip repeat repeat repeat"
+            "grip rules rules rules";
+
+        > .bf-sb-amount {
+            text-align: left !important;
+        }
+    }
+}
