@@ -32,9 +32,16 @@
             'use strict';
             let stored = '{{ $darkMode }}';
             const prefersDark = globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
-            // Back can show a page from before the theme was changed; the browser's copy is newer then.
-            if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+            // Back can show a page built before the theme last changed. The browser keeps a copy of the theme
+            // for that, along with when (server time) the newest page it has seen was built.
+            const built = {{ (int) (microtime(true) * 1000) }};
+            document.documentElement.dataset.ffBuilt = built;
+            if (built < Number(localStorage.getItem('lte-theme-built'))) {
                 stored = localStorage.getItem('lte-theme') || stored;
+            } else {
+                localStorage.setItem('lte-theme-built', built);
+                // also read by the login and error pages, which have no preference from the server.
+                localStorage.setItem('lte-theme', stored);
             }
             // otherwise ("auto" or unset) fall back to the OS preference.
             let resolved = 'light';
@@ -45,8 +52,6 @@
             }
             document.documentElement.setAttribute('data-bs-theme', resolved);
             document.documentElement.style.colorScheme = resolved;
-            // the login and error pages have no preference from the server, so leave them a copy.
-            localStorage.setItem('lte-theme', stored);
 
             // bonus: overrule local storage with session data:
             console.warn('Temporary overrule local storage until everything uses the API.', '{{ session()->get('start')->format('c') }}', '{{ session()->get('end')->format('c') }}');
@@ -357,6 +362,8 @@
 
         const setStoredTheme = (theme) => {
             localStorage.setItem(STORAGE_KEY, theme);
+            // this page and any older one still carry the previous theme.
+            localStorage.setItem('lte-theme-built', Number(document.documentElement.dataset.ffBuilt) + 1);
             window.axios.put('api/v1/preferences/darkMode', {data: theme});
         }
 
@@ -388,6 +395,9 @@
                 const check = active.querySelector('.bi-check-lg');
                 if (check) check.classList.remove('d-none');
             }
+            // on the Preferences page, saving the form must not bring an old theme back.
+            const radio = document.querySelector(`input[name="darkMode"][value="${theme}"]`);
+            if (radio) radio.checked = true;
             // Sync the topbar trigger icon
             document.querySelectorAll('[data-lte-theme-icon]').forEach((icon) => {
                 icon.classList.toggle('d-none', icon.dataset.lteThemeIcon !== theme);
@@ -398,11 +408,11 @@
             if (currentTheme() === 'browser') setTheme('browser');
         });
 
-        // a page restored by Back keeps its old theme, so apply the current one.
-        globalThis.addEventListener('pageshow', (event) => {
-            if (!event.persisted) return;
+        // Back can restore an old page, or old form values, so apply the current theme once the page shows.
+        globalThis.addEventListener('pageshow', () => {
             setTheme(currentTheme());
-            showActiveTheme(currentTheme());
+            // Chrome restores form values around this time, so go after it.
+            setTimeout(() => showActiveTheme(currentTheme()));
         });
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -413,9 +423,6 @@
                     setStoredTheme(theme);
                     setTheme(theme);
                     showActiveTheme(theme);
-                    // on the Preferences page, saving the form must not bring the old theme back.
-                    const radio = document.querySelector(`input[name="darkMode"][value="${theme}"]`);
-                    if (radio) radio.checked = true;
                 });
             });
         });
