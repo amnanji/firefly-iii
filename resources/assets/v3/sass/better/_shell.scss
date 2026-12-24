@@ -97,6 +97,11 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
     }
 }
 
+// A grid item is otherwise at least as wide as its contents.
+.app-wrapper > .bf-header {
+    min-width: 0;
+}
+
 // ---------------------------------------------------------------------------
 // Header: sits on the page ground, with the period on the left
 // ---------------------------------------------------------------------------
@@ -113,14 +118,49 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
         background: transparent;
     }
 
+    // A custom or rolling period makes a long label. It is the part that
+    // gives way, so the header never gets wider than the page.
+    > .container-fluid,
+    .bf-period,
+    .navbar-nav.ms-auto {
+        flex-wrap: nowrap;
+        min-width: 0;
+    }
+
+    .bf-period {
+        flex: 1 1 0;
+
+        > .nav-item {
+            flex: none;
+        }
+
+        > #date-dropdown {
+            flex: 0 1 auto;
+            min-width: 0;
+        }
+    }
+
+    #date-range {
+        display: flex;
+        align-items: center;
+    }
+
     .daterange-holder {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         margin-left: 0.35rem;
         font-weight: 600;
-        white-space: nowrap;
     }
 }
 
-// Pages without a date range hide the picker, so its arrows go too.
+// The arrows work through the period menu, so they only show once the date
+// script has filled it in, and not on pages without a date range.
+.bf-period:not(:has(.daterange-prev[data-start])) .bf-step {
+    visibility: hidden;
+}
+
 .bf-period:has(#date-dropdown[style*="none"]) .bf-step {
     display: none;
 }
@@ -130,6 +170,8 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
     align-items: center;
     gap: 0.5rem;
     width: 15rem;
+    max-width: 100%;
+    min-width: 0;
     margin-right: 0.5rem;
     padding-left: 0.75rem;
     border: var(--bf-line-width) solid var(--bf-border);
@@ -143,9 +185,21 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
 
     .form-control,
     .form-control:focus {
+        min-width: 0;
         border: 0;
         box-shadow: none;
         background: transparent;
+    }
+}
+
+// Small desktops: the search box and the icons give the period more room.
+@media (min-width: #{$phone + 0.02}) and (max-width: 1199.98px) {
+    .bf-search {
+        width: 9rem;
+    }
+
+    .bf-header .nav-link {
+        --bs-navbar-nav-link-padding-x: 0.35rem;
     }
 }
 
@@ -269,6 +323,10 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
 
         > .container-fluid {
             flex-wrap: wrap;
+        }
+
+        .bf-period {
+            flex: 0 0 100%;
         }
     }
 

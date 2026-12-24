@@ -241,7 +241,8 @@
 
         <!--end::Sidebar Brand-->
         <div class="bf-add">
-            <a class="btn btn-primary" href="{{ route('transactions.create', ['withdrawal']) }}?_from={{ urlencode($FF3_FROM) }}">
+            <a class="btn btn-primary" href="{{ route('transactions.create', ['withdrawal']) }}?_from={{ urlencode($FF3_FROM) }}"
+               title="{{ __('firefly.bf_add_transaction') }}" aria-label="{{ __('firefly.bf_add_transaction') }}">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i>
                 <span>{{ __('firefly.bf_add_transaction') }}</span>
             </a>
@@ -399,7 +400,11 @@
 <script nonce="{{ $JS_NONCE }}">
     // the arrows beside the period press the matching entry of the period menu.
     document.querySelectorAll('[data-bf-step]').forEach((button) => {
-        button.addEventListener('click', () => document.querySelector(`.daterange-${button.dataset.bfStep}`).click());
+        button.addEventListener('click', () => {
+            const entry = document.querySelector(`.daterange-${button.dataset.bfStep}`);
+            // without the date script, clicking the entry would follow its "#" link to the dashboard.
+            if (entry.dataset.start) entry.click();
+        });
     });
 </script>
 <script nonce="{{ $JS_NONCE }}">
