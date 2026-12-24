@@ -1,89 +1,319 @@
 @extends('layout.v3.session')
 @section('content')
-    <!-- date selector -->
-    <div class="row">
-        <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-            <div class="card mb-2">
-                <div class="card-header">
-                    <h3 class="card-title">{{ __('firefly.budget_period_navigator') }}</h3>
-                </div>
-                <div class="card-body">
-                    <div class="row" id="periodNavigator">
-                        <div class="col-lg-2 col-md-4 col-sm-12 col-xs-12">
-                            <select class="form-select selectPeriod" name="previous">
+    {{-- period picker --}}
+    <div class="bf-bg-period" id="periodNavigator" aria-label="{{ __('firefly.budget_period_navigator') }}">
+        <div class="btn-group bf-bg-step">
+                                <a href="{{ route('budgets.index', [$prevLoop[0]['start']->format('Y-m-d'), $prevLoop[0]['end']->format('Y-m-d')]) }}"
+                                   class="btn btn-outline-secondary" title="{{ $prevLoop[0]['title'] }}">&larr;</a>
+                                <a title="{{ $start->isoFormat($monthAndDayFormat) }} - {{ $end->isoFormat($monthAndDayFormat) }}"
+                                   href="{{ route('budgets.index', [$start->format('Y-m-d'), $end->format('Y-m-d')]) }}"
+                                   class="btn btn-outline-secondary">{{ $periodTitle }}</a>
+                                <a href="{{ route('budgets.index', [$nextLoop[0]['start']->format('Y-m-d'), $nextLoop[0]['end']->format('Y-m-d')]) }}"
+                                   class="btn btn-outline-secondary" title="{{ $nextLoop[0]['title'] }}">&rarr;</a>
+                            </div>
+        <select class="form-select selectPeriod" name="previous" aria-label="{{ __('firefly.bf_previous_period') }}">
                                 <option label="{{ __('firefly.select_date') }}" value="x">{{ __('firefly.select_date') }}</option>
                                 @foreach($prevLoop as $array)
                                     <option label="{{ $array['title'] }}" value="{{ $array['label'] }}" data-start="{{ $array['start']->format('Y-m-d') }}"
                                             data-end="{{ $array['end']->format('Y-m-d') }}">{{ $array['title'] }}</option>
                                 @endforeach
                             </select>
-                        </div>
-                        <div class="col-lg-8 col-md-4 col-sm-12 col-xs-12 text-center">
-                            <div class="btn-group btn-group-lg pt-0">
-                                <a href="{{ route('budgets.index', [$prevLoop[0]['start']->format('Y-m-d'), $prevLoop[0]['end']->format('Y-m-d')]) }}"
-                                   class="btn btn-secondary" title="{{ $prevLoop[0]['title'] }}">&larr;</a>
-                                <a title="{{ $start->isoFormat($monthAndDayFormat) }} - {{ $end->isoFormat($monthAndDayFormat) }}"
-                                   href="{{ route('budgets.index', [$start->format('Y-m-d'), $end->format('Y-m-d')]) }}"
-                                   class="btn btn-secondary">{{ $periodTitle }}</a>
-                                <a href="{{ route('budgets.index', [$nextLoop[0]['start']->format('Y-m-d'), $nextLoop[0]['end']->format('Y-m-d')]) }}"
-                                   class="btn btn-secondary" title="{{ $nextLoop[0]['title'] }}">&rarr;</a>
-                            </div>
-                        </div>
-                        <div class="col-lg-2 col-md-4 col-sm-12 col-xs-12 text-end">
-                            <select class="form-select selectPeriod" name="next">
+        <select class="form-select selectPeriod" name="next" aria-label="{{ __('firefly.bf_next_period') }}">
                                 <option label="{{ __('firefly.select_date') }}" value="x">{{ __('firefly.select_date') }}</option>
                                 @foreach($nextLoop as $array)
                                     <option label="{{ $array['title'] }}" value="{{ $array['label'] }}" data-start="{{ $array['start']->format('Y-m-d') }}"
                                             data-end="{{ $array['end']->format('Y-m-d') }}">{{ $array['title'] }}</option>
                                 @endforeach
                             </select>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
-    <!-- available budget configurator. -->
-    @if(0 === count($availableBudgets))
+    {{-- what is spent and left, per currency --}}
+    @php
+        // Only amounts that lie wholly inside the period can be compared with what was spent. A currency
+        // with an amount that reaches outside it (a week of a monthly budget) gets no sentence. Nor does one
+        // where a budget has two amounts for the same days, as their spending would be counted twice.
+        $doubled = collect($budgets)->flatMap(fn (array $budget) => collect($budget['budgeted'])->groupBy('currency_id')->filter(
+            fn ($limits) => $limits->sortBy('from')->values()->sliding(2)->contains(fn ($pair) => $pair->last()['from'] <= $pair->first()['to'])
+        )->keys());
+        $totals  = [];
+        foreach (collect($budgets)->flatMap(fn (array $budget) => $budget['budgeted'])->groupBy('currency_id') as $currencyId => $limits) {
+            if ($doubled->contains($currencyId) || $limits->contains(fn (array $limit) => !$limit['contained'])) {
+                continue;
+            }
+            $totals[$currencyId] = [
+                'symbol'   => $limits->first()['currency_symbol'],
+                'places'   => $limits->first()['currency_decimal_places'],
+                'spent'    => $limits->reduce(fn (string $sum, array $limit) => bcsub($sum, (string) $limit['spent'], 12), '0'),
+                'budgeted' => $limits->reduce(fn (string $sum, array $limit) => bcadd($sum, (string) $limit['amount'], 12), '0'),
+            ];
+        }
+    @endphp
+    <div class="bf-bg-summary">
+        @foreach($totals as $total)
+            @php
+                $left   = bcsub($total['budgeted'], $total['spent'], 12);
+                $over   = -1 === bccomp($left, '0', 12);
+                $figure = static fn (string $amount): string => format_amount_by_symbol($amount, $total['symbol'], $total['places'], false);
+            @endphp
+            <p>{!! __($over ? 'firefly.bf_budget_summary_over' : 'firefly.bf_budget_summary', [
+                'spent'    => $figure($total['spent']),
+                'budgeted' => $figure($total['budgeted']),
+                'left'     => $figure($over ? bcmul($left, '-1', 12) : $left),
+            ]) !!}</p>
+        @endforeach
+        @if(0 === count($availableBudgets))
+            {{-- the sentence already says this when there is one --}}
+            @if(!array_key_exists($primaryCurrency->id, $totals))
+                <small>{{ __('firefly.budgeted') }}:
+                    <span class="budgeted_amount" data-value="{{ $budgeted }}" data-id="0" data-currency="{{ $primaryCurrency['id'] }}">{!! format_amount_by_symbol($budgeted, $primaryCurrency->symbol, $primaryCurrency->decimal_places) !!}</span>
+                </small>
+            @endif
+            <small>{{ trans('firefly.spent_between', ['start' => $start->isoFormat($monthAndDayFormat), 'end' => $end->isoFormat($monthAndDayFormat)]) }}:
+                {!! format_amount_by_symbol($spent, $primaryCurrency->symbol, $primaryCurrency->decimal_places) !!}</small>
+        @endif
+    </div>
+
+    @if(0 === count($budgets) && 0 === count($inactive))
+        @php
+            $shownDemo = true
+        @endphp
+        <x-empty-page :route="route('budgets.create')" type="budgets" object-type="default" />
+    @else
         <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
                 <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            {{ trans('firefly.total_available_budget_in_currency', ['currency' => $primaryCurrency->name]) }}
-                            <br>
-                            <small>{{ trans('firefly.between_dates_breadcrumb', ['start' => $start->isoFormat($monthAndDayFormat), 'end' => $end->isoFormat($monthAndDayFormat)]) }}</small>
-                        </h3>
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-1">
-                            {{--= info about the amount budgeted --}}
-                            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-3">
-                                <small>{{ __('firefly.budgeted') }} ({{ __('firefly.see_below') }}):
-                                    <span class="budgeted_amount" data-value="{{ $budgeted }}" data-id="0" data-currency="{{ $primaryCurrency['id'] }}">
-                                        {!! format_amount_by_symbol($budgeted, $primaryCurrency->symbol, $primaryCurrency->decimal_places) !!}
-                                    </span>
-                                </small>
-                            </div>
-                            {{-- info about the amount spent --}}
-                            <div class="col-lg-9 col-md-9 col-sm-9 col-xs-9 text-end">
-                                <small class="available_bar" data-id="0">{{ trans('firefly.available_between', ['start' => $start->isoFormat($monthAndDayFormat), 'end' => $end->isoFormat($monthAndDayFormat)]) }}:
-                                    <span class="available_amount" data-id="0" data-value="0" data-currency="{{ $primaryCurrency['id'] }}" data-value="0">{!! format_amount_by_symbol(0, $primaryCurrency->symbol, $primaryCurrency->decimal_places, true) !!}</span>
-                                </small>
-                            </div>
+                    <x-elements.card-header-with-menu :cardTitle="__('firefly.budgets')" :route="route('budgets.create')" :linkTitle="__('firefly.createBudget')" />
+                    <div class="card-body p-0">
+                        <div class="bf-bg-box">
+                        <table class="table sortable-table sortable bf-bg-list" id="budgetList">
+                            <thead>
+                            <tr>
+                                <th class="bf-bg-grip">&nbsp;</th>
+                                <th>{{ __('firefly.budget') }}</th>
+                                <th class="bf-bg-progress-head" data-defaultsort="disabled">{{ __('firefly.bf_progress') }}</th>
+                                <th>{{ __('firefly.budgeted') }}</th>
+                                <th class="text-end">{{ __('firefly.spent') }} ({{  strtolower(__('firefly.per_day')) }})</th>
+                                <th class="text-end">{{ __('firefly.left') }} ({{ strtolower(__('firefly.per_day')) }})</th>
+                                <th>&nbsp;</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {{-- START OF BUDGET ROW --}}
+
+                            @foreach($budgets as $budget)
+                                <tr data-id="{{ $budget['id'] }}">
+                                    <td class="bf-bg-grip">
+                                        <a href="#" class="handle object-handle btn btn-outline-secondary btn-sm"><span class="bi bi-list"></span></a>
+                                    </td>
+                                    <td class="bf-bg-name">
+                                        @if(0 === count($budget['budgeted']))
+                                            <a href="{{ route('budgets.show', $budget['id']) }}" data-id="{{ $budget['id'] }}">{{ $budget['name'] }}</a>
+                                        @endif
+                                        @if(1 === count($budget['budgeted']))
+                                            @foreach($budget['budgeted'] as $budgetLimit)
+                                                <a href="{{ route('budgets.show.limit', [$budget['id'], $budgetLimit['id']]) }}" data-id="{{ $budget['id'] }}">{{ $budget['name'] }}</a>
+                                            @endforeach
+                                        @endif
+
+                                        @if(count($budget['budgeted']) > 1)
+                                            @foreach($budget['budgeted'] as $budgetLimit)
+                                                <a href="{{ route('budgets.show.limit', [$budget['id'], $budgetLimit['id']]) }}" data-id="{{ $budget['id'] }}">{{ $budget['name'] }} ({{ $budgetLimit['currency_name'] }})</a><br>
+                                            @endforeach
+                                        @endif
+                                        @if(null !== $budget['auto_budget'])
+                                            @if(1 === $budget['auto_budget']['auto_budget_type'])
+                                                <span class="bi bi-calendar-check" title="{{ __('firefly.auto_budget_reset_icon') }}"></span>
+                                            @endif
+                                            @if(2 === $budget['auto_budget']['auto_budget_type'])
+                                                <span class="bi bi-calendar-plus" title="{{ __('firefly.auto_budget_rollover_icon') }}"></span>
+                                            @endif
+                                            @if(3 === $budget['auto_budget']['auto_budget_type'])
+                                                <span class="bi bi-calendar-plus" title="{{ __('firefly.auto_budget_adjusted_icon') }}"></span>
+                                            @endif
+                                        @endif
+                                        @if(count($budget['attachments']) > 0)
+                                            <span class="bi bi-paperclip"></span>
+                                        @endif
+                                    </td>
+                                    <td class="bf-bg-progress" data-budget="{{ $budget['id'] }}">
+                                        @foreach($budget['budgeted'] as $budgetLimit)
+                                            @php
+                                                $used   = bcmul((string) $budgetLimit['spent'], '-1', 12);
+                                                $limit  = (string) $budgetLimit['amount'];
+                                                $over   = 1 === bccomp($used, $limit, 12);
+                                                $share  = 1 === bccomp($limit, '0', 12) ? min(100, max(0, (float) $used / (float) $limit * 100)) : ($over ? 100 : 0);
+                                                $today  = !$budgetLimit['in_past'] && $budgetLimit['active_days_passed'] > 0 && $budgetLimit['total_days'] > 0
+                                                    ? min(100, $budgetLimit['active_days_passed'] / $budgetLimit['total_days'] * 100) : null;
+                                                $state  = $over ? 'over' : (null !== $today && $share < 100 && $share > $today + 10 ? 'ahead' : 'ok');
+                                            @endphp
+                                            @php
+                                                $which = count($budget['budgeted']) > 1 ? sprintf('%s, %s – %s', $budgetLimit['currency_name'], $budgetLimit['start_date'], $budgetLimit['end_date']) : '';
+                                            @endphp
+                                            @if('' !== $which)
+                                                <small class="bf-bg-which">{{ $which }}</small>
+                                            @endif
+                                            <div class="bf-bg-bar is-{{ $state }}" role="img" aria-label="{{ trim($which.' '.__('firefly.bf_percent_spent', ['percent' => (int) round($share)])) }}">
+                                                <div style="width: {{ round($share, 1) }}%"></div>
+                                                @if(null !== $today)
+                                                    <span style="left: {{ round($today, 1) }}%" title="{{ __('firefly.today') }}"></span>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </td>
+                                    <td class="bf-bg-budgeted">
+                                        @if(0 === count($budget['budgeted']))
+                                            <div class="input-group">
+                                                <input type="hidden" name="balance_currency_id" value="{{ $primaryCurrency['id'] }}"/>
+                                                <span class="input-group-text" id="budgeted_{{ $budget['id'] }}">{{ $primaryCurrency->symbol }}</span>
+
+                                                @if(!$anonymous)
+                                                    <input aria-describedby="budgeted_{{ $budget['id'] }}" class="form-control budget_amount" data-original="0" data-id="{{ $budget['id'] }}" data-currency="{{ $primaryCurrency['id'] }}" data-limit="0" value="0" autocomplete="off" min="0" name="amount" type="number">
+                                                @endif
+                                                @if($anonymous)
+                                                    <input disabled readonly aria-describedby="budgeted_{{ $budget['id'] }}" class="form-control" data-original="0" data-id="0" data-currency="{{ $primaryCurrency['id'] }}" data-limit="0" value="0" autocomplete="off" min="0" name="amount" type="number">
+                                                @endif
+                                                @if(count($budget['budgeted']) < count($currencies))
+                                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><em class="bi bi-caret-down"></em></button>
+                                                <ul class="dropdown-menu dropdown-menu-end">
+                                                    <li>
+                                                        <a href="#" class="dropdown-item create_bl" data-id="{{ $budget['id'] }}">
+                                                            <span class="bi bi-plus-circle"></span>
+                                                            {{ __('firefly.add_budget_limit_currency') }}
+                                                        </a>
+                                                        </li>
+                                                </ul>
+                                                @endif
+                                            </div>
+
+                                            <span class="hidden text-danger budget_warning" data-id="{{ $budget['id'] }}"></span>
+                                        @endif
+                                        @if(count($budget['budgeted'])>0)
+                                            @foreach($budget['budgeted'] as $budgetLimit)
+                                                @if(!$budgetLimit['in_range'])
+                                                    <small class="text-muted">
+                                                        {{ trans('firefly.budget_limit_not_in_range', ['start' => $budgetLimit['start_date'], 'end' => $budgetLimit['end_date']]) }}
+                                                    </small><br>
+                                                @endif
+                                                    <div class="input-group mb-1">
+                                                        <span class="input-group-text">{{ $budgetLimit['currency_symbol'] }}</span>
+                                                        @if(!$anonymous)
+                                                            <input class="form-control budget_amount" data-original="{{ $budgetLimit['amount'] }}"
+                                                                   data-id="{{ $budget['id'] }}" data-limit="{{ $budgetLimit['id'] }}" value="{{ $budgetLimit['amount'] }}"
+                                                                   autocomplete="off"
+                                                                   min="0" name="amount" type="number">
+                                                        @endif
+                                                        @if($anonymous)
+                                                            <input disabled readonly class="form-control budget_amount" data-original="0" data-id="0" data-limit="0" value="0" autocomplete="off" min="0" name="amount" type="number">
+                                                        @endif
+                                                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><em class="bi bi-caret-down"></em></button>
+                                                        <ul class="dropdown-menu dropdown-menu-end">
+                                                            <li>
+                                                                <a class="dropdown-item delete_bl" href="#" data-budget-limit-id="{{ $budgetLimit['id'] }}">
+                                                                    <em title="{{ __('firefly.remove_budgeted_amount') }}" class="bi bi-trash" aria-hidden="true"></em>
+                                                                    {{ trans('firefly.remove_budgeted_amount', ['currency' => $budgetLimit['currency_name']]) }}</a>
+                                                            </li>
+                                                            @if(count($budget['budgeted']) < count($currencies))
+                                                                <li>
+                                                                    <a href="#" class="dropdown-item create_bl" data-id="{{ $budget['id'] }}">
+                                                                        <span class="bi bi-plus-circle"></span>
+                                                                        {{ __('firefly.add_budget_limit_currency') }}
+                                                                    </a>
+                                                                </li>
+                                                            @endif
+                                                            <li>
+                                                                <a class="dropdown-item edit_bl" href="#" data-id="{{ $budgetLimit['id'] }}">
+                                                                    <em title="{{ __('firefly.edit_bl_notes') }}" class="bi bi-pencil" aria-hidden="true"></em>
+                                                                    {{ trans('firefly.edit_bl_notes') }}</a>
+                                                            </li>
+                                                            @if('' !== $budgetLimit['notes'])
+                                                                <li>
+                                                                    <a href="#" class="dropdown-item show_bl" data-id="{{ $budgetLimit['id'] }}">
+                                                                        <em title="{{ __('firefly.view_notes') }}" class="bi bi-chat-dots" aria-hidden="true"></em> {{ __('firefly.view_notes') }}</a>
+                                                                </li>
+                                                            @endif
+
+                                                        </ul>
+                                                    </div>
+                                                <span class="hidden text-danger budget_warning" data-id="{{ $budget['id'] }}" data-budgetLimit="{{ $budgetLimit['id'] }}"></span>
+                                            @endforeach
+                                        @endif
+                                    </td>
+                                    <td class="spent text-end bf-bg-spent" data-id="{{ $budget['id'] }}">
+                                        <span class="bf-bg-label">{{ __('firefly.spent') }}</span>
+                                        {{-- this is spent in budget limits: --}}
+                                        @foreach($budget['budgeted'] as $budgetLimit)
+                                        <span title="{{ __('firefly.spent_this_period') }}">{!! format_amount_by_symbol($budgetLimit['spent'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!}</span>
+                                        @if(0 === $budgetLimit['active_days_passed'])
+                                            <span title="{{ trans('firefly.spent_this_period_per_day', ['days' => 0]) }}">({!! format_amount_by_symbol($budgetLimit['spent'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})</span>
+                                        @else
+                                            <span title="{{ trans('firefly.spent_this_period_per_day', ['days' => $budgetLimit['active_days_passed']]) }}">({!! format_amount_by_symbol($budgetLimit['spent'] / $budgetLimit['active_days_passed'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})</span>
+                                        @endif
+                                        <br />
+                                        @endforeach
+
+                                        {{-- this is spent NOT in budget limits: --}}
+                                        @foreach($budget['spent'] as $spent)
+                                        @if(0 !== bccomp('0', $spent['spent_outside']))
+                                            <span title="{{ __('firefly.spent_in_budget_limit_outside_period') }}">{!! format_amount_by_symbol($spent['spent_outside'], $spent['currency_symbol'], $spent['currency_decimal_places']) !!}</span>
+                                        @if(0 === $activeDaysPassed)
+                                            <span title="{{ trans('firefly.spent_in_budget_limit_outside_period_per_day', ['days' => 0]) }}">({!!  format_amount_by_symbol($spent['spent_outside'], $spent['currency_symbol'], $spent['currency_decimal_places'])  !!})</span>
+                                        @else
+                                            <span title="{{ trans('firefly.spent_in_budget_limit_outside_period_per_day', ['days' => $activeDaysPassed]) }}">({!! format_amount_by_symbol($spent['spent_outside'] / $activeDaysPassed, $spent['currency_symbol'], $spent['currency_decimal_places'])  !!})</span>
+                                        @endif
+                                        <br />
+                                        @endif
+                                        @endforeach
+
+                                    </td>
+                                    {{-- this cell displays the amount left in the budget, per budget limit. --}}
+                                    <td data-id="{{ $budget['id'] }}" class="text-end left bf-bg-left">
+                                        <span class="bf-bg-label">{{ __('firefly.left') }}</span>
+                                        {{-- The amount left can only be shown for actual budget limits. --}}
+                                        @foreach($budget['budgeted'] as $budgetLimit)
+                                            <span data-currency="{{ $budgetLimit['currency_id'] }}" data-limit="{{ $budgetLimit['id'] }}" data-value="{{ $budgetLimit['left'] }}" class="left_span amount_left">
+                                                {{-- the amount left --}}
+                                                <span title="{{ __('firefly.left_in_budget_limit_overview') }}">{!!  format_amount_by_symbol($budgetLimit['left'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!}</span>
+                                                {{-- if the budget limit is in the past, this is not interesting. --}}
+                                                {{-- if there is nothing left, this is not interesting. --}}
+                                                @if(!$budgetLimit['in_past'] && -1 === bccomp('0', $budgetLimit['left']))
+                                                    @if(0 === $budgetLimit['active_days_left'])
+                                                        <span title="{{ trans('firefly.left_in_budget_limit_per_day', ['days' => 0]) }}">({!! format_amount_by_symbol($budgetLimit['left'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})
+                                                    @else
+                                                        <span title="{{ trans('firefly.left_in_budget_limit_per_day', ['days' => $budgetLimit['active_days_left']]) }}">({!! format_amount_by_symbol($budgetLimit['left'] / $budgetLimit['active_days_left'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})</span>
+                                                    @endif
+                                                @endif
+                                                {{-- if there is nothing left, just format 0.00 --}}
+                                                @if(!$budgetLimit['in_past'] && -1 !== bccomp('0', $budgetLimit['left']))
+                                                    <span title="{{ trans('firefly.nothing_left_in_budget') }}">({!! format_amount_by_symbol('0', $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})</span>
+                                                @endif
+                                            </span><br />
+                                        @endforeach
+                                    </td>
+                                    <td class="text-end bf-bg-actions">
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm bf-bg-more" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                                    aria-label="{{ __('firefly.actions') }}" title="{{ __('firefly.actions') }}"><span class="bi bi-three-dots" aria-hidden="true"></span></button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a href="{{ route('budgets.edit', $budget['id']) }}?_from={{ urlencode($FF3_FROM) }}" class="dropdown-item"><span class="bi bi-pencil"></span> {{ __('firefly.edit') }}</a>
+                                                </li>
+                                                <li><a href="{{ route('budgets.delete', $budget['id']) }}?_from={{ urlencode($FF3_FROM) }}" class="dropdown-item text-danger">
+                                                        <span class="bi bi-trash"></span> {{ __('firefly.delete') }}
+                                                    </a></li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforeach
+                            {{--  END OF BUDGET ROW  --}}
+                            </tbody>
+                        </table>
                         </div>
-                        {{-- info text to show how much is spent (in currency). --}}
-                        <div class="row spentInfo" data-id="0" data-value="{{ $spent }}">
-                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                                <small>{{ trans('firefly.spent_between', ['start' => $start->isoFormat($monthAndDayFormat), 'end' => $end->isoFormat($monthAndDayFormat)]) }}:
-                                    {!! format_amount_by_symbol($spent, $primaryCurrency->symbol, $primaryCurrency->decimal_places) !!} </small>
-                            </div>
-                        </div>
                     </div>
+                    <x-elements.card-footer-with-menu :route="route('budgets.create')" :linkTitle="__('firefly.createBudget')" />
                 </div>
             </div>
         </div>
-    @endif
+
 
     @php
     $boxSize = count($availableBudgets) > 1 ? 6 : 12;
@@ -180,224 +410,8 @@
             @endforeach
         </div>
     @endif
-    @if(0 === count($budgets) && 0 === count($inactive))
-        @php
-            $shownDemo = true
-        @endphp
-        <x-empty-page :route="route('budgets.create')" type="budgets" object-type="default" />
-    @else
         <div class="row">
-            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                <div class="card mb-2">
-                    <x-elements.card-header-with-menu :cardTitle="__('firefly.budgets')" :route="route('budgets.create')" :linkTitle="__('firefly.createBudget')" />
-                    <div class="card-body p-0">
-                        <table class="table sortable-table table-striped sortable table-sm" id="budgetList">
-                            <thead>
-                            <tr>
-                                <th class="ten">&nbsp;</th>
-                                <th>{{ __('firefly.budget') }}</th>
-                                <th class="quarter">{{ __('firefly.budgeted') }}</th>
-                                <th>{{ __('firefly.spent') }} ({{  strtolower(__('firefly.per_day')) }})</th>
-                                <th>{{ __('firefly.left') }} ({{ strtolower(__('firefly.per_day')) }})</th>
-                                <th class="ten">&nbsp;</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            {{-- START OF BUDGET ROW --}}
-
-                            @foreach($budgets as $budget)
-                                <tr data-id="{{ $budget['id'] }}">
-                                    <td>
-                                        <a href="#" class="handle object-handle btn btn-outline-secondary btn-sm"><span class="bi bi-list"></span></a>
-                                    </td>
-                                    <td>
-                                        @if(0 === count($budget['budgeted']))
-                                            <a href="{{ route('budgets.show', $budget['id']) }}" data-id="{{ $budget['id'] }}">{{ $budget['name'] }}</a>
-                                        @endif
-                                        @if(1 === count($budget['budgeted']))
-                                            @foreach($budget['budgeted'] as $budgetLimit)
-                                                <a href="{{ route('budgets.show.limit', [$budget['id'], $budgetLimit['id']]) }}" data-id="{{ $budget['id'] }}">{{ $budget['name'] }}</a>
-                                            @endforeach
-                                        @endif
-
-                                        @if(count($budget['budgeted']) > 1)
-                                            @foreach($budget['budgeted'] as $budgetLimit)
-                                                <a href="{{ route('budgets.show.limit', [$budget['id'], $budgetLimit['id']]) }}" data-id="{{ $budget['id'] }}">{{ $budget['name'] }} ({{ $budgetLimit['currency_name'] }})</a><br>
-                                            @endforeach
-                                        @endif
-                                        @if(null !== $budget['auto_budget'])
-                                            @if(1 === $budget['auto_budget']['auto_budget_type'])
-                                                <span class="bi bi-calendar-check" title="{{ __('firefly.auto_budget_reset_icon') }}"></span>
-                                            @endif
-                                            @if(2 === $budget['auto_budget']['auto_budget_type'])
-                                                <span class="bi bi-calendar-plus" title="{{ __('firefly.auto_budget_rollover_icon') }}"></span>
-                                            @endif
-                                            @if(3 === $budget['auto_budget']['auto_budget_type'])
-                                                <span class="bi bi-calendar-plus" title="{{ __('firefly.auto_budget_adjusted_icon') }}"></span>
-                                            @endif
-                                        @endif
-                                        @if(count($budget['attachments']) > 0)
-                                            <span class="bi bi-paperclip"></span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if(0 === count($budget['budgeted']))
-                                            <div class="input-group">
-                                                <input type="hidden" name="balance_currency_id" value="{{ $primaryCurrency['id'] }}"/>
-                                                <span class="input-group-text" id="budgeted_{{ $budget['id'] }}">{{ $primaryCurrency->symbol }}</span>
-
-                                                @if(!$anonymous)
-                                                    <input aria-describedby="budgeted_{{ $budget['id'] }}" class="form-control budget_amount" data-original="0" data-id="{{ $budget['id'] }}" data-currency="{{ $primaryCurrency['id'] }}" data-limit="0" value="0" autocomplete="off" min="0" name="amount" type="number">
-                                                @endif
-                                                @if($anonymous)
-                                                    <input disabled readonly aria-describedby="budgeted_{{ $budget['id'] }}" class="form-control" data-original="0" data-id="0" data-currency="{{ $primaryCurrency['id'] }}" data-limit="0" value="0" autocomplete="off" min="0" name="amount" type="number">
-                                                @endif
-                                                @if(count($budget['budgeted']) < count($currencies))
-                                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><em class="bi bi-caret-down"></em></button>
-                                                <ul class="dropdown-menu dropdown-menu-end">
-                                                    <li>
-                                                        <a href="#" class="dropdown-item create_bl" data-id="{{ $budget['id'] }}">
-                                                            <span class="bi bi-plus-circle"></span>
-                                                            {{ __('firefly.add_budget_limit_currency') }}
-                                                        </a>
-                                                        </li>
-                                                </ul>
-                                                @endif
-                                            </div>
-
-                                            <span class="hidden text-danger budget_warning" data-id="{{ $budget['id'] }}"></span>
-                                        @endif
-                                        @if(count($budget['budgeted'])>0)
-                                            @foreach($budget['budgeted'] as $budgetLimit)
-                                                @if(!$budgetLimit['in_range'])
-                                                    <small class="text-muted">
-                                                        {{ trans('firefly.budget_limit_not_in_range', ['start' => $budgetLimit['start_date'], 'end' => $budgetLimit['end_date']]) }}
-                                                    </small><br>
-                                                @endif
-                                                    <div class="input-group mb-1">
-                                                        <span class="input-group-text">{{ $budgetLimit['currency_symbol'] }}</span>
-                                                        @if(!$anonymous)
-                                                            <input class="form-control budget_amount" data-original="{{ $budgetLimit['amount'] }}"
-                                                                   data-id="{{ $budget['id'] }}" data-limit="{{ $budgetLimit['id'] }}" value="{{ $budgetLimit['amount'] }}"
-                                                                   autocomplete="off"
-                                                                   min="0" name="amount" type="number">
-                                                        @endif
-                                                        @if($anonymous)
-                                                            <input disabled readonly class="form-control budget_amount" data-original="0" data-id="0" data-limit="0" value="0" autocomplete="off" min="0" name="amount" type="number">
-                                                        @endif
-                                                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><em class="bi bi-caret-down"></em></button>
-                                                        <ul class="dropdown-menu dropdown-menu-end">
-                                                            <li>
-                                                                <a class="dropdown-item delete_bl" href="#" data-budget-limit-id="{{ $budgetLimit['id'] }}">
-                                                                    <em title="{{ __('firefly.remove_budgeted_amount') }}" class="bi bi-trash" aria-hidden="true"></em>
-                                                                    {{ trans('firefly.remove_budgeted_amount', ['currency' => $budgetLimit['currency_name']]) }}</a>
-                                                            </li>
-                                                            @if(count($budget['budgeted']) < count($currencies))
-                                                                <li>
-                                                                    <a href="#" class="dropdown-item create_bl" data-id="{{ $budget['id'] }}">
-                                                                        <span class="bi bi-plus-circle"></span>
-                                                                        {{ __('firefly.add_budget_limit_currency') }}
-                                                                    </a>
-                                                                </li>
-                                                            @endif
-                                                            <li>
-                                                                <a class="dropdown-item edit_bl" href="#" data-id="{{ $budgetLimit['id'] }}">
-                                                                    <em title="{{ __('firefly.edit_bl_notes') }}" class="bi bi-pencil" aria-hidden="true"></em>
-                                                                    {{ trans('firefly.edit_bl_notes') }}</a>
-                                                            </li>
-                                                            @if('' !== $budgetLimit['notes'])
-                                                                <li>
-                                                                    <a href="#" class="dropdown-item show_bl" data-id="{{ $budgetLimit['id'] }}">
-                                                                        <em title="{{ __('firefly.view_notes') }}" class="bi bi-chat-dots" aria-hidden="true"></em> {{ __('firefly.view_notes') }}</a>
-                                                                </li>
-                                                            @endif
-
-                                                        </ul>
-                                                    </div>
-                                                <span class="hidden text-danger budget_warning" data-id="{{ $budget['id'] }}" data-budgetLimit="{{ $budgetLimit['id'] }}"></span>
-                                            @endforeach
-                                        @endif
-                                    </td>
-                                    <td class="spent text-end" data-id="{{ $budget['id'] }}">
-                                        {{-- this is spent in budget limits: --}}
-                                        @foreach($budget['budgeted'] as $budgetLimit)
-                                        <span title="{{ __('firefly.spent_this_period') }}">{!! format_amount_by_symbol($budgetLimit['spent'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!}</span>
-                                        @if(0 === $budgetLimit['active_days_passed'])
-                                            <span title="{{ trans('firefly.spent_this_period_per_day', ['days' => 0]) }}">({!! format_amount_by_symbol($budgetLimit['spent'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})</span>
-                                        @else
-                                            <span title="{{ trans('firefly.spent_this_period_per_day', ['days' => $budgetLimit['active_days_passed']]) }}">({!! format_amount_by_symbol($budgetLimit['spent'] / $budgetLimit['active_days_passed'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})</span>
-                                        @endif
-                                        <br />
-                                        @endforeach
-
-                                        {{-- this is spent NOT in budget limits: --}}
-                                        @foreach($budget['spent'] as $spent)
-                                        @if(0 !== bccomp('0', $spent['spent_outside']))
-                                            <span title="{{ __('firefly.spent_in_budget_limit_outside_period') }}">{!! format_amount_by_symbol($spent['spent_outside'], $spent['currency_symbol'], $spent['currency_decimal_places']) !!}</span>
-                                        @if(0 === $activeDaysPassed)
-                                            <span title="{{ trans('firefly.spent_in_budget_limit_outside_period_per_day', ['days' => 0]) }}">({!!  format_amount_by_symbol($spent['spent_outside'], $spent['currency_symbol'], $spent['currency_decimal_places'])  !!})</span>
-                                        @else
-                                            <span title="{{ trans('firefly.spent_in_budget_limit_outside_period_per_day', ['days' => $activeDaysPassed]) }}">({!! format_amount_by_symbol($spent['spent_outside'] / $activeDaysPassed, $spent['currency_symbol'], $spent['currency_decimal_places'])  !!})</span>
-                                        @endif
-                                        <br />
-                                        @endif
-                                        @endforeach
-
-                                    </td>
-                                    {{-- this cell displays the amount left in the budget, per budget limit. --}}
-                                    <td data-id="{{ $budget['id'] }}" class="text-end left">
-                                        {{-- The amount left can only be shown for actual budget limits. --}}
-                                        @foreach($budget['budgeted'] as $budgetLimit)
-                                            <span data-currency="{{ $budgetLimit['currency_id'] }}" data-limit="{{ $budgetLimit['id'] }}" data-value="{{ $budgetLimit['left'] }}" class="left_span amount_left">
-                                                {{-- the amount left --}}
-                                                <span title="{{ __('firefly.left_in_budget_limit_overview') }}">{!!  format_amount_by_symbol($budgetLimit['left'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!}</span>
-                                                {{-- if the budget limit is in the past, this is not interesting. --}}
-                                                {{-- if there is nothing left, this is not interesting. --}}
-                                                @if(!$budgetLimit['in_past'] && -1 === bccomp('0', $budgetLimit['left']))
-                                                    @if(0 === $budgetLimit['active_days_left'])
-                                                        <span title="{{ trans('firefly.left_in_budget_limit_per_day', ['days' => 0]) }}">({!! format_amount_by_symbol($budgetLimit['left'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})
-                                                    @else
-                                                        <span title="{{ trans('firefly.left_in_budget_limit_per_day', ['days' => $budgetLimit['active_days_left']]) }}">({!! format_amount_by_symbol($budgetLimit['left'] / $budgetLimit['active_days_left'], $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})</span>
-                                                    @endif
-                                                @endif
-                                                {{-- if there is nothing left, just format 0.00 --}}
-                                                @if(!$budgetLimit['in_past'] && -1 !== bccomp('0', $budgetLimit['left']))
-                                                    <span title="{{ trans('firefly.nothing_left_in_budget') }}">({!! format_amount_by_symbol('0', $budgetLimit['currency_symbol'], $budgetLimit['currency_decimal_places'])  !!})</span>
-                                                @endif
-                                            </span><br />
-                                        @endforeach
-                                    </td>
-                                    <td class="text-end">
-
-
-                                        <div class="dropdown">
-                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                {{ __('firefly.actions') }}
-                                            </button>
-                                            <ul class="dropdown-menu">
-                                                <li>
-                                                    <a href="{{ route('budgets.edit', $budget['id']) }}?_from={{ urlencode($FF3_FROM) }}" class="dropdown-item"><span class="bi bi-pencil"></span> {{ __('firefly.edit') }}</a>
-                                                </li>
-                                                <li><a href="{{ route('budgets.delete', $budget['id']) }}?_from={{ urlencode($FF3_FROM) }}" class="dropdown-item text-danger">
-                                                        <span class="bi bi-trash"></span> {{ __('firefly.delete') }}
-                                                    </a></li>
-                                            </ul>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                            {{--  END OF BUDGET ROW  --}}
-                            </tbody>
-                        </table>
-                    </div>
-                    <x-elements.card-footer-with-menu :route="route('budgets.create')" :linkTitle="__('firefly.createBudget')" />
-                </div>
-            </div>
-        </div>
-
-
-        <div class="row">
-            <div class="col-lg-3 col-md-4 col-sm-12 col-xs-12">
+            <div class="col-md-6 col-12">
                 <div class="card mb-2">
                     <div class="card-header with-border">
                         <h3 class="card-title">{{ __('firefly.transactionsWithoutBudget') }}</h3>
@@ -412,7 +426,7 @@
                 </div>
             </div>
             @if($paginator ?? false && $paginator->count() > 0 && count($inactive) > 0)
-                <div class="col-lg-3 col-md-4 col-sm-12 col-xs-12">
+                <div class="col-md-6 col-12">
                     <div class="card mb-2" id="createBudgetBox">
                         <div class="card-header with-border">
                             <h3 class="card-title">{{ __('firefly.createBudget') }}</h3>
@@ -424,7 +438,7 @@
                 </div>
             @endif
             @if(count($inactive) > 0)
-                <div class="col-lg-3 col-sm-4 col-md-6">
+                <div class="col-md-6 col-12">
                     <div class="card mb-2">
                         <div class="card-header with-border">
                             <h3 class="card-title">{{ __('firefly.inactiveBudgets') }}</h3>
