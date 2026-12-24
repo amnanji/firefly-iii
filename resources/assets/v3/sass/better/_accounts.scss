@@ -236,7 +236,7 @@ $narrow-liabilities: 69.99rem;
     }
 
     // Outrank the theme's indent for the outer cells of a table in a box.
-    .bf-ac-list.bf-ac-list.bf-ac-list :is(tbody, tfoot) tr > :is(td.bf-ac-grip, td.bf-ac-actions) {
+    .bf-ac-list.bf-ac-list.bf-ac-list.bf-ac-list.bf-ac-list :is(tbody, tfoot) tr > :is(td.bf-ac-grip, td.bf-ac-actions) {
         padding: 0;
     }
 }
@@ -253,7 +253,7 @@ $narrow-liabilities: 69.99rem;
 }
 
 // Too narrow to share a line: the balance goes under the name.
-@container (max-width: 21.99rem) {
+@container (max-width: 19.99rem) {
     .bf-ac-list.bf-ac-list.bf-ac-list :is(tbody, tfoot) tr {
         grid-template-areas:
             "grip name name actions"
