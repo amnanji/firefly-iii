@@ -1,0 +1,248 @@
+// Piggy banks: what is set aside, then each one with its progress towards the target.
+
+// Below this width of its own box, rows become blocks.
+$narrow: 55.99rem;
+
+.bf-pg-summary p {
+    margin-bottom: 1rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.bf-pg-box {
+    container-type: inline-size;
+}
+
+.bf-pg-list,
+.bf-pg-accounts {
+    margin-bottom: 0;
+
+    th,
+    td {
+        padding: 0.7rem 0.5rem;
+        vertical-align: middle;
+    }
+
+    th {
+        color: var(--bf-muted);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    td {
+        font-variant-numeric: tabular-nums;
+    }
+
+    a:not(.btn, .dropdown-item) {
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .bf-pg-label {
+        display: none;
+    }
+}
+
+.bf-pg-list {
+    .bf-pg-grip {
+        width: 2.5rem;
+
+        .btn {
+            border-color: transparent;
+            color: var(--bf-muted);
+            cursor: grab;
+        }
+    }
+
+    td.bf-pg-name {
+        min-width: 7rem;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    .bf-pg-remove,
+    .bf-pg-add {
+        width: 2.5rem;
+    }
+
+    .bf-pg-progress {
+        width: 22%;
+        min-width: 7rem;
+
+        small {
+            color: var(--bf-muted);
+        }
+    }
+
+    .bf-pg-more {
+        color: var(--bf-muted);
+    }
+
+    .bf-pg-totals td {
+        font-weight: 600;
+    }
+}
+
+.bf-pg-bar {
+    height: 8px;
+    margin-block: 0.25rem;
+    border-radius: var(--bf-radius-pill);
+    background: var(--bf-track);
+
+    > div {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--bf-accent);
+    }
+
+    &.is-done > div {
+        background: var(--bf-positive);
+    }
+}
+
+@container (max-width: #{$narrow}) {
+    .bf-pg-list,
+    .bf-pg-accounts {
+        display: block;
+
+        thead {
+            display: none;
+        }
+
+        tbody {
+            display: block;
+        }
+
+        tbody tr {
+            display: grid;
+            align-content: start;
+            align-items: center;
+            column-gap: 0.5rem;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--bs-border-color);
+
+            > td {
+                width: auto;
+                min-width: 0;
+                padding: 0;
+                border: 0;
+            }
+
+            // the drag placeholder
+            > td[colspan] {
+                grid-column: 1 / -1;
+            }
+        }
+
+        .bf-pg-label {
+            display: block;
+            color: var(--bf-muted);
+            font-size: 0.75rem;
+        }
+    }
+
+    .bf-pg-list {
+        tbody tr {
+            grid-template-columns: 2.5rem minmax(0, 1fr) minmax(0, 1fr) auto;
+            grid-template-areas:
+                "grip name name actions"
+                "grip progress progress progress"
+                "grip saved target target"
+                "grip left month month"
+                "grip remove add add"
+                "grip mobile mobile mobile";
+        }
+
+        .bf-pg-grip {
+            grid-area: grip;
+        }
+
+        td.bf-pg-name {
+            grid-area: name;
+            min-width: 0;
+        }
+
+        .bf-pg-actions {
+            grid-area: actions;
+        }
+
+        .bf-pg-progress {
+            grid-area: progress;
+            width: auto;
+        }
+
+        .bf-pg-saved {
+            grid-area: saved;
+            text-align: left !important;
+        }
+
+        .bf-pg-target {
+            grid-area: target;
+        }
+
+        .bf-pg-left {
+            grid-area: left;
+            text-align: left !important;
+        }
+
+        .bf-pg-month {
+            grid-area: month;
+        }
+
+        .bf-pg-remove {
+            grid-area: remove;
+            width: auto;
+        }
+
+        .bf-pg-add {
+            grid-area: add;
+            justify-self: end;
+            width: auto;
+        }
+
+        .bf-pg-mobile {
+            grid-area: mobile;
+            margin-top: 0.5rem;
+        }
+
+        .bf-pg-gap {
+            display: none !important;
+        }
+
+        // there is room for these in a block, even where the table drops them
+        .bf-pg-progress.bf-pg-progress,
+        .bf-pg-left.bf-pg-left,
+        .bf-pg-month.bf-pg-month {
+            display: block !important;
+        }
+    }
+
+    .bf-pg-accounts {
+        tbody tr {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            row-gap: 0.25rem;
+        }
+
+        .bf-pg-account {
+            grid-column: 1 / -1;
+            font-weight: 500;
+        }
+
+        td.text-end {
+            text-align: left !important;
+        }
+    }
+
+    // Outrank the theme's indent for the outer cells of a table in a box.
+    .bf-pg-list.bf-pg-list.bf-pg-list.bf-pg-list.bf-pg-list tbody tr > td,
+    .bf-pg-accounts.bf-pg-accounts.bf-pg-accounts.bf-pg-accounts.bf-pg-accounts tbody tr > td {
+        padding-inline: 0;
+    }
+}
