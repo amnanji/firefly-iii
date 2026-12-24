@@ -357,7 +357,7 @@ let index = function () {
                             }
                             let lastActivity = formatDate(
                                 current.attributes.last_activity,
-                                i18next.t("config.date_time_fns_short", {
+                                i18next.t("config.month_and_day_fns", {
                                     lng: locale,
                                 }),
                                 locale,
@@ -423,6 +423,8 @@ let index = function () {
                     if (null !== tableId) {
                         this.sortableTable.loadingNewSorts[tableId] = false;
                         this.groupedObjects[tableId].items = downloadedObjectGroups[tableId].items;
+                        // the totals row is only shown when all of these are listed.
+                        this.groupedObjects[tableId].total = parseInt(response.data.meta.pagination.total);
                     }
 
                     if (null === tableId) {
