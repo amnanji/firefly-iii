@@ -142,6 +142,11 @@
     flex-wrap: wrap;
 }
 
-.card-title {
+// Buttons move under a long title instead of squeezing it.
+.categories-card .card-header .col:first-child {
+    flex: 1 1 9rem;
+}
+
+.categories-card .card-title {
     overflow-wrap: anywhere;
 }
