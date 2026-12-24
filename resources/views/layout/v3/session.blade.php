@@ -32,6 +32,10 @@
             'use strict';
             let stored = '{{ $darkMode }}';
             const prefersDark = globalThis.matchMedia('(prefers-color-scheme: dark)').matches;
+            // Back can show a page from before the theme was changed; the browser's copy is newer then.
+            if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') {
+                stored = localStorage.getItem('lte-theme') || stored;
+            }
             // otherwise ("auto" or unset) fall back to the OS preference.
             let resolved = 'light';
             if (stored === 'dark' || stored === 'light') {
@@ -364,7 +368,10 @@
             document.documentElement.style.colorScheme = resolved;
         };
 
-        setTheme('{{ $darkMode }}');
+        // the head script and the menu keep this copy up to date.
+        const currentTheme = () => localStorage.getItem(STORAGE_KEY) || '{{ $darkMode }}';
+
+        setTheme(currentTheme());
 
         const showActiveTheme = (theme) => {
             // Highlight the active dropdown option
@@ -388,18 +395,27 @@
         };
 
         globalThis.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-            const stored = '{{ $darkMode }}';
-            if (!stored || stored === 'browser') setTheme('{{ $darkMode }}');
+            if (currentTheme() === 'browser') setTheme('browser');
+        });
+
+        // a page restored by Back keeps its old theme, so apply the current one.
+        globalThis.addEventListener('pageshow', (event) => {
+            if (!event.persisted) return;
+            setTheme(currentTheme());
+            showActiveTheme(currentTheme());
         });
 
         document.addEventListener('DOMContentLoaded', () => {
-            showActiveTheme('{{ $darkMode }}');
+            showActiveTheme(currentTheme());
             document.querySelectorAll('[data-bs-theme-value]').forEach((toggle) => {
                 toggle.addEventListener('click', () => {
                     const theme = toggle.getAttribute('data-bs-theme-value');
                     setStoredTheme(theme);
                     setTheme(theme);
                     showActiveTheme(theme);
+                    // on the Preferences page, saving the form must not bring the old theme back.
+                    const radio = document.querySelector(`input[name="darkMode"][value="${theme}"]`);
+                    if (radio) radio.checked = true;
                 });
             });
         });

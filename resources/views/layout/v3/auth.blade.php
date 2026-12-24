@@ -19,8 +19,6 @@
     <meta name="theme-color" content="#007bff" media="(prefers-color-scheme: light)"/>
     <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)"/>
     <meta name="color-scheme" content="light dark">
-    @vite(['sass/app.scss'])
-    <x-layout.fav-icons-clean />
     <script nonce="{{ $JS_NONCE }}">
         (() => {
             'use strict'
@@ -31,6 +29,8 @@
             document.documentElement.style.colorScheme = theme
         })()
     </script>
+    @vite(['sass/app.scss'])
+    <x-layout.fav-icons-clean />
 </head>
 <body class="login-page bg-body-secondary">
 <div class="login-box">
