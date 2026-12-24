@@ -155,6 +155,12 @@ let index = function () {
             });
         },
 
+        // the latest download asked for, per table; answers to older ones are dropped.
+        requests: {},
+
+        isFiltered(tableId) {
+            return Object.values(this.filter[tableId] ?? {}).some((value) => "" !== value && null !== value && 0 !== value);
+        },
         downloadObjects(tableId) {
             // console.log('Now in downloadObjects("' + tableId + '")');
             this.convertToPrimary = window.store.get("convert_to_primary");
@@ -208,18 +214,16 @@ let index = function () {
                 this.totalExpectedSubscriptions.ungrouped = {};
             }
 
+            const request = (this.requests[fallBackId] ?? 0) + 1;
+            this.requests[fallBackId] = request;
+
             if (null !== tableId) {
-                this.totalSubscriptions[tableId] = {};
                 // update filter:
                 let page = this.sortableTable.pages[tableId];
                 let filter = JSON.parse(JSON.stringify(this.filter))[tableId];
                 filter.object_group_id = 0;
                 if ("ungrouped" !== tableId) {
                     filter.object_group_id = parseInt(tableId.split("_")[1]);
-                    this.totalExpectedSubscriptions["group_" + filter.object_group_id] = {};
-                }
-                if ("ungrouped" === tableId) {
-                    this.totalExpectedSubscriptions.ungrouped = {};
                 }
                 downloadParams = {
                     sort: sort,
@@ -228,14 +232,21 @@ let index = function () {
                     end: end,
                     filter: filter, // same.
                 };
-                this.groupedObjects[tableId] = {
-                    items: [],
-                };
+                this.groupedObjects[tableId].items = [];
             }
             // console.log("Download parameters are:", downloadParams);
             new Get()
                 .list(downloadParams)
                 .then((response) => {
+                    if (request !== this.requests[fallBackId]) {
+                        return;
+                    }
+                    // start the totals over here, so two answers never add up.
+                    if (null !== tableId) {
+                        this.totalSubscriptions[tableId] = {};
+                        this.totalExpectedSubscriptions[tableId] = {};
+                        this.totalUnpaidSubscriptions[tableId] = {};
+                    }
                     // safety catch for search.
                     if (null !== this.sortableTable) {
                         this.sortableTable.totalPages[fallBackId] = parseInt(response.data.meta.pagination.total_pages);
@@ -423,9 +434,7 @@ let index = function () {
                         if (Object.hasOwn(downloadedObjectGroups, tableId) && Object.hasOwn(downloadedObjectGroups[tableId], "items")) {
                             this.groupedObjects[tableId].items = downloadedObjectGroups[tableId].items;
                         } else {
-                            this.groupedObjects[tableId] = {
-                                items: [],
-                            };
+                            this.groupedObjects[tableId].items = [];
                         }
                     }
                     if (null === tableId) {
