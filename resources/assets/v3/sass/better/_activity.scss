@@ -3,7 +3,7 @@
 
 // Below this width of its own box, the table turns into stacked blocks. The box
 // is narrow on phones, and on pages that put the earlier periods beside it.
-$narrow: 43.99rem;
+$narrow: 44.99rem;
 
 .bf-tx-box {
     container-type: inline-size;
@@ -175,9 +175,22 @@ $narrow: 43.99rem;
         }
     }
 
+    // Long names wrap, even without spaces, so the amount stays in view.
+    .bf-tx-account,
+    .bf-tx-meta {
+        overflow-wrap: anywhere;
+    }
+
+    .bf-tx-account {
+        min-width: 7rem;
+    }
+
+    .bf-tx-meta {
+        min-width: 6rem;
+    }
+
     .bf-tx-sub {
         display: block;
-        white-space: nowrap;
         color: var(--bf-muted);
         font-size: 0.8rem;
     }
@@ -319,6 +332,11 @@ $narrow: 43.99rem;
             display: none;
         }
 
+        .bf-tx-account,
+        .bf-tx-meta {
+            min-width: 0;
+        }
+
         .bf-tx-desc {
             min-width: 0;
             grid-area: desc;
@@ -341,7 +359,6 @@ $narrow: 43.99rem;
             .bf-tx-from,
             .bf-tx-to {
                 display: inline;
-                white-space: normal;
             }
         }
 

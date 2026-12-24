@@ -130,7 +130,7 @@
                         <a href="{{ route('categories.show', [$transaction['category_id']]) }}" title="{{ trans('list.category') }}: {{ $transaction['category_name'] }}">{{ $transaction['category_name'] }}</a>
                     @endif
                     @if($showBudget && null !== $transaction['budget_id'])
-                        <a class="bf-tx-sub" href="{{ route('budgets.show', [$transaction['budget_id']]) }}" title="{{ trans('list.budget') }}: {{ $transaction['budget_name'] }}"><span class="bi bi-pie-chart" aria-hidden="true"></span> {{ $transaction['budget_name'] }}</a>
+                        <a class="bf-tx-sub" href="{{ route('budgets.show', [$transaction['budget_id']]) }}" title="{{ trans('list.budget') }}: {{ $transaction['budget_name'] }}"><span class="bi bi-pie-chart" aria-hidden="true"></span>&nbsp;{{ $transaction['budget_name'] }}</a>
                     @endif
                 </td>
             @endif
@@ -144,8 +144,7 @@
             @endif
                 </span>
                 <span class="bf-tx-sub bf-tx-to"><span class="visually-hidden">{{ trans('list.destination_account') }}: </span>
-                    <span aria-hidden="true">→</span>
-            @if('Cash account' == $transaction['destination_account_type'])
+                    <span aria-hidden="true">→</span>&nbsp;@if('Cash account' == $transaction['destination_account_type'])
                 <span class="text-success">({{ __('firefly.cash') }})</span>
             @else
                 <a href="{{ route('accounts.show', [$transaction['destination_account_id'] ?? 1]) }}" title="{{ $transaction['destination_account_iban'] ?? $transaction['destination_account_name'] }}">{{ $transaction['destination_account_name'] }}</a>
