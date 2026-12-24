@@ -16,19 +16,19 @@
     <span class="text-info money-transfer">
         {{-- present as negative. --}}
         @if($sourceAccount['id'] === $account?->id)
-            {!! format_amount_by_symbol($amount['amount'], $amount['currency_symbol'], $amount['currency_decimal_places'], false) !!}
+            <span>{!! format_amount_by_symbol($amount['amount'], $amount['currency_symbol'], $amount['currency_decimal_places'], false) !!}</span>
         @endif
         {{-- present as positive --}}
         @if($sourceAccount['id'] !== $account?->id)
-            {!! format_amount_by_symbol($amount['amount']*-1, $amount['currency_symbol'], $amount['currency_decimal_places'], false) !!}
+            <span>{!! format_amount_by_symbol($amount['amount']*-1, $amount['currency_symbol'], $amount['currency_decimal_places'], false) !!}</span>
         @endif
         {{-- foreign amount of transfer (negative) --}}
         @if(null !== $foreign['amount'] && $sourceAccount['id'] === $account?->id)
-            ({!! format_amount_by_symbol($foreign['amount'], $foreign['currency_symbol'], $foreign['currency_decimal_places'], false) !!})
+            (<span>{!! format_amount_by_symbol($foreign['amount'], $foreign['currency_symbol'], $foreign['currency_decimal_places'], false) !!}</span>)
         @endif
         {{-- foreign amount of transfer (positive) --}}
         @if(null !== $foreign['amount'] && $sourceAccount['id'] !== $account?->id)
-            ({!! format_amount_by_symbol($foreign['amount']*-1, $foreign['currency_symbol'], $foreign['currency_decimal_places'], false) !!})
+            (<span>{!! format_amount_by_symbol($foreign['amount']*-1, $foreign['currency_symbol'], $foreign['currency_decimal_places'], false) !!}</span>)
         @endif
         {{-- transfer in primary currency. Does not care about direction. --}}
         @if($convertToPrimary && 0 !== $pcAmount && $primaryCurrency->id !== $amount['currency_id'])
