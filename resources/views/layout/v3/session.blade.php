@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ __('config.html_language') }}" data-lte-print="plain" data-lte-contrast="aa">
+<html lang="{{ __('config.html_language') }}" data-lte-print="plain" data-lte-contrast="aa" data-lte-color-mode="off">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -41,6 +41,8 @@
             }
             document.documentElement.setAttribute('data-bs-theme', resolved);
             document.documentElement.style.colorScheme = resolved;
+            // the login and error pages have no preference from the server, so leave them a copy.
+            localStorage.setItem('lte-theme', stored);
 
             // bonus: overrule local storage with session data:
             console.warn('Temporary overrule local storage until everything uses the API.', '{{ session()->get('start')->format('c') }}', '{{ session()->get('end')->format('c') }}');
@@ -359,6 +361,7 @@
         const setTheme = (theme) => {
             const resolved = theme === 'browser' ? (prefersDark() ? 'dark' : 'light') : theme;
             document.documentElement.setAttribute('data-bs-theme', resolved);
+            document.documentElement.style.colorScheme = resolved;
         };
 
         setTheme('{{ $darkMode }}');

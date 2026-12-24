@@ -24,7 +24,11 @@
     <script nonce="{{ $JS_NONCE ?? '' }}">
         (() => {
             'use strict'
-            document.documentElement.setAttribute('data-bs-theme', (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+            const stored = localStorage.getItem('lte-theme')
+            const system = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+            const theme = stored === 'dark' || stored === 'light' ? stored : system
+            document.documentElement.setAttribute('data-bs-theme', theme)
+            document.documentElement.style.colorScheme = theme
         })()
     </script>
 </head>
