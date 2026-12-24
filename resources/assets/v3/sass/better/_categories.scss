@@ -85,7 +85,10 @@
             }
         }
 
-        tbody {
+        tbody,
+        tfoot,
+        tfoot tr,
+        tfoot th {
             display: block;
         }
 
@@ -132,4 +135,13 @@
     .bf-ct-list.bf-ct-list.bf-ct-list.bf-ct-list.bf-ct-list tbody tr > td {
         padding-inline: 0;
     }
+}
+
+// Many pages, or one long group name, must not widen the page.
+.card .pagination {
+    flex-wrap: wrap;
+}
+
+.card-title {
+    overflow-wrap: anywhere;
 }
