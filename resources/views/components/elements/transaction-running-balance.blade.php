@@ -21,7 +21,7 @@
                 @elseif($account?->id === $destination['id'])
                     <span title="Withdrawal, liab, dest">{!! format_amount_by_symbol($destination['balance_after'], $currency['symbol'], $currency['decimal_places']) !!}</span>
                 @else
-                    <span class="bf-tx-none">-</span>
+                    -
                 @endif
             {{-- withdrawal into an expense account --}}
         @else
@@ -30,7 +30,7 @@
             @elseif($account?->id === $destination['id'])
                 <span title="Withdrawal, dest">{!! format_amount_by_symbol($destination['balance_after'], $currency['symbol'], $currency['decimal_places']) !!}</span>
             @else
-                <span class="bf-tx-none">-</span>
+                -
             @endif
         @endif
     @elseif('Opening balance' === $type)
@@ -39,7 +39,7 @@
         @elseif($account?->id == $destination['id'])
             <span title="Opening balance, dest">{!! format_amount_by_symbol($destination['balance_after'], $currency['symbol'], $currency['decimal_places']) !!}</span>
         @else
-            <span class="bf-tx-none">-</span>
+            -
         @endif
     @elseif('Reconciliation' === $type)
         @if($account?->id == $source['id'])
@@ -48,7 +48,7 @@
         @elseif($account?->id == $destination['id'])
             <span title="Opening balance, dest">{!! format_amount_by_symbol($destination['balance_after'], $currency['symbol'], $currency['decimal_places']) !!}</span>
         @else
-            <span class="bf-tx-none">-</span>
+            -
         @endif
     @elseif('Transfer' === $type)
         @if($account?->id == $source['id'])

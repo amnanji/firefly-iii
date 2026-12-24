@@ -3107,6 +3107,7 @@ return [
     'bf_tab_income'                              => 'Income',
     'bf_tab_transfers'                           => 'Transfers',
     'bf_transaction_count'                       => '{1} :count transaction|[0,*] :count transactions',
+    'bf_balance'                                 => 'Balance',
     'bf_select'                                  => 'Select',
     'bf_select_all'                              => 'Select all',
 ];

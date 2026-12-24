@@ -4,19 +4,26 @@
     @php
         $hasPeriods = is_countable($periods) && count($periods) > 0;
         // Keep the dates in the tab links only when the address has them, so the period picker still works.
-        $dates      = array_values(array_filter([request()->route('start_date'), request()->route('end_date')]));
+        // The route hands these over as date objects; the address needs plain days.
+        $dates      = collect(['start_date', 'end_date'])->map(fn ($key) => request()->route($key)?->format('Y-m-d'))->filter()->values()->all();
+        // "Show all" and the create form know "transfer", and the create form has no "all".
+        $createType = match ($objectType) {
+            'transfers' => 'transfer',
+            'all'       => 'withdrawal',
+            default     => $objectType,
+        };
     @endphp
     <div class="bf-tx-filter">
         <nav class="bf-tx-segments" aria-label="{{ __('firefly.bf_show') }}">
             @foreach(['all' => 'bf_tab_all', 'withdrawal' => 'bf_tab_spending', 'deposit' => 'bf_tab_income', 'transfers' => 'bf_tab_transfers'] as $type => $label)
                 @php $current = $type === $objectType || ('transfers' === $type && 'transfer' === $objectType); @endphp
-                <a href="{{ $hasPeriods ? route('transactions.index', [$type, ...$dates]) : route('transactions.index.all', [$type]) }}"
+                <a href="{{ $hasPeriods ? route('transactions.index', [$type, ...$dates]) : route('transactions.index.all', ['transfers' === $type ? 'transfer' : $type]) }}"
                    @if($current) class="active" aria-current="page" @endif>{{ __('firefly.'.$label) }}</a>
             @endforeach
         </nav>
         <div class="bf-tx-summary">
             <span class="bf-tx-count">{{ trans_choice('firefly.bf_transaction_count', $groups->total()) }}</span>
-            <a href="{{ route('transactions.create', [$objectType]) }}" class="btn btn-sm btn-outline-success">
+            <a href="{{ route('transactions.create', [$createType]) }}" class="btn btn-sm btn-outline-success">
                 <span class="bi bi-plus-circle" aria-hidden="true"></span> {{ __('firefly.create_new_transaction') }}
             </a>
         </div>

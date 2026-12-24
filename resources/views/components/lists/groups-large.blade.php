@@ -1,7 +1,7 @@
 @php
     $useBalance = (bool) get_app_configuration('use_running_balance', true);
     $showMeta   = $showCategory || $showBudget;
-    $columns    = 6 + ($showMeta ? 1 : 0) + ($useBalance ? 1 : 0);
+    $columns    = 6 + ($showMeta ? 1 : 0);
     $day        = null;
 @endphp
 <div class="bf-tx-box">
@@ -41,9 +41,6 @@
         @endif
         <th>{{ trans('list.account') }}</th>
         <th class="text-end">{{ trans('list.amount') }}</th>
-        @if($useBalance)
-            <th class="text-end">{{ trans('list.running_balance') }}</th>
-        @endif
         <th></th>
     </tr>
     </thead>
@@ -88,9 +85,6 @@
                    @endif
                 @endforeach
             </td>
-            @if($useBalance)
-                <td class="bf-tx-balance"></td>
-            @endif
             <td class="bf-tx-actions">
                 <button class="btn btn-sm bf-tx-more dropdown-toggle" type="button" id="group_menu_{{ $group['id'] }}" data-bs-toggle="dropdown" aria-expanded="false"
                         aria-label="{{ __('firefly.actions') }}" title="{{ __('firefly.actions') }}"><span class="bi bi-three-dots" aria-hidden="true"></span></button>
@@ -167,9 +161,8 @@
                 :pc-amount="$transaction['pc_amount']"
                 :source-account="['type' => $transaction['source_account_type'], 'id' => $transaction['source_account_id']]"
             />
-            </td>
-            @if($useBalance)
-                <td class="bf-tx-balance">
+                @if($useBalance)
+                    <span class="bf-tx-sub bf-tx-balance" title="{{ trans('list.running_balance') }}">{{ __('firefly.bf_balance') }}
             <x-elements.transaction-running-balance
                 :balance-dirty="($transaction['source_balance_dirty'] ?? false) || ($transaction['destination_balance_dirty'] ?? false)"
                 :currency="['symbol' => $transaction['currency_symbol'],'decimal_places' => $transaction['currency_decimal_places']]"
@@ -179,8 +172,9 @@
                 :source="['id' => $transaction['source_account_id'], 'balance_after' => $transaction['source_balance_after'], 'type' => $transaction['source_account_type']]"
                 :destination="['id' => $transaction['destination_account_id'], 'balance_after' => $transaction['destination_balance_after'], 'type' => $transaction['destination_account_type']]"
             />
-                </td>
-            @endif
+                    </span>
+                @endif
+            </td>
             <td class="bf-tx-actions">
                 @if(1 === $group['count'])
                 <button class="btn btn-sm bf-tx-more dropdown-toggle" type="button" id="journal_menu_{{ $transaction['transaction_journal_id'] }}" data-bs-toggle="dropdown" aria-expanded="false"
