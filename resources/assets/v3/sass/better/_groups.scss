@@ -1,0 +1,119 @@
+// Groups: one block per group, so its items can wrap on a phone.
+// The table stays because the reorder script sorts its rows.
+
+.bf-og-list {
+    display: block;
+    margin-bottom: 0;
+
+    tbody {
+        display: block;
+    }
+
+    tbody tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: start;
+        column-gap: 0.5rem;
+        padding: 0.9rem 0.75rem;
+        border-bottom: 1px solid var(--bs-border-color);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    // The placeholder shown while dragging is a single cell.
+    tbody tr > td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    tbody tr > td {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    // Outrank the theme's indent for the outer cells of a table in a box.
+    &.bf-og-list.bf-og-list.bf-og-list.bf-og-list tbody tr > td {
+        padding: 0;
+    }
+
+    // The group uses the menu's column too, so more items fit on a line.
+    .bf-og-drag,
+    .bf-og-group,
+    .bf-og-actions {
+        grid-row: 1;
+    }
+
+    .bf-og-group {
+        grid-column: 2 / -1;
+    }
+
+    .bf-og-actions {
+        grid-column: 3;
+    }
+
+    // The row being dragged covers the rows it passes over.
+    tbody tr.ui-sortable-helper {
+        background: var(--bs-body-bg);
+        box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 20%);
+    }
+
+    .group-handle {
+        color: var(--bf-muted);
+        cursor: grab;
+    }
+
+    .bf-og-title {
+        display: block;
+        padding: 0.25rem 2.5rem 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    .bf-og-more {
+        color: var(--bf-muted);
+    }
+}
+
+.bf-og-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    &:empty {
+        display: none;
+    }
+
+    li {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    a {
+        display: flex;
+        align-items: baseline;
+        gap: 0.35rem;
+        padding: 0.3rem 0.75rem;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 1.25rem;
+        color: inherit;
+        font-size: 0.875rem;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        span:last-child {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .bi {
+            color: var(--bf-muted);
+        }
+    }
+}
