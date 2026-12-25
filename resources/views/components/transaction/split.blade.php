@@ -124,7 +124,7 @@
                 </div>
                 <div class="card-footer">
                     <div class="row">
-                        <div class="col text-end">
+                        <div class="col bf-tf-actions">
                             <div class="btn-group">
                                 <button @click="addSplit()" class="btn btn-secondary"
                                         :disabled="formStates.isSubmitting">{{ __('firefly.add_another_split')  }}</button>
@@ -132,7 +132,7 @@
                                     <button :disabled="formStates.isSubmitting" class="btn btn-danger text-white"
                                             @click="removeSplit(index)">{{ __('firefly.transaction_remove_split') }}</button>
                                 </template>
-                                <button class="btn btn-success text-white" :disabled="formStates.isSubmitting"
+                                <button class="btn btn-primary" :disabled="formStates.isSubmitting"
                                         @click="save()">
                                     <template x-if="!formStates.isSubmitting">
                                         <span>{{ __('firefly.submit') }}</span>

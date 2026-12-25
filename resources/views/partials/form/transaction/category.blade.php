@@ -11,7 +11,7 @@
                    x-model="transaction.category_name"
                    :data-index="index"
                    placeholder="{{ __('firefly.category')  }}">
-            <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearCategory(index)"><em class="bi bi-trash"></em></button>
+            <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearCategory(index)"><em class="bi bi-x-lg"></em></button>
         </div>
     </div>
 </div>

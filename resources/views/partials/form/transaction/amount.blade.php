@@ -16,7 +16,7 @@
                @keyup.enter="save()"
                @change="changedAmount"
                placeholder="0.00">
-            <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearAmount(index)"><em class="bi bi-trash"></em></button>
+            <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearAmount(index)"><em class="bi bi-x-lg"></em></button>
         </div>
         <template x-if="transaction.errors.amount.length > 0">
             <div class="invalid-feedback"

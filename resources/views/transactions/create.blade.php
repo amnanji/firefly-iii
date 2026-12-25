@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-<div x-data="create" id="form">
+<div x-data="create" id="form" class="bf-tf">
     <x-transaction.messages />
             <x-transaction.tab-list />
             <div class="tab-content" id="splitTabsContent">
