@@ -30,7 +30,7 @@
                                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="card_header_{{ $ruleGroup->id }}" data-bs-toggle="dropdown" aria-expanded="false">
                                         <span class="bi bi-list"></span>
                                     </button>
-                                    <ul class="dropdown-menu" aria-labelledby="card_header_{{ $ruleGroup->id }}">
+                                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="card_header_{{ $ruleGroup->id }}">
                                         <li><a class="dropdown-item" href="{{ route('rule-groups.edit',$ruleGroup->id) }}?_from={{ urlencode($FF3_FROM) }}"><span class="bi bi-pencil"></span> {{ __('firefly.edit') }}</a></li>
                                         <li><a class="dropdown-item" href="{{ route('rule-groups.delete',$ruleGroup->id) }}?_from={{ urlencode($FF3_FROM) }}"><span class="bi bi-trash"></span> {{ __('firefly.delete') }}</a></li>
                                         <li><a class="dropdown-item" href="{{ route('rule-groups.select-transactions',$ruleGroup->id) }}"><span
@@ -61,32 +61,32 @@
                         <div class="card-tools">
                         </div>
                     </div>
-                    <div class="card-body">
-                        <p>
-                            <em>{{ $ruleGroup->description }}</em>
-                        </p>
+                    <div class="card-body bf-ru-box">
+                        @if('' !== (string) $ruleGroup->description)
+                            <p class="bf-ru-about">{{ $ruleGroup->description }}</p>
+                        @endif
 
                         @if($ruleGroup->rules->count() > 0)
-                            <table class="table table-sm table-hover table-striped group-rules">
+                            <table class="table table-hover bf-ru-list group-rules">
                                 <thead>
                                 <tr>
-                                    <th class="w-5">&nbsp;</th>
-                                    <th class="w-25">{{ __('firefly.rule_name') }}</th>
-                                    <th class="w-25 d-xs-none">{{ __('firefly.rule_triggers') }}</th>
-                                    <th class="w-25 d-xs-none">{{ __('firefly.rule_actions') }}</th>
-                                    <th class="w-20">&nbsp;</th>
+                                    <th>&nbsp;</th>
+                                    <th>{{ __('firefly.rule_name') }}</th>
+                                    <th>{{ __('firefly.rule_triggers') }}</th>
+                                    <th>{{ __('firefly.rule_actions') }}</th>
+                                    <th>&nbsp;</th>
                                 </tr>
                                 </thead>
                                 <tbody class="rule-connected-list">
                                 @foreach($ruleGroup->rules as $rule)
                                     <tr class="single-rule" data-order="{{ $rule->order }}" data-id="{{ $rule->id }}" data-group-id="{{ $ruleGroup->id }}" data-position="{{ $loop->index }}">
-                                        <td>
+                                        <td class="bf-ru-drag">
                                             <div class="btn-group btn-group-sm prio_buttons">
-                                                <a class="btn btn-sm btn-outline-secondary bi bi-list rule-handle"></a>
+                                                <a class="btn btn-sm bi bi-list rule-handle"></a>
                                             </div>
                                         </td>
 
-                                        <td class="markdown">
+                                        <td class="markdown bf-ru-name">
                                             @if($rule->active)
                                                 {{ $rule->title }}
                                             @else
@@ -103,9 +103,10 @@
                                                    "
                                                 ><br/>{!! parse_markdown($rule->description ?? '') !!}</small>
                                                @endif
-                                            <small>(@if($rule->strict)<span class="text-danger">{{ __('firefly.rule_is_strict') }}</span>@else<span class="text-success">{{ __('firefly.rule_is_not_strict') }}</span>@endif&ZeroWidthSpace;)</small>
+                                            <small>(@if($rule->strict)<span class="text-danger">{{ __('firefly.rule_is_strict') }}</span>@else<span class="text-muted">{{ __('firefly.rule_is_not_strict') }}</span>@endif&ZeroWidthSpace;)</small>
                                         </td>
-                                        <td class="d-xs-none">
+                                        <td class="bf-ru-triggers">
+                                            <span class="bf-ru-label" aria-hidden="true">{{ __('firefly.rule_triggers') }}</span>
                                             @if($rule->ruleTriggers->count() > 0)
                                                 <ul class="small rule-trigger-list" data-count="{{ $rule->ruleTriggers->count() }}" data-id="{{ $rule->id }}">
                                                     @foreach($rule->ruleTriggers as $trigger)
@@ -128,7 +129,8 @@
                                                 </ul>
                                             @endif
                                         </td>
-                                        <td class="d-xs-none">
+                                        <td class="bf-ru-actions">
+                                            <span class="bf-ru-label" aria-hidden="true">{{ __('firefly.rule_actions') }}</span>
                                             @if($rule->ruleActions->count() > 0)
                                                 <ul class="small rule-action-list" data-count="{{ $rule->ruleActions->count() }}" data-id="{{ $rule->id }}">
                                                     @foreach($rule->ruleActions as $action)
@@ -148,12 +150,12 @@
                                                 </ul>
                                             @endif
                                         </td>
-                                        <td class="text-end">
+                                        <td class="bf-ru-menu text-end">
                                             <div class="dropdown">
-                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    {{ __('firefly.actions') }}
+                                                <button class="btn btn-sm bf-ru-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('firefly.actions') }}">
+                                                    <span class="bi bi-three-dots"></span>
                                                 </button>
-                                                <ul class="dropdown-menu">
+                                                <ul class="dropdown-menu dropdown-menu-end">
                                                     <li><a class="dropdown-item" title="{{ __('firefly.edit') }}" href="{{ route('rules.edit', $rule->id) }}?_from={{ urlencode($FF3_FROM) }}"><span class="bi bi-pencil"></span> {{ __('firefly.edit') }} </a></li>
                                                     <li><a class="dropdown-item text-danger" title="{{ __('firefly.delete') }}" href="{{ route('rules.delete', $rule->id) }}?_from={{ urlencode($FF3_FROM) }}"><span class="bi bi-trash"></span> {{ __('firefly.delete') }}</a></li>
                                                     <li><a class="dropdown-item @if(false === $rule->strict) test_rule_triggers @endif" data-id="{{ $rule->id }}" href="{{ route('rules.search',$rule->id) }}?_from={{ urlencode($FF3_FROM) }}"><span data-id="{{ $rule->id }}" class="bi bi-flask"></span> {{ __('firefly.test_rule_triggers') }}</a></li>

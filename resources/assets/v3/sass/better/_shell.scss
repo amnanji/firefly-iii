@@ -309,7 +309,9 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
         max-width: 100vw;
     }
 
-    .app-content .card-body:has(table) {
+    // Not for the lists that stack on a phone: a scrolling box cuts off
+    // their row menus.
+    .app-content .card-body:has(table):not(:has(.bf-bg-list, .bf-ru-list)) {
         overflow-x: auto;
     }
 }
