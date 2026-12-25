@@ -35,7 +35,7 @@
                    x-model="transaction.foreign_amount"
                    @change="changedForeignAmount"
                    placeholder="0.00">
-                <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearForeignAmount(index)"><em class="bi bi-trash"></em></button>
+                <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearForeignAmount(index)"><em class="bi bi-x-lg"></em></button>
             </div>
             <template x-if="transaction.errors.foreign_amount.length > 0">
                 <div class="invalid-feedback" x-text="transaction.errors.foreign_amount[0]"></div>

@@ -13,7 +13,7 @@
                :disabled="index > 0"
                :class="{'is-invalid': groupProperties.titleErrors.length > 0, 'form-control': true}"
                placeholder="{{ __('firefly.group-title')  }}">
-            <button :disabled="index > 0" tabindex="-1" class="btn btn-outline-secondary" type="button" @click="cleargroupTitle()"><em class="bi bi-trash"></em></button>
+            <button :disabled="index > 0" tabindex="-1" class="btn btn-outline-secondary" type="button" @click="cleargroupTitle()"><em class="bi bi-x-lg"></em></button>
         </div>
         <template x-if="groupProperties.titleErrors.length > 0">
             <div class="invalid-feedback"

@@ -3,7 +3,7 @@
     @vite(['js/pages/transactions/edit.js'])
 @endsection
 @section('content')
-    <div x-data="transactions" id="form">
+    <div x-data="transactions" id="form" class="bf-tf">
         <x-transaction.messages/>
         <x-transaction.tab-list/>
         <div class="tab-content" id="splitTabsContent">

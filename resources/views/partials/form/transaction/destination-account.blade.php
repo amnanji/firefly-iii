@@ -23,7 +23,7 @@
                x-bind:disabled="true===transaction.destination_account.disabled || transaction.reconciled"
                x-bind:readonly="true===transaction.destination_account.disabled || transaction.reconciled"
                placeholder="{{ __('firefly.destination_account')  }}">
-            <button x-bind:disabled="true===transaction.destination_account.disabled" tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearDestinationAccount(index)"><em class="bi bi-trash"></em></button>
+            <button x-bind:disabled="true===transaction.destination_account.disabled" tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearDestinationAccount(index)"><em class="bi bi-x-lg"></em></button>
         </div>
         </template>
         <template x-if="true===transaction.destination_account.disabled">

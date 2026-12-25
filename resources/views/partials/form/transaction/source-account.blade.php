@@ -23,7 +23,7 @@
                x-bind:readonly="true===transaction.source_account.disabled || transaction.reconciled"
                @changed="changedSourceAccount"
                placeholder="{{ __('firefly.source_account')  }}">
-            <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearSourceAccount(index)"><em class="bi bi-trash"></em></button>
+            <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearSourceAccount(index)"><em class="bi bi-x-lg"></em></button>
         </div>
         </template>
 

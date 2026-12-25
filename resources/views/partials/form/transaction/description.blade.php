@@ -12,7 +12,7 @@
                :class="{'is-invalid': transaction.errors.description.length > 0, 'form-control': true}"
                :data-index="index"
                placeholder="{{ __('firefly.description')  }}">
-            <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearDescription(index)"><em class="bi bi-trash"></em></button>
+            <button tabindex="-1" class="btn btn-outline-secondary" type="button" @click="clearDescription(index)"><em class="bi bi-x-lg"></em></button>
         </div>
         <template x-if="transaction.errors.description.length > 0">
             <div class="invalid-feedback"
