@@ -1,5 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
+<div class="bf-sd">
     <div class="row">
         <div class="@if($attachments->count() == 0)col-lg-12 col-md-12 col-sm-12 col-xs-12 @else col-lg-8 col-md-6 col-sm-12 col-xs-12 @endif ">
             <div class="card mb-2">
@@ -212,6 +213,7 @@
         @endif
     </div>
 
+</div>
 @endsection
 @section('scripts')
     @vite(['js/pages/generic-nodates.js'])

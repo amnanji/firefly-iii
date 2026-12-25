@@ -1,5 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
+<div class="bf-sd">
     <div x-data="show">
         <div class="row">
             <div class="col-lg-8 col-md-8 col-sm-6">
@@ -166,6 +167,7 @@
             <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         </form>
     </div>
+</div>
 @endsection
 
 @section('scripts')

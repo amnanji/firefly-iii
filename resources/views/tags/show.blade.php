@@ -1,5 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
+<div class="bf-sd">
     <div class="row">
         <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
             <div class="card mb-2">
@@ -279,6 +280,7 @@
         </div>
     @endif
 
+</div>
 @endsection
 @section('styles')
     <link rel="stylesheet" href="v1/lib/leaflet/leaflet.css?v={{ $FF_BUILD_TIME }}"/>

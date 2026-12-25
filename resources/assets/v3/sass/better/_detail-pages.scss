@@ -1,0 +1,98 @@
+// One account, budget, category, tag, piggy bank or subscription.
+
+.bf-sd {
+    // The title takes the line; the buttons keep their own width.
+    .card-header > .row > .col:first-child:nth-last-child(2) {
+        flex: 1 1 11rem;
+    }
+
+    .card-header > .row > .col:first-child:nth-last-child(2) + .col {
+        flex: 0 0 auto;
+        width: auto;
+        margin-left: auto;
+    }
+
+    // Titles here are whole sentences: capitals made them a wall.
+    .card-header .card-title {
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 0.95rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .card-body.p-0 .table {
+        --bs-table-striped-bg: transparent;
+        margin-bottom: 0;
+
+        > :last-child > tr:last-child > * {
+            border-bottom: 0;
+        }
+    }
+}
+
+.bf-sd {
+    // A long name or file name wraps inside its table; an amount never splits.
+    .card-body.p-0 .table td {
+        overflow-wrap: anywhere;
+    }
+
+    // The label column keeps its width beside a long value.
+    .card-body.p-0 .table td:first-child:not(.onetwenty) {
+        width: 42%;
+        // Labels wrap between words; only a long name inside one may split.
+        overflow-wrap: break-word;
+
+        a {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    // Narrow boxes (history, limits): less indent, and no fixed label share.
+    #piggyEvents .table tr > *,
+    .col-lg-3 .card-body.p-0 .table.table tr > td {
+        padding-inline: 0.6rem;
+    }
+
+    #piggyEvents .table td:first-child,
+    .col-lg-3 .card-body.p-0 .table td:first-child {
+        width: auto;
+    }
+
+    .card-body.p-0 .table td :is(.text-success, .text-danger, .text-info, .money-neutral) {
+        white-space: nowrap;
+    }
+
+    .card-footer .btn {
+        max-width: 100%;
+        white-space: normal;
+    }
+}
+
+// The narrow side column cannot hold its tables on a small screen.
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .bf-sd .row > :is(.col-lg-2, .col-lg-10, .col-lg-3, .col-lg-9) {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+// The piggy bank's two columns are too narrow side by side below a desktop.
+@media (min-width: 576px) and (max-width: 1199.98px) {
+    .bf-sd .row > .col-sm-6:is(.col-md-4, .col-md-8) {
+        width: 100%;
+    }
+}
+
+// The period boxes in the side column are narrow only on a desktop.
+@media (min-width: 1200px) {
+    .bf-sd {
+        .col-lg-2 .card.card .card-body.p-0 .table.table tr > td {
+            padding-inline: 0.6rem;
+        }
+
+        .col-lg-2 .card-body.p-0 .table td:first-child {
+            width: auto;
+        }
+    }
+}
