@@ -1,12 +1,12 @@
 @extends('layout.v3.session')
 @section('content')
-    <div class="row">
+    <div class="row bf-rp">
             <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
                 <form class="nodisablebutton" id="report-form" action="{{ route('reports.index.post') }}" method="post">
                 <div class="card mb-2">
                     <x-elements.card-header-with-menu :cardTitle="__('firefly.reports')" :route="''" :linkTitle="''"/>
                     <div class="card-body">
-                        <p class="text-info">
+                        <p class="bf-rp-help">
                             {{ __('firefly.more_info_help') }}
                         </p>
                         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
@@ -44,20 +44,15 @@
 
                         <div class="row mb-2">
                             <label for="inputDateRange" class="col-sm-3 col-form-label">{{ __('firefly.report_date_range') }}</label>
-                            <div class="col-sm-4">
+                            <div class="col-sm-9 bf-rp-dates">
                                 <input type="date" value="{{ session('start')->format('Y-m-d') }}" class="form-control" name="start" id="dateRange-start" />
-                            </div>
-                            <div class="col-sm-1">
-                                &nbsp;
-                            </div>
-                            <div class="col-sm-4">
                                 <input type="date"  value="{{ session('end')->format('Y-m-d') }}" class="form-control" name="end" id="dateRange-end" />
                             </div>
                         </div>
                         <div class="row mb-2">
                             <label for="__none__" class="col-sm-3 col-form-label">{{ __('firefly.report_preset_ranges') }}</label>
 
-                            <div class="col-sm-9">
+                            <div class="col-sm-9 bf-rp-ranges">
                                 @foreach($months as $year => $data)
                                     <a href="#" class="date-select" data-start="{{ $data['start'] }}" data-end="{{ $data['end'] }}">{{ $year }}</a>
                                 @if(1 === $customFiscalYear || true === $customFiscalYear)
@@ -98,23 +93,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.reports_submit') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        <div class="form-group">
-                            <div class="col-sm-offset-3 col-sm-9">
-                                <button type="submit" class="btn btn-outline-secondary">{{ __('firefly.submit') }}</button>
-                            </div>
-                        </div>
-                    </div>
+                <div class="bf-rp-submit mb-3">
+                    <button type="submit" class="btn btn-primary">{{ __('firefly.reports_submit') }}</button>
                 </div>
                 </form>
             </div>
 
         <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-            <div class="card mb-2">
+            <div class="card mb-2 bf-rp-quick">
                 <div class="card-header">
                     <h3 class="card-title">{{ __('firefly.quick_link_reports') }}</h3>
                 </div>
