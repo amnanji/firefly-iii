@@ -65,12 +65,18 @@ export class sortableTable {
         this.handleFunc = this.handlePageClick.bind(this);
         this.parent = parent;
 
-        Alpine.nextTick(() => {
-            //console.log("Now calling update header classes from Alpine nexttick init-queuemicrotask");
+        // the tables can render well after the data arrives, so wait for their headers.
+        const attach = (attemptsLeft) => {
+            const ready = this.tableIds.every((id) => null !== document.querySelector('table[data-sort-identifier="' + id + '"] thead th'));
+            if (!ready && attemptsLeft > 0) {
+                setTimeout(() => attach(attemptsLeft - 1), 50);
+                return;
+            }
             this.updateHeaderClasses();
             this.addClickEvents();
             this.addWatch();
-        });
+        };
+        Alpine.nextTick(() => attach(200));
         //
         // queueMicrotask(() => {
         //     // TODO I REALLY HATE THIS CONSTRUCTION
