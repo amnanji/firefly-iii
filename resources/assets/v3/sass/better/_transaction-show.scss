@@ -102,3 +102,69 @@
         }
     }
 }
+
+// The audit log: who and what on one line, the change under it.
+.bf-ts .bf-ts-log {
+    display: block;
+
+    thead,
+    tbody {
+        display: block;
+    }
+
+    tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 0.75rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--bs-border-color);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    // Outrank the theme's indent for the outer cells of a table in a box.
+    &.bf-ts-log.bf-ts-log.bf-ts-log tr > * {
+        width: auto;
+        padding: 0 0 0 1.5rem;
+        border: 0;
+    }
+
+    &.bf-ts-log.bf-ts-log.bf-ts-log tr > th ~ td {
+        padding-left: 0;
+    }
+
+    &.bf-ts-log.bf-ts-log.bf-ts-log tr > td:only-child {
+        padding-right: 1.5rem;
+    }
+
+    // The change takes its own line.
+    &.bf-ts-log.bf-ts-log.bf-ts-log tr > th ~ td:last-child {
+        flex-basis: 100%;
+        padding-inline: 1.5rem;
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+// A wide table written in the notes scrolls inside its cell.
+.bf-ts .bf-ts-facts .markdown table {
+    display: block;
+    // Takes the cell's width without widening it.
+    width: 0;
+    min-width: 100%;
+    overflow-x: auto;
+
+    th,
+    td {
+        width: auto;
+        padding: 0.25rem 0.5rem;
+        border: 1px solid var(--bs-border-color);
+        color: inherit;
+        overflow-wrap: normal;
+    }
+}
