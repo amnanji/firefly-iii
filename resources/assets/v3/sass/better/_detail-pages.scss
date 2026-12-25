@@ -1,0 +1,32 @@
+// One account, budget, category, tag, piggy bank or subscription.
+
+.bf-sd {
+    // The title takes the line; the buttons keep their own width.
+    .card-header > .row > .col:first-child:nth-last-child(2) {
+        flex: 1 1 11rem;
+    }
+
+    .card-header > .row > .col:first-child:nth-last-child(2) + .col {
+        flex: 0 0 auto;
+        width: auto;
+        margin-left: auto;
+    }
+
+    // Titles here are whole sentences: capitals made them a wall.
+    .card-header .card-title {
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 0.95rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+    }
+
+    .card-body.p-0 .table {
+        --bs-table-striped-bg: transparent;
+        margin-bottom: 0;
+
+        > :last-child > tr:last-child > * {
+            border-bottom: 0;
+        }
+    }
+}

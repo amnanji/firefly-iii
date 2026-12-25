@@ -1,5 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
+<div class="bf-sd">
     <div class="row">
         @if(Route::getCurrentRoute()->getName() == 'categories.show')
             {{-- both charts --}}
@@ -164,6 +165,7 @@
         @endif
     </div>
 
+</div>
 @endsection
 @section('scripts')
     @vite(['js/pages/generic.js'])
