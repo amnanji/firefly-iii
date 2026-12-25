@@ -1,0 +1,75 @@
+// Report result pages: wide tables that stay readable on a narrow screen.
+
+.bf-rr {
+    // A long name in a title wraps instead of widening the page.
+    .row > * {
+        min-width: 0;
+    }
+
+    .card-title {
+        overflow-wrap: anywhere;
+    }
+
+    .card-body.p-0 {
+        overflow-x: auto;
+    }
+
+    // An amount is never split from its minus sign.
+    .table span:is(.text-success, .text-danger, .text-info, .money-neutral) {
+        white-space: nowrap;
+    }
+}
+
+// Pairs of boxes are too narrow side by side below a desktop.
+@media (max-width: 1199.98px) {
+    .bf-rr .row > [class*="col-"]:has(> .card > .card-body.p-0) {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .bf-rr .card.card .card-body.p-0 .table.table {
+        font-size: 0.875rem;
+
+        tr > * {
+            padding-inline: 0.5rem;
+        }
+
+        // The row's name stays put while the figures scroll. A table whose
+        // name is not in the first column marks it with bf-rr-name.
+        tr:not(:has(> .bf-rr-name)) > :first-child:not([colspan]),
+        tr > .bf-rr-name {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            max-width: 8rem;
+            padding-left: 1rem;
+            background-color: var(--bs-card-bg);
+            overflow-wrap: break-word;
+        }
+    }
+}
+
+// The transaction popups opened from a report scroll inside their window.
+@media (max-width: 575.98px) {
+    #defaultModal .modal-dialog {
+        min-width: 0;
+        max-width: calc(100vw - 1rem);
+    }
+
+    #defaultModal .modal-body {
+        overflow-x: auto;
+    }
+}
+
+#defaultModal span:is(.text-success, .text-danger, .text-info, .money-neutral) {
+    white-space: nowrap;
+}
+
+// Where there is room, the open button stays beside the row's name.
+@media (min-width: 576px) {
+    .bf-rr td:has(> a.btn + a) {
+        white-space: nowrap;
+    }
+}

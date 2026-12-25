@@ -4,6 +4,7 @@
 @endsection
 
 @section('content')
+<div class="bf-rr">
 
     <div class="row">
         <div class="col-lg-6 col-md-12 col-sm-12 col-xs-12">
@@ -199,6 +200,7 @@
         </div>
     </div>
 
+</div>
 @endsection
 
 @section('scripts')

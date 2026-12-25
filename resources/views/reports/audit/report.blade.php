@@ -4,6 +4,7 @@
 
 @endsection
 @section('content')
+<div class="bf-rr">
     <div class="row d-print-none">
         <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
             <div class="card mb-2" id="optionsBox">
@@ -74,6 +75,7 @@
         </div>
     @endforeach
 
+</div>
 @endsection
 @section('styles')
 @endsection

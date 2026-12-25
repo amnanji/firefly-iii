@@ -4,6 +4,7 @@
 @endsection
 
 @section('content')
+<div class="bf-rr">
 
     {{-- charts --}}
     <div class="row">
@@ -195,6 +196,7 @@
     </div>
 
 
+</div>
 @endsection
 @section('scripts')
     @vite(['js/pages/generic.js'])
