@@ -1,0 +1,50 @@
+// Report result pages: wide tables that stay readable on a narrow screen.
+
+.bf-rr {
+    // A long name in a title wraps instead of widening the page.
+    .row > * {
+        min-width: 0;
+    }
+
+    .card-title {
+        overflow-wrap: anywhere;
+    }
+
+    .card-body.p-0 {
+        overflow-x: auto;
+    }
+
+    // An amount is never split from its minus sign.
+    .table :is(.text-success, .text-danger, .text-info, .money-neutral) {
+        white-space: nowrap;
+    }
+}
+
+// Pairs of boxes are too narrow side by side below a desktop.
+@media (max-width: 1199.98px) {
+    .bf-rr .row > [class*="col-"] {
+        width: 100%;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .bf-rr .card.card .card-body.p-0 .table.table {
+        font-size: 0.875rem;
+
+        tr > * {
+            padding-inline: 0.5rem;
+        }
+
+        // The row's name stays put while the figures scroll.
+        tr > :first-child:not([colspan]) {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            max-width: 8rem;
+            padding-left: 1rem;
+            background-color: var(--bs-card-bg);
+            overflow-wrap: break-word;
+        }
+    }
+}

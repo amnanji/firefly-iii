@@ -4,6 +4,7 @@
 @endsection
 
 @section('content')
+<div class="bf-rr">
 
     {{-- chart --}}
     <div class="row">
@@ -155,6 +156,7 @@
             </div>
         </div>
     </div>
+</div>
 @endsection
 @section('styles')
     <link rel="stylesheet" href="v1/css/bootstrap-sortable.css?v={{ $FF_BUILD_TIME }}" type="text/css" media="all" nonce="{{ $JS_NONCE }}">
