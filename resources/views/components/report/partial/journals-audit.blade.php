@@ -4,7 +4,7 @@
         <th class="hide-buttons">&nbsp;</th>
         <th class="hide-icon">&nbsp;</th>
 
-        <th class="hide-description">{{ trans('list.description') }}</th>
+        <th class="hide-description bf-rr-name">{{ trans('list.description') }}</th>
         <th class="text-end hide-balance_before">{{ trans('list.balance_before') }}</th>
         <th class="text-end hide-amount">{{ trans('list.amount') }}</th>
         <th class="text-end hide-balance_after">{{ trans('list.balance_after') }}</th>
@@ -49,7 +49,7 @@
             <x-elements.transaction-type-icon :type="$journal['transaction_type_type']" />
         </td>
 
-        <td class="hide-description">
+        <td class="hide-description bf-rr-name">
             <a href="{{ route('transactions.show',$journal['transaction_group_id']) }}">
                 @if(strlen($journal['group_title']) > 0)
                     {{ $journal['group_title'] }} ({{ $journal['description'] }})

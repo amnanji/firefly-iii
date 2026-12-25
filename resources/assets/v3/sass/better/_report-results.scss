@@ -15,14 +15,14 @@
     }
 
     // An amount is never split from its minus sign.
-    .table :is(.text-success, .text-danger, .text-info, .money-neutral) {
+    .table span:is(.text-success, .text-danger, .text-info, .money-neutral) {
         white-space: nowrap;
     }
 }
 
 // Pairs of boxes are too narrow side by side below a desktop.
 @media (max-width: 1199.98px) {
-    .bf-rr .row > [class*="col-"] {
+    .bf-rr .row > [class*="col-"]:has(> .card > .card-body.p-0) {
         width: 100%;
         margin-left: 0;
     }
@@ -36,8 +36,10 @@
             padding-inline: 0.5rem;
         }
 
-        // The row's name stays put while the figures scroll.
-        tr > :first-child:not([colspan]) {
+        // The row's name stays put while the figures scroll. A table whose
+        // name is not in the first column marks it with bf-rr-name.
+        tr:not(:has(> .bf-rr-name)) > :first-child:not([colspan]),
+        tr > .bf-rr-name {
             position: sticky;
             left: 0;
             z-index: 1;
@@ -46,5 +48,17 @@
             background-color: var(--bs-card-bg);
             overflow-wrap: break-word;
         }
+    }
+}
+
+// The transaction popups opened from a report scroll inside their window.
+@media (max-width: 575.98px) {
+    #defaultModal .modal-dialog {
+        min-width: 0;
+        max-width: calc(100vw - 1rem);
+    }
+
+    #defaultModal .modal-body {
+        overflow-x: auto;
     }
 }
