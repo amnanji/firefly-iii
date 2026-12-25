@@ -54,7 +54,8 @@
 
 // Names on the left, quieter than their values.
 .bf-ts .bf-ts-facts {
-    tr:not(.bf-ts-route) > td:first-child {
+    > tbody > tr:not(.bf-ts-route) > td:first-child,
+    > tr:not(.bf-ts-route) > td:first-child {
         width: 30%;
         min-width: 7rem;
         color: var(--bf-muted);

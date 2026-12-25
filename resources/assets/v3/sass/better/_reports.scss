@@ -1,0 +1,93 @@
+// Reports: a tighter form, ranges as chips, quick links as a plain list.
+
+.bf-rp-help {
+    color: var(--bf-muted);
+}
+
+.bf-rp-dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+
+    .form-control {
+        flex: 1 1 7rem;
+        width: auto;
+        min-width: 0;
+    }
+}
+
+// Stacked dates need no dash between them.
+@media (max-width: 374.98px) {
+    .bf-rp-dates > span {
+        display: none;
+    }
+}
+
+.bf-rp-ranges {
+    padding-top: 0.4rem;
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin: 0.5rem 0 1rem;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    .list-inline-item {
+        margin: 0;
+    }
+
+    ul a {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 1.25rem;
+        color: inherit;
+        font-size: 0.875rem;
+        text-decoration: none;
+
+        &:hover {
+            border-color: var(--bs-primary);
+        }
+    }
+}
+
+.bf-rp-submit .btn {
+    min-width: 12rem;
+}
+
+@media (max-width: 575.98px) {
+    .bf-rp-submit .btn {
+        width: 100%;
+    }
+}
+
+.bf-rp-quick {
+    h4 {
+        margin-top: 1.25rem;
+        font-size: 1rem;
+        font-weight: 650;
+    }
+
+    ul {
+        margin-bottom: 0.75rem;
+        padding: 0;
+        list-style: none;
+    }
+
+    li a {
+        display: block;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--bs-border-color);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
