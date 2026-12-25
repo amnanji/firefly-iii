@@ -1,0 +1,177 @@
+// Recurring transactions: a calm list; on a narrow box each one is a block.
+
+// The button moves under the title instead of squeezing it.
+.bf-rc-card .card-header .col:first-child {
+    flex: 1 1 9rem;
+}
+
+.bf-rc-card .card-header .col:last-child {
+    flex: 0 0 auto;
+    width: auto;
+    margin-left: auto;
+}
+
+.bf-rc-box {
+    container-type: inline-size;
+}
+
+.bf-rc-list {
+    margin-bottom: 0;
+
+    th {
+        color: var(--bf-muted);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    th,
+    td {
+        padding: 0.7rem 0.5rem;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+
+    ol,
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li + li {
+        margin-top: 0.3rem;
+    }
+
+    p {
+        margin: 0.3rem 0 0;
+    }
+
+    p:empty {
+        display: none;
+    }
+
+    .bf-rc-name {
+        width: 25%;
+        font-weight: 500;
+
+        small {
+            color: var(--bf-muted);
+            font-weight: 400;
+        }
+    }
+
+    .bf-rc-transactions {
+        width: 30%;
+    }
+
+    .bf-rc-menu {
+        width: 3rem;
+    }
+
+    .bf-rc-due li {
+        white-space: nowrap;
+    }
+
+    tbody tr:last-child > td {
+        border-bottom: 0;
+    }
+
+    .bf-rc-more {
+        color: var(--bf-muted);
+    }
+}
+
+@container (max-width: 43.99rem) {
+    .bf-rc-list {
+        display: block;
+
+        // Only the sortable headings stay, in one row.
+        > thead {
+            display: block;
+
+            > tr {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0 1rem;
+                padding-inline: 1.5rem;
+            }
+
+            > tr > th {
+                border: 0;
+                padding-inline: 0;
+            }
+
+            > tr > th[data-defaultsort="disabled"] {
+                display: none;
+            }
+        }
+
+        > tbody {
+            display: block;
+        }
+
+        > tbody > tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas:
+                "name menu"
+                "transactions transactions"
+                "repeats repeats"
+                "due due";
+            row-gap: 0.6rem;
+            padding: 0.9rem 1.5rem;
+            border-bottom: 1px solid var(--bs-border-color);
+
+            &:last-child {
+                border-bottom: 0;
+            }
+        }
+
+        > tbody > tr > td.bf-rc-name,
+        > tbody > tr > td.bf-rc-transactions {
+            width: auto;
+        }
+
+        // Outrank the theme's indent for the outer cells of a table in a box.
+        &.bf-rc-list.bf-rc-list.bf-rc-list.bf-rc-list > thead > tr > th {
+            padding-inline: 0;
+        }
+
+        &.bf-rc-list.bf-rc-list.bf-rc-list.bf-rc-list > tbody > tr > td {
+            width: auto;
+            padding: 0;
+            border: 0;
+            --bs-table-bg-state: transparent;
+        }
+
+        > tbody > tr > .bf-rc-name {
+            grid-area: name;
+        }
+
+        > tbody > tr > .bf-rc-transactions {
+            grid-area: transactions;
+        }
+
+        > tbody > tr > .bf-rc-repeats {
+            grid-area: repeats;
+        }
+
+        > tbody > tr > .bf-rc-due {
+            grid-area: due;
+        }
+
+        > tbody > tr > .bf-rc-menu {
+            grid-area: menu;
+        }
+
+        // Drawn by CSS, so sorting never reads the label as part of a date.
+        td[data-label]::before {
+            content: attr(data-label);
+            display: block;
+            color: var(--bf-muted);
+            font-size: 0.75rem;
+        }
+    }
+}

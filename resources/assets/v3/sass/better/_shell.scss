@@ -311,7 +311,7 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
 
     // Not for the lists that stack on a phone: a scrolling box cuts off
     // their row menus.
-    .app-content .card-body:has(table):not(:has(.bf-bg-list, .bf-ru-list)) {
+    .app-content .card-body:has(table):not(:has(.bf-bg-list, .bf-ru-list, .bf-rc-list)) {
         overflow-x: auto;
     }
 }
