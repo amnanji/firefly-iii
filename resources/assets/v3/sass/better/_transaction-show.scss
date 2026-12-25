@@ -169,3 +169,8 @@
         overflow-wrap: normal;
     }
 }
+
+// Outrank the theme's indent for the outer cells of a card's table.
+.bf-ts .bf-ts-facts .markdown table tr > :is(th, td):nth-child(n) {
+    padding-inline: 0.5rem;
+}

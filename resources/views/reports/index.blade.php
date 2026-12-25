@@ -46,7 +46,6 @@
                             <label for="inputDateRange" class="col-sm-3 col-form-label">{{ __('firefly.report_date_range') }}</label>
                             <div class="col-sm-9 bf-rp-dates">
                                 <input type="date" value="{{ session('start')->format('Y-m-d') }}" class="form-control" name="start" id="dateRange-start" />
-                                <span aria-hidden="true">&ndash;</span>
                                 <input type="date"  value="{{ session('end')->format('Y-m-d') }}" class="form-control" name="end" id="dateRange-end" />
                             </div>
                         </div>

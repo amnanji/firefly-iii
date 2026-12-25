@@ -17,15 +17,22 @@
     }
 }
 
-// Stacked dates need no dash between them.
-@media (max-width: 374.98px) {
-    .bf-rp-dates > span {
-        display: none;
+// Too narrow for labels beside their fields: words would break.
+@media (max-width: 1199.98px) {
+    .bf-rp .card-body .row > .col-sm-3,
+    .bf-rp .card-body .row > .col-sm-9 {
+        width: 100%;
     }
 }
 
 .bf-rp-ranges {
     padding-top: 0.4rem;
+
+    // Years and quarters are links in a line: give them room to be tapped.
+    > a {
+        display: inline-block;
+        padding: 0.3rem 0.2rem;
+    }
 
     ul {
         display: flex;
