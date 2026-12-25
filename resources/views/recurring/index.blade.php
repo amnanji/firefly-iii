@@ -10,28 +10,28 @@
     <!-- block with list of recurring transaction -->
         <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12">
-                <div class="card mb-2">
+                <div class="card mb-2 bf-rc-card">
                     <x-elements.card-header-with-menu :cardTitle="trans('firefly.recurrences')" :route="route('recurring.create')" :linkTitle="__('firefly.make_new_recurring')"/>
 
-                    <div class="card-body p-0">
+                    <div class="card-body p-0 bf-rc-box">
                         <!-- list of recurring here -->
                         <div class="pl-2">
                             {{ $paginator->links('pagination.bootstrap-4') }}
                         </div>
-                        <table class="table table-responsive table-sm table-hover sortable">
+                        <table class="table table-hover sortable bf-rc-list">
                             <thead>
                             <tr>
-                                <th class="w-25" data-defaultsign="az">{{ trans('list.title') }}</th>
-                                <th class="w-25" data-defaultsort="disabled">{{ trans('list.transaction_s') }}</th>
-                                <th class="w-25" data-defaultsort="disabled">{{ trans('list.repetitions') }}</th>
-                                <th class="w-20" data-defaultsign="month" data-dateformat="{{ $madMomentJS }}">{{ trans('list.next_due') }}</th>
-                                <th class="w-5" data-defaultsort="disabled">&nbsp;</th>
+                                <th data-defaultsign="az">{{ trans('list.title') }}</th>
+                                <th data-defaultsort="disabled">{{ trans('list.transaction_s') }}</th>
+                                <th data-defaultsort="disabled">{{ trans('list.repetitions') }}</th>
+                                <th data-defaultsign="month" data-dateformat="{{ $madMomentJS }}">{{ trans('list.next_due') }}</th>
+                                <th data-defaultsort="disabled">&nbsp;</th>
                             </tr>
                             </thead>
                             <tbody>
                             @foreach($paginator as $rt)
                                 <tr>
-                                    <td data-value="{{ $rt['title'] }}">
+                                    <td class="bf-rc-name" data-value="{{ $rt['title'] }}">
                                         @if($rt['attachments'] > 0)
                                             <span class="bi bi-paperclip"></span>
                                         @endif
@@ -43,7 +43,7 @@
                                             <small><br>{{ $rt['description'] }}</small>
                                         @endif
                                     </td>
-                                    <td data-value="0">
+                                    <td class="bf-rc-transactions" data-value="0" data-label="{{ trans('list.transaction_s') }}">
                                         <ol>
                                             @foreach($rt['transactions'] as $rtt)
                                                 <li>
@@ -61,7 +61,7 @@
                                             @endforeach
                                         </ol>
                                     </td>
-                                    <td>
+                                    <td class="bf-rc-repeats" data-label="{{ trans('list.repetitions') }}">
                                         @if(null !== $rt['repeat_until'] && $today > $rt['repeat_until'])
                                             <span class="text-danger">
                                             {{ trans('firefly.repeat_until_in_past', ['date' => $rt['repeat_until']->isoFormat($monthAndDayFormat)]) }}
@@ -100,7 +100,7 @@
                                             @endif
                                         </p>
                                     </td>
-                                    <td>
+                                    <td class="bf-rc-due" data-label="{{ trans('list.next_due') }}">
                                         <ul>
                                             @foreach($rt['repetitions'] as $rep)
                                                 @foreach($rep['occurrences'] as $occ)
@@ -111,12 +111,12 @@
                                             @endforeach
                                         </ul>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="bf-rc-menu text-end">
                                         <div class="dropdown">
-                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                {{ __('firefly.actions') }}
+                                            <button class="btn btn-sm bf-rc-more" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('firefly.actions') }}">
+                                                <span class="bi bi-three-dots"></span>
                                             </button>
-                                            <ul class="dropdown-menu">
+                                            <ul class="dropdown-menu dropdown-menu-end">
                                                 <li><a class="dropdown-item" href="{{ route('recurring.edit',$rt['id']) }}?_from={{ urlencode($FF3_FROM) }}"><span class="bi bi-pencil"></span> {{ __('firefly.edit') }}</a></li>
                                                 <li><a class="dropdown-item text-danger" href="{{ route('recurring.delete',$rt['id']) }}?_from={{ urlencode($FF3_FROM) }}"><span class="bi bi-trash"></span> {{ __('firefly.delete') }}</a></li>
                                             </ul>
@@ -130,7 +130,6 @@
                             {{ $paginator->links('pagination.bootstrap-4') }}
                         </div>
                     </div>
-                    <x-elements.card-footer-with-menu :route="route('recurring.create')" :linkTitle="__('firefly.make_new_recurring')" />
                 </div>
             </div>
         </div>
