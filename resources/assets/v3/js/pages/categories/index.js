@@ -43,9 +43,6 @@ let index = function () {
         convertToPrimary: false,
         active: true,
 
-        // is filtering.
-        isFiltering: false,
-
         // grouped objects per object group.
         groupedObjects: {},
         count: 0,
@@ -160,8 +157,8 @@ let index = function () {
             new Get()
                 .list(downloadParams)
                 .then((response) => {
-                    console.log("DownloadObject(" + tableId + ")", downloadParams);
-                    console.log("Generic filter", this.filter);
+                    // console.log("DownloadObject(" + tableId + ")", downloadParams);
+                    // console.log("Generic filter", this.filter);
                     if (request !== this.requests[fallBackId]) {
                         return;
                     }
@@ -210,7 +207,7 @@ let index = function () {
                             }
 
                             if (!Object.hasOwn(downloadedObjectGroups, group)) {
-                                console.log("create group", group);
+                                // console.log("create group", group);
                                 let specificSort = this.getSortInstructions(group);
                                 downloadedObjectGroups[group] = {
                                     group: group,
@@ -264,7 +261,14 @@ let index = function () {
                             downloadedObjectGroups[group].items.push(category);
                         }
                     }
-                    console.log("Done processing download.", tableId);
+                    // keep an empty table that is being searched, or the search box goes with it.
+                    const search = { ...(Alpine.raw(this.defaultFilters).ungrouped ?? {}), ...(this.filter.ungrouped ?? {}) };
+                    const searching = Object.entries(search).some(([key, value]) => "object_group_id" !== key && "" !== value && null !== value);
+                    if (!searching && 0 === downloadedObjectGroups["ungrouped"].items.length) {
+                        // unset:
+                        delete downloadedObjectGroups["ungrouped"];
+                    }
+                    // console.log("Done processing download.", tableId);
                     // done with download
                     if (null !== tableId) {
                         this.sortableTable.loadingNewSorts[tableId] = false;
@@ -275,7 +279,7 @@ let index = function () {
                         }
                     }
                     if (null === tableId) {
-                        console.log("Downloaded and table ID is null");
+                        // console.log("Downloaded and table ID is null");
                         downloadedObjectGroups = sortGroupedObjects(downloadedObjectGroups, this.listPageSize);
                         this.launchSortableTable(downloadedObjectGroups);
                     }

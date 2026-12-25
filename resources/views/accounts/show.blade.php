@@ -207,7 +207,7 @@
 @endsection
 
 @section('scripts')
-    @vite(['js/pages/generic.js'])
+    @vite(['js/pages/generic-nodates.js'])
      <script nonce="{{ $JS_NONCE }}">
         // location stuff
         @if($location)

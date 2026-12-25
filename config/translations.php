@@ -32,6 +32,8 @@ return [
                 'does_not_exist', // on purpose
                 'date_time_fns_short',
                 'month_fns',
+                'quarter_fns',
+                'year_fns',
             ],
             'form'       => [
                 'title',
@@ -69,7 +71,8 @@ return [
                 'no_subscriptions_imperative_default',
                 'no_subscriptions_create_default',
                 'default_group_title_name',
-
+                'left_to_pay_active_bills',
+                'no_transactions_account',
 
 
                 // repeat frequencies:
@@ -189,6 +192,7 @@ return [
                 'interest_calc_half-year',
                 'interest_calc_quarterly',
                 'spent',
+                'earned',
                 'budgeted',
                 'administration_owner',
                 'administration_you',

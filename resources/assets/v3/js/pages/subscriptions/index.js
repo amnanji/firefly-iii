@@ -44,9 +44,6 @@ let index = function () {
         active: true,
         dateFormat: "PP",
 
-        // is filtering.
-        isFiltering: false,
-
         // grouped objects per object group.
         groupedObjects: {},
         attachments: {},
@@ -92,18 +89,6 @@ let index = function () {
         launchSortableTable: launchSortableTable,
         getSortInstructions: getSortInstructions,
         sortableTable: null,
-
-        prepareSumArrays(group, code) {
-            this.totalSubscriptions[group] = this.totalSubscriptions[group] ?? {};
-            this.totalExpectedSubscriptions[group] = this.totalExpectedSubscriptions[group] ?? {};
-            this.totalUnpaidSubscriptions[group] = this.totalUnpaidSubscriptions[group] ?? {};
-
-            // now add for code:
-            this.totalSubscriptions[group][code] = this.totalSubscriptions[group][code] ?? 0;
-            this.totalExpectedSubscriptions[group][code] = this.totalExpectedSubscriptions[group][code] ?? 0;
-            this.totalUnpaidSubscriptions[group][code] = this.totalUnpaidSubscriptions[group][code] ?? 0;
-            // console.log("prepareSumArrays: Total is now", this.totalSubscriptions);
-        },
 
         init() {
             // basic count for empty page thing.
@@ -425,6 +410,14 @@ let index = function () {
                             this.getRules(id);
                         }
                     }
+                    // keep an empty table that is being searched, or the search box goes with it.
+                    const search = { ...(Alpine.raw(this.defaultFilters).ungrouped ?? {}), ...(this.filter.ungrouped ?? {}) };
+                    const searching = Object.entries(search).some(([key, value]) => "object_group_id" !== key && "" !== value && null !== value);
+                    if (!searching && 0 === downloadedObjectGroups["ungrouped"].items.length) {
+                        // unset:
+                        delete downloadedObjectGroups["ungrouped"];
+                    }
+
                     // done with download
                     if (null !== tableId) {
                         this.sortableTable.loadingNewSorts[tableId] = false;
@@ -560,6 +553,17 @@ let index = function () {
             }
             this.loadingRules[subscriptionId] = false;
             this.loadedRules[subscriptionId] = true;
+        },
+        prepareSumArrays(group, code) {
+            this.totalSubscriptions[group] = this.totalSubscriptions[group] ?? {};
+            this.totalExpectedSubscriptions[group] = this.totalExpectedSubscriptions[group] ?? {};
+            this.totalUnpaidSubscriptions[group] = this.totalUnpaidSubscriptions[group] ?? {};
+
+            // now add for code:
+            this.totalSubscriptions[group][code] = this.totalSubscriptions[group][code] ?? 0;
+            this.totalExpectedSubscriptions[group][code] = this.totalExpectedSubscriptions[group][code] ?? 0;
+            this.totalUnpaidSubscriptions[group][code] = this.totalUnpaidSubscriptions[group][code] ?? 0;
+            // console.log("prepareSumArrays: Total is now", this.totalSubscriptions);
         },
     };
 };
