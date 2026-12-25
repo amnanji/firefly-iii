@@ -314,14 +314,16 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
         z-index: 1031;
     }
 
-    // The transaction list makes its own layer, so lift all of it.
+    // The transaction list makes its own layer, which would keep its menus
+    // under the bar. Drop the layer while one is open; lifting the whole list
+    // would paint its rows over the bar.
     .app-content .bf-tx-box:has(.dropdown-menu.show) {
-        z-index: 1031;
+        z-index: auto;
     }
 
     // Not for the lists that stack on a phone: a scrolling box cuts off
     // their row menus.
-    .app-content .card-body:has(table):not(:has(.bf-bg-list, .bf-ru-list, .bf-rc-list, .bf-cu-list)) {
+    .app-content .card-body:has(table):not(:has(.bf-bg-list, .bf-ru-list, .bf-rc-list, .bf-cu-list, .bf-tx-list)) {
         overflow-x: auto;
     }
 }
