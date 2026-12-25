@@ -314,9 +314,14 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
         z-index: 1031;
     }
 
+    // The transaction list makes its own layer, so lift all of it.
+    .app-content .bf-tx-box:has(.dropdown-menu.show) {
+        z-index: 1031;
+    }
+
     // Not for the lists that stack on a phone: a scrolling box cuts off
     // their row menus.
-    .app-content .card-body:has(table):not(:has(.bf-bg-list, .bf-ru-list, .bf-rc-list)) {
+    .app-content .card-body:has(table):not(:has(.bf-bg-list, .bf-ru-list, .bf-rc-list, .bf-cu-list)) {
         overflow-x: auto;
     }
 }
