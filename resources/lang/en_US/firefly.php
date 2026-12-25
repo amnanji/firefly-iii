@@ -3114,6 +3114,7 @@ return [
     'bf_piggy_summary'                            => ':saved set aside, with :left still to save.',
     'bf_piggy_summary_saved'                      => ':saved set aside.',
     'bf_add_money'                                => 'Add money',
+    'bf_tags_summary'                             => ':count tag|:count tags',
     'bf_remove_money'                             => 'Remove money',
     'bf_own_order'                                => 'My order',
     'bf_balance'                                 => 'Balance',
