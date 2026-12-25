@@ -1,0 +1,55 @@
+name: Code - Upstream sync
+
+# Once a week, opens a pull request that brings new firefly-iii releases into
+# this fork. It only opens the pull request: nothing is merged or pushed, and
+# nothing is ever sent to firefly-iii.
+#
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests".
+
+on:
+  schedule:
+    - cron: '17 9 * * 1' # Mondays, 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+
+jobs:
+  pull-request:
+    if: github.event.repository.fork
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      UPSTREAM: firefly-iii
+    steps:
+      - name: Open a pull request when firefly-iii has new commits
+        run: |
+          new=$(gh api "repos/$REPO/compare/main...$UPSTREAM:main" --jq .ahead_by)
+          if [ "$new" -eq 0 ]; then
+            echo "Nothing new in $UPSTREAM/firefly-iii."
+            exit 0
+          fi
+
+          open=$(gh api "repos/$REPO/pulls?state=open&base=main&head=$UPSTREAM:main" --jq length)
+          if [ "$open" -gt 0 ]; then
+            echo "A sync pull request is already open. It follows $UPSTREAM/firefly-iii by itself."
+            exit 0
+          fi
+
+          release=$(gh api "repos/$UPSTREAM/firefly-iii/releases/latest" --jq .tag_name)
+          gh api "repos/$REPO/pulls" \
+            -f base=main \
+            -f head="$UPSTREAM:main" \
+            -f title="Sync with firefly-iii $release" \
+            -f body="Brings in $new new commit(s) from firefly-iii/firefly-iii, latest release $release.
+
+          **Merge with a merge commit, not squash.** Squashing loses the link to firefly-iii's history, and every later sync would conflict.
+
+          Before merging: resolve any conflicts on a branch of this repository, rebuild the front end and check the redesigned pages." \
+            --jq .html_url
