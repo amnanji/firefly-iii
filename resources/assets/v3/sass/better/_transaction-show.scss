@@ -1,0 +1,170 @@
+// One transaction: everything stays inside its card, down to a small phone.
+
+// The menu button moves under a long title instead of squeezing it.
+.bf-ts .card-header .row > .col:first-child {
+    flex: 1 1 9rem;
+}
+
+.bf-ts .card-header .row > .col:last-child {
+    flex: 0 0 auto;
+    width: auto;
+    margin-left: auto;
+}
+
+.bf-ts .card-title {
+    overflow-wrap: anywhere;
+}
+
+.bf-ts .journal-options {
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 4rem));
+
+    .dropdown-item {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+.bf-ts .table {
+    margin-bottom: 0;
+
+    th,
+    td {
+        padding-block: 0.6rem;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+
+    tr:last-child > th,
+    tr:last-child > td {
+        border-bottom: 0;
+    }
+
+    // An amount is never split across lines.
+    .text-success,
+    .text-danger,
+    .text-info {
+        white-space: nowrap;
+    }
+
+    code {
+        overflow-wrap: anywhere;
+    }
+}
+
+// Names on the left, quieter than their values.
+.bf-ts .bf-ts-facts {
+    tr:not(.bf-ts-route) > td:first-child {
+        width: 30%;
+        min-width: 7rem;
+        color: var(--bf-muted);
+        overflow-wrap: break-word;
+    }
+
+    .bf-ts-route > td {
+        font-size: 1.05rem;
+        font-weight: 500;
+    }
+
+    .markdown {
+        > :last-child {
+            margin-bottom: 0;
+        }
+
+        pre {
+            white-space: pre-wrap;
+        }
+
+        img {
+            max-width: 100%;
+        }
+    }
+}
+
+.bf-ts .bf-ts-tags {
+    a {
+        display: inline-block;
+        max-width: 100%;
+        margin: 0 0.3rem 0.3rem 0;
+        padding: 0.15rem 0.7rem;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 1.25rem;
+        color: inherit;
+        font-size: 0.875rem;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        .bi {
+            color: var(--bf-muted);
+        }
+    }
+}
+
+// The audit log: who and what on one line, the change under it.
+.bf-ts .bf-ts-log {
+    display: block;
+
+    thead,
+    tbody {
+        display: block;
+    }
+
+    tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 0.75rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--bs-border-color);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    // Outrank the theme's indent for the outer cells of a table in a box.
+    &.bf-ts-log.bf-ts-log.bf-ts-log tr > * {
+        width: auto;
+        padding: 0 0 0 1.5rem;
+        border: 0;
+    }
+
+    &.bf-ts-log.bf-ts-log.bf-ts-log tr > th ~ td {
+        padding-left: 0;
+    }
+
+    &.bf-ts-log.bf-ts-log.bf-ts-log tr > td:only-child {
+        padding-right: 1.5rem;
+    }
+
+    // The change takes its own line.
+    &.bf-ts-log.bf-ts-log.bf-ts-log tr > th ~ td:last-child {
+        flex-basis: 100%;
+        padding-inline: 1.5rem;
+
+        &:empty {
+            display: none;
+        }
+    }
+}
+
+// A wide table written in the notes scrolls inside its cell.
+.bf-ts .bf-ts-facts .markdown table {
+    display: block;
+    // Takes the cell's width without widening it.
+    width: 0;
+    min-width: 100%;
+    overflow-x: auto;
+
+    th,
+    td {
+        width: auto;
+        padding: 0.25rem 0.5rem;
+        border: 1px solid var(--bs-border-color);
+        color: inherit;
+        overflow-wrap: normal;
+    }
+}

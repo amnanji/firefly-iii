@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <div x-data="show">
+    <div x-data="show" class="bf-ts">
         <template x-if="loading">
             <div class="alert alert-info alert-dismissible fade show" role="alert">
                 <div class="spinner-border spinner-border-sm" role="status">
@@ -20,7 +20,7 @@
                         </div>
                         <div class="col text-end">
                             <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="card_header_menu" data-bs-toggle="dropdown" aria-expanded="false">{{ __('firefly.actions') }} <span class="caret"></span></button>
-                            <ul class="dropdown-menu journal-options" aria-labelledby="card_header_menu">
+                            <ul class="dropdown-menu dropdown-menu-end journal-options" aria-labelledby="card_header_menu">
                                     {{-- edit + delete --}}
                                     <li><a class="dropdown-item" href="{{ route('transactions.edit', [$transactionGroup->id]) }}?_from={{ urlencode($FF3_FROM) }}"><span
                                                 class="bi bi-pencil"></span> {{ __('firefly.edit') }}</a></li>
@@ -29,7 +29,7 @@
                                                     class="bi bi-trash"></span> {{ __('firefly.delete') }}</a></li>
                                     @endif
                                     @if($groupArray['transactions'][0]['type'] !== 'reconciliation' && $groupArray['transactions'][0]['type'] !== 'opening balance' && $groupArray['transactions'][0]['type'] !== 'liability credit')
-                                        <li role="separator" class="divider"></li>
+                                        <li><hr class="dropdown-divider"></li>
 
                                         {{-- convert to different type --}}
                                         @if($groupArray['transactions'][0]['type'] !== 'withdrawal')
@@ -53,7 +53,7 @@
 
                                         {{--  clone --}}
                                         @if($groupArray['transactions'][0]['type'] !== 'opening balance' && $groupArray['transactions'][0]['type'] !== 'reconciliation')
-                                            <li role="separator" class="divider"></li>
+                                            <li><hr class="dropdown-divider"></li>
                                             <li><a class="dropdown-item clone-transaction" data-from="{{ $FF3_FROM }}" href="#" data-id="{{ $transactionGroup->id }}"><span
                                                         class="bi bi-copy"></span> {{ __('firefly.clone') }}</a></li>
                                             <li><a class="dropdown-item clone-transaction-and-edit" data-from="{{ $FF3_FROM }}" href="#" data-id="{{ $transactionGroup->id }}"><span
@@ -66,7 +66,7 @@
                     </div>
                 </div>
                 <div class="card-body p-0">
-                    <table class="table table-sm table-hover">
+                    <table class="table table-sm table-hover bf-ts-facts">
                         <tbody>
                         <tr>
                             <td class="forty">{{ trans('list.id') }}</td>
@@ -119,7 +119,7 @@
                     <h3 class="card-title">{{ __('firefly.transaction_journal_meta') }}</h3>
                 </div>
                 <div class="card-body p-0">
-                    <table class="table table-sm table-hover">
+                    <table class="table table-sm table-hover bf-ts-facts">
                         <tbody>
                         @if($first['transaction_type_type'] !== 'Withdrawal' || $splits === 1)
                             <tr>
@@ -223,7 +223,7 @@
                             </div>
                             <div class="col text-end">
                                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" id="menu_journal_{{ $journal['transaction_journal_id'] }}" data-bs-toggle="dropdown" aria-expanded="false">{{ __('firefly.actions') }} <span class="caret"></span></button>
-                                <ul class="dropdown-menu journal-options" aria-labelledby="menu_journal_{{ $journal['transaction_journal_id'] }}">
+                                <ul class="dropdown-menu dropdown-menu-end journal-options" aria-labelledby="menu_journal_{{ $journal['transaction_journal_id'] }}">
                                         {{-- edit + delete --}}
                                         <li><a class="dropdown-item" href="{{ route('transactions.edit', [$transactionGroup->id]) }}?_from={{ urlencode($FF3_FROM) }}"><span
                                                     class="bi bi-pencil"></span> {{ __('firefly.edit') }}</a></li>
@@ -236,7 +236,7 @@
                                                         class="bi bi-clock-history"></span> {{ __('firefly.unreconcile') }}</a></li>
                                         @endif
                                         @if($groupArray['transactions'][0]['type'] !== 'reconciliation' && $groupArray['transactions'][0]['type'] !== 'opening balance' && $groupArray['transactions'][0]['type'] !== 'liability credit')
-                                            <li role="separator" class="divider"></li>
+                                            <li><hr class="dropdown-divider"></li>
 
                                             {{-- convert to different type --}}
                                             @if($groupArray['transactions'][0]['type'] !== 'withdrawal')
@@ -261,14 +261,14 @@
 
                                             {{--  clone --}}
                                             @if($groupArray['transactions'][0]['type'] !== 'opening balance' && $groupArray['transactions'][0]['type'] !== 'reconciliation')
-                                                <li role="separator" class="divider"></li>
+                                                <li><hr class="dropdown-divider"></li>
                                                 <li><a data-from="{{ $FF3_FROM }}" class="dropdown-item clone-transaction" href="#" data-id="{{ $transactionGroup->id }}"><span
                                                             class="bi bi-copy"></span> {{ __('firefly.clone') }}</a></li>
                                                 <li><a data-from="{{ $FF3_FROM }}" class="dropdown-item clone-transaction-and-edit" href="#" data-id="{{ $transactionGroup->id }}"><span
                                                             class="bi bi-copy"></span> {{ __('firefly.clone_and_edit') }}</a></li>
                                             @endif
 
-                                            <li role="separator" class="divider"></li>
+                                            <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item" href="{{ route('rules.create-from-journal', [$journal['transaction_journal_id']]) }}"><span
                                                         class="bi bi-shuffle"></span>{{ __('firefly.create_rule_from_transaction') }}
@@ -283,8 +283,8 @@
                         </div>
                     </div>
                     <div class="card-body p-0">
-                        <table class="table table-hover table-sm">
-                            <tr>
+                        <table class="table table-hover table-sm bf-ts-facts">
+                            <tr class="bf-ts-route">
                                 <td colspan="2">
                                     @if('Cash account' === $journal['source_account_type'])
                                         <span class="text-success">({{ __('firefly.cash') }})</span>
@@ -408,14 +408,10 @@
                                 @if(journal_has_meta($journal['transaction_journal_id'], $metaField))
                                     <tr>
                                         <td>{{ trans('list.' . $metaField) }}</td>
-                                        <td class="forty">
+                                        <td>
                                             @if('external_url' === $metaField)
                                                 <a href="{{ journal_get_meta_field($journal['transaction_journal_id'], $metaField) }}" rel="noopener noreferrer nofollow" target="_blank">
-                                                    @if(strlen(journal_get_meta_field($journal['transaction_journal_id'], $metaField)) > 60)
-                                                        {{ substr(journal_get_meta_field($journal['transaction_journal_id'], $metaField),0,60) }}...
-                                                    @else
-                                                        {{ journal_get_meta_field($journal['transaction_journal_id'], $metaField) }}
-                                                    @endif
+                                                    {{ journal_get_meta_field($journal['transaction_journal_id'], $metaField) }}
                                                 </a>
                                             @endif
                                             @if('external_url' !== $metaField)
@@ -447,11 +443,11 @@
                             @endif
                             @if(count($journal['tags']) > 0)
                                 <tr>
-                                    <td class="forty">{{ __('firefly.tags') }}</td>
-                                    <td>
+                                    <td>{{ __('firefly.tags') }}</td>
+                                    <td class="bf-ts-tags">
                                         @foreach($journal['tags'] as $tag)
                                             @if(null !== $tag['id'] && '' !== $tag['id'])
-                                                <h5 class="d-inline"><a class="badge text-bg-success" href="{{ route('tags.show', [$tag['id']]) }}"><span class="bi bi-tag"></span>{{ $tag['tag'] }}</a></h5>
+                                                <a href="{{ route('tags.show', [$tag['id']]) }}"><span class="bi bi-tag"></span> {{ $tag['tag'] }}</a>
                                             @endif
                                         @endforeach
                                     </td>
