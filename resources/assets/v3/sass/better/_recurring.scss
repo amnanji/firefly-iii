@@ -33,6 +33,23 @@
         overflow-wrap: anywhere;
     }
 
+    // The page does not load the sort script's own styles, so mark them here.
+    th:not([data-defaultsort="disabled"]) {
+        cursor: pointer;
+
+        &::after {
+            content: " \2195";
+        }
+
+        &.down::after {
+            content: " \2191";
+        }
+
+        &.up::after {
+            content: " \2193";
+        }
+    }
+
     ol,
     ul {
         margin: 0;
@@ -83,7 +100,7 @@
     }
 }
 
-@container (max-width: 43.99rem) {
+@container (max-width: 49.99rem) {
     .bf-rc-list {
         display: block;
 
@@ -164,6 +181,11 @@
 
         > tbody > tr > .bf-rc-menu {
             grid-area: menu;
+        }
+
+        // An ended series has no next date, so no label either.
+        > tbody > tr > .bf-rc-due:not(:has(li)) {
+            display: none;
         }
 
         // Drawn by CSS, so sorting never reads the label as part of a date.

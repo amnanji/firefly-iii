@@ -309,6 +309,11 @@ body:not(.sidebar-collapse) .bf-sidebar .brand-image {
         max-width: 100vw;
     }
 
+    // An open menu covers the bottom bar instead of hiding behind it.
+    .app-content .dropdown-menu {
+        z-index: 1031;
+    }
+
     // Not for the lists that stack on a phone: a scrolling box cuts off
     // their row menus.
     .app-content .card-body:has(table):not(:has(.bf-bg-list, .bf-ru-list, .bf-rc-list)) {
