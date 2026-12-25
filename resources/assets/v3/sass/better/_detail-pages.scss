@@ -48,12 +48,14 @@
         }
     }
 
-    // The period boxes in the side column are narrow: less indent.
-    .col-lg-2 .card.card .card-body.p-0 .table.table tr > td {
+    // Narrow boxes (history, limits): less indent, and no fixed label share.
+    #piggyEvents .table tr > *,
+    .col-lg-3 .card-body.p-0 .table.table tr > td {
         padding-inline: 0.6rem;
     }
 
-    .col-lg-2 .card-body.p-0 .table td:first-child {
+    #piggyEvents .table td:first-child,
+    .col-lg-3 .card-body.p-0 .table td:first-child {
         width: auto;
     }
 
@@ -79,5 +81,18 @@
 @media (min-width: 576px) and (max-width: 1199.98px) {
     .bf-sd .row > .col-sm-6:is(.col-md-4, .col-md-8) {
         width: 100%;
+    }
+}
+
+// The period boxes in the side column are narrow only on a desktop.
+@media (min-width: 1200px) {
+    .bf-sd {
+        .col-lg-2 .card.card .card-body.p-0 .table.table tr > td {
+            padding-inline: 0.6rem;
+        }
+
+        .col-lg-2 .card-body.p-0 .table td:first-child {
+            width: auto;
+        }
     }
 }
