@@ -46,6 +46,7 @@ jobs:
           gh api "repos/$REPO/pulls" \
             -f base=main \
             -f head="$UPSTREAM:main" \
+            -F maintainer_can_modify=false \
             -f title="Sync with firefly-iii $release" \
             -f body="Brings in $new new commit(s) from firefly-iii/firefly-iii, latest release $release.
 
