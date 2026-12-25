@@ -272,3 +272,13 @@ $narrow: 47.99rem; // below this width of its own box, rows become blocks
         }
     }
 }
+
+// A long currency name must not push a menu off a small phone.
+.bf-bg-list .dropdown-menu {
+    width: max-content;
+    max-width: min(20rem, calc(100vw - 4rem));
+
+    .dropdown-item {
+        white-space: normal;
+    }
+}

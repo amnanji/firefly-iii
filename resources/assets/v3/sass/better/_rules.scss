@@ -70,6 +70,14 @@
         // A code block in a description would squeeze the other columns.
         pre {
             white-space: pre-wrap;
+
+            code {
+                overflow-wrap: anywhere;
+            }
+        }
+
+        img {
+            max-width: 100%;
         }
     }
 
@@ -116,15 +124,15 @@
     .bf-ru-list {
         display: block;
 
-        thead {
+        > thead {
             display: none;
         }
 
-        tbody {
+        > tbody {
             display: block;
         }
 
-        tbody tr {
+        > tbody > tr {
             display: grid;
             grid-template-columns: auto minmax(0, 1fr) auto;
             grid-template-areas:
@@ -141,34 +149,34 @@
         }
 
         // Outrank the column widths set for the wide table.
-        tbody tr > td.markdown,
-        tbody tr > td {
+        > tbody > tr > td.markdown,
+        > tbody > tr > td {
             width: auto;
             padding: 0;
             border: 0;
             --bs-table-bg-state: transparent;
         }
 
-        tbody .bf-ru-drag {
+        > tbody > tr > .bf-ru-drag {
             grid-area: drag;
         }
 
-        tbody .bf-ru-name {
+        > tbody > tr > .bf-ru-name {
             grid-area: name;
             align-self: center;
         }
 
-        tbody .bf-ru-triggers {
+        > tbody > tr > .bf-ru-triggers {
             grid-area: triggers;
             margin-top: 0.5rem;
         }
 
-        tbody .bf-ru-actions {
+        > tbody > tr > .bf-ru-actions {
             grid-area: actions;
             margin-top: 0.5rem;
         }
 
-        tbody .bf-ru-menu {
+        > tbody > tr > .bf-ru-menu {
             grid-area: menu;
         }
 
