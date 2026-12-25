@@ -46,7 +46,7 @@ export default function getDateRangeTitle(start, end, locale) {
 
     if (isFullYear) {
         // console.log("Returned year title", formatDate(start, "d MMMM y"), formatDate(end, "d MMMM y"));
-        return formatDate(start, i18next.t("config.year_fns", { lng: locale }));
+        return formatDate(start, i18next.t("config.year_fns", { lng: locale, defaultValue: "yyyy" }));
     }
     if (isFirstHalf || isSecondHalf) {
         // console.log("Returned half year title", formatDate(start, "d MMMM y"), formatDate(end, "d MMMM y"));
@@ -54,7 +54,7 @@ export default function getDateRangeTitle(start, end, locale) {
     }
     if (isQ1 || isQ2 || isQ3 || isQ4) {
         // console.log("Returned quarter title", formatDate(start, "d MMMM y"), formatDate(end, "d MMMM y"));
-        return formatDate(start, i18next.t("config.quarter_fns", { lng: locale }));
+        return formatDate(start, i18next.t("config.quarter_fns", { lng: locale, defaultValue: "'Q'Q, yyyy" }));
     }
     if (isFullMonth) {
         // console.log("Returned month title", formatDate(start, "d MMMM y"), formatDate(end, "d MMMM y"));

@@ -410,7 +410,10 @@ let index = function () {
                             this.getRules(id);
                         }
                     }
-                    if (0 === downloadedObjectGroups["ungrouped"].items.length) {
+                    // keep an empty table that is being searched, or the search box goes with it.
+                    const search = { ...(Alpine.raw(this.defaultFilters).ungrouped ?? {}), ...(this.filter.ungrouped ?? {}) };
+                    const searching = Object.entries(search).some(([key, value]) => "object_group_id" !== key && "" !== value && null !== value);
+                    if (!searching && 0 === downloadedObjectGroups["ungrouped"].items.length) {
                         // unset:
                         delete downloadedObjectGroups["ungrouped"];
                     }
