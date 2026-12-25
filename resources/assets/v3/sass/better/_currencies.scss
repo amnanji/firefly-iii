@@ -1,0 +1,78 @@
+// Currencies: name first, the rest quieter; two columns on a narrow box.
+
+// The button moves under the title instead of squeezing it.
+.bf-cu-card .card-header .col:first-child {
+    flex: 1 1 9rem;
+}
+
+.bf-cu-card .card-header .col:last-child {
+    flex: 0 0 auto;
+    width: auto;
+    margin-left: auto;
+}
+
+.bf-cu-box {
+    container-type: inline-size;
+}
+
+.bf-cu-intro {
+    margin: 1rem 1.5rem;
+    color: var(--bf-muted);
+}
+
+.bf-cu-pages:not(:empty) {
+    padding-inline: 1.5rem;
+}
+
+.bf-cu-list {
+    margin-bottom: 0;
+
+    th {
+        color: var(--bf-muted);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    th,
+    td {
+        padding-block: 0.7rem;
+        vertical-align: middle;
+        overflow-wrap: anywhere;
+    }
+
+    tbody tr:last-child > td {
+        border-bottom: 0;
+    }
+
+    .bf-cu-code {
+        margin-right: 0.35rem;
+        color: var(--bf-muted);
+    }
+
+    .bf-cu-menu {
+        width: 3rem;
+    }
+
+    .bf-cu-more {
+        color: var(--bf-muted);
+    }
+
+    .bf-cu-inline {
+        display: none;
+        color: var(--bf-muted);
+    }
+}
+
+@container (max-width: 31.99rem) {
+    .bf-cu-list {
+        .bf-cu-decimals {
+            display: none;
+        }
+
+        .bf-cu-inline {
+            display: block;
+        }
+    }
+}
