@@ -62,3 +62,14 @@
         overflow-x: auto;
     }
 }
+
+#defaultModal span:is(.text-success, .text-danger, .text-info, .money-neutral) {
+    white-space: nowrap;
+}
+
+// Where there is room, the open button stays beside the row's name.
+@media (min-width: 576px) {
+    .bf-rr td:has(> a.btn + a) {
+        white-space: nowrap;
+    }
+}
