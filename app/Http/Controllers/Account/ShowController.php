@@ -30,6 +30,7 @@ use FireflyIII\Helpers\Collector\GroupCollectorInterface;
 use FireflyIII\Http\Controllers\Controller;
 use FireflyIII\Models\Account;
 use FireflyIII\Repositories\Account\AccountRepositoryInterface;
+use FireflyIII\Support\Facades\Navigation;
 use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\Support\Facades\Steam;
 use FireflyIII\Support\Http\Controllers\PeriodOverview;
@@ -94,8 +95,12 @@ final class ShowController extends Controller
         }
 
         // without dates in the URL, show the range picked in the header.
-        $start ??= clone session('start');
-        $end   ??= clone session('end');
+        if (null === $start) {
+            $start = clone session('start');
+            $end   ??= clone session('end');
+        }
+        // a URL with only a start date runs for one period from there.
+        $end ??= Navigation::endOfPeriod($start, Navigation::getViewRange(true));
 
         /** @var Carbon $start */
         /** @var Carbon $end */

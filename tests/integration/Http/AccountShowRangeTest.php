@@ -40,6 +40,16 @@ final class AccountShowRangeTest extends TestCase
 
     public function testShowFollowsThePickedRange(): void
     {
+        $this->assertRange([], '2025-03-01', '2025-03-31');
+    }
+
+    public function testShowRunsOnePeriodFromAStartDateInTheUrl(): void
+    {
+        $this->assertRange(['2024-10-01'], '2024-10-01', '2024-10-31');
+    }
+
+    private function assertRange(array $dates, string $start, string $end): void
+    {
         $user     = $this->createAuthenticatedUser();
         $account  = Account::factory()->for($user)->withType(AccountTypeEnum::ASSET)->create(['user_group_id' => $user->user_group_id]);
         $this->withoutVite();
@@ -47,11 +57,11 @@ final class AccountShowRangeTest extends TestCase
         $response = $this
             ->actingAs($user)
             ->withSession(['start' => Carbon::parse('2025-03-01'), 'end' => Carbon::parse('2025-03-31')])
-            ->get(route('accounts.show', [$account->id]))
+            ->get(route('accounts.show', [$account->id, ...$dates]))
         ;
 
         $response->assertOk();
-        $this->assertSame('2025-03-01', $response->viewData('start')->format('Y-m-d'));
-        $this->assertSame('2025-03-31', $response->viewData('end')->format('Y-m-d'));
+        $this->assertSame($start, $response->viewData('start')->format('Y-m-d'));
+        $this->assertSame($end, $response->viewData('end')->format('Y-m-d'));
     }
 }
