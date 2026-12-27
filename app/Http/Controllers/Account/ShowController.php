@@ -93,13 +93,14 @@ final class ShowController extends Controller
         if (!$this->isEditableAccount($account)) {
             return $this->redirectAccountToAccount($account);
         }
-        $viewRange        = Navigation::getViewRange(true);
+
+        // without dates in the URL, show the range picked in the header.
         if (null === $start) {
-            $start = Navigation::startOfPeriod(now(), $viewRange);
+            $start = clone session('start');
+            $end   ??= clone session('end');
         }
-        if (null === $end) {
-            $end = Navigation::endOfPeriod($start, $viewRange);
-        }
+        // a URL with only a start date runs for one period from there.
+        $end ??= Navigation::endOfPeriod($start, Navigation::getViewRange(true));
 
         /** @var Carbon $start */
         /** @var Carbon $end */
