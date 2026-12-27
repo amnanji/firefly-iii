@@ -226,7 +226,8 @@ final class CategoryRepository implements CategoryRepositoryInterface, UserGroup
                 if ('object_group_id' === $field) {
                     $query->leftJoin('object_groupables', function (JoinClause $join): void {
                         $join->on('categories.id', '=', 'object_groupables.object_groupable_id');
-                        $join->on('object_groupables.object_groupable_type', '=', DB::raw("'FireflyIII\\\\Models\\\\Category'"));
+                        // bound, not a SQL literal: only MySQL reads doubled backslashes as single ones.
+                        $join->where('object_groupables.object_groupable_type', '=', Category::class);
                     });
                     $search = (int) $search;
                     if (0 !== $search) {
