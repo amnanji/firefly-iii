@@ -258,7 +258,8 @@ final class AccountRepository implements AccountRepositoryInterface, UserGroupIn
                     // where object_groupables.object_group_id=1
                     $query->leftJoin('object_groupables', function (JoinClause $join): void {
                         $join->on('accounts.id', '=', 'object_groupables.object_groupable_id');
-                        $join->on('object_groupables.object_groupable_type', '=', DB::raw("'FireflyIII\\\\Models\\\\Account'"));
+                        // bound, not a SQL literal: only MySQL reads doubled backslashes as single ones.
+                        $join->where('object_groupables.object_groupable_type', '=', Account::class);
                     });
                     $search = (int) $search;
                     if (0 !== $search) {
@@ -599,7 +600,8 @@ final class AccountRepository implements AccountRepositoryInterface, UserGroupIn
                     // where object_groupables.object_group_id=1
                     $query->leftJoin('object_groupables', function (JoinClause $join): void {
                         $join->on('accounts.id', '=', 'object_groupables.object_groupable_id');
-                        $join->on('object_groupables.object_groupable_type', '=', DB::raw("'FireflyIII\\\\Models\\\\Account'"));
+                        // bound, not a SQL literal: only MySQL reads doubled backslashes as single ones.
+                        $join->where('object_groupables.object_groupable_type', '=', Account::class);
                     });
                     $search = (int) $search;
                     if (0 !== $search) {
