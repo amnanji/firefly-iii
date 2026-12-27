@@ -465,27 +465,18 @@ let index = function () {
                 });
         },
         submitInlineEdit(id, field, value) {
-            let tableId;
-            for (tableId in this.groupedObjects) {
-                if (Object.hasOwn(this.groupedObjects, tableId)) {
-                    for (let i = 0; i < this.groupedObjects[tableId].items.length; i++) {
-                        if (id === this.groupedObjects[tableId].items[i].id) {
-                            // submit, only change when comes back OK.
-                            // needs loading screen?
-                            let put = new Put();
-                            let submission = {};
-                            submission[field] = value;
-                            put.put(submission, {
-                                id: id,
-                            })
-                                .then(() => {
-                                    this.groupedObjects[tableId].items[i][field] = value;
-                                })
-                                .catch((e) => {
-                                    console.error(e);
-                                });
-                        }
-                    }
+            for (const table of Object.values(this.groupedObjects)) {
+                const item = table.items.find((subscription) => id === subscription.id);
+                if (item) {
+                    // only change the row once the server has accepted it.
+                    new Put()
+                        .put({ [field]: value }, { id: id })
+                        .then(() => {
+                            item[field] = value;
+                        })
+                        .catch((e) => {
+                            console.error(e);
+                        });
                 }
             }
         },

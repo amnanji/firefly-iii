@@ -263,37 +263,34 @@ export class sortableTable {
                     showSearchBox(th);
                 });
             });
-            // add event to edit button.
-            document.querySelectorAll('table[data-sort-identifier="' + tableId + '"] .edit-button').forEach((el) => {
-                el.addEventListener("click", () => {
-                    // const th = el.parentNode.parentNode;
-                    this.showEditOptions(el);
-                });
-            });
-            // add event to close form button.
-            document.querySelectorAll('table[data-sort-identifier="' + tableId + '"] .close-edit-button').forEach((el) => {
-                el.addEventListener("click", () => {
-                    // console.log("Detected close-edit-button click");
-                    // const th = el.parentNode.parentNode;
-                    this.hideEditOptions(el);
-                });
-            });
-
-            // add event to submit the data. Needs to fallback to the parent.
-            // submit-data-button
-            document.querySelectorAll('table[data-sort-identifier="' + tableId + '"] .submit-data-button').forEach((el) => {
-                el.addEventListener("click", () => {
-                    let parent = getNearestParent(el, "form");
-                    // console.log("I am parent", parent);
-                    let id = parseInt(el.dataset.id);
-                    let field = el.dataset.column;
-                    let value = parent.querySelector('input[type="text"]').value;
-                    this.parent.submitInlineEdit(id, field, value);
-                    // const th = el.parentNode.parentNode;
-                    this.hideEditOptions(el);
-                });
+            // rows are rebuilt after sorting and searching, so listen on the table for their buttons.
+            document.querySelectorAll('table[data-sort-identifier="' + tableId + '"]').forEach((table) => {
+                if (table.dataset.editListener) {
+                    return;
+                }
+                table.dataset.editListener = "true";
+                table.addEventListener("click", this.clickRowButton.bind(this));
             });
         }
+    }
+
+    clickRowButton(event) {
+        const el = event.target.closest(".edit-button, .close-edit-button, .submit-data-button");
+        if (null === el) {
+            return;
+        }
+        if (el.classList.contains("edit-button")) {
+            this.showEditOptions(el);
+            return;
+        }
+        if (el.classList.contains("submit-data-button")) {
+            // submit the data. Needs to fallback to the parent.
+            const form = getNearestParent(el, "form");
+            const id = parseInt(el.dataset.id);
+            const value = form.querySelector('input[type="text"]').value;
+            this.parent.submitInlineEdit(id, el.dataset.column, value);
+        }
+        this.hideEditOptions(el);
     }
 
     showEditOptions(el) {
