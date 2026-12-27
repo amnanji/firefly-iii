@@ -30,7 +30,6 @@ use FireflyIII\Helpers\Collector\GroupCollectorInterface;
 use FireflyIII\Http\Controllers\Controller;
 use FireflyIII\Models\Account;
 use FireflyIII\Repositories\Account\AccountRepositoryInterface;
-use FireflyIII\Support\Facades\Navigation;
 use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\Support\Facades\Steam;
 use FireflyIII\Support\Http\Controllers\PeriodOverview;
@@ -93,13 +92,10 @@ final class ShowController extends Controller
         if (!$this->isEditableAccount($account)) {
             return $this->redirectAccountToAccount($account);
         }
-        $viewRange        = Navigation::getViewRange(true);
-        if (null === $start) {
-            $start = Navigation::startOfPeriod(now(), $viewRange);
-        }
-        if (null === $end) {
-            $end = Navigation::endOfPeriod($start, $viewRange);
-        }
+
+        // without dates in the URL, show the range picked in the header.
+        $start ??= clone session('start');
+        $end   ??= clone session('end');
 
         /** @var Carbon $start */
         /** @var Carbon $end */
