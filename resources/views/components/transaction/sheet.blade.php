@@ -77,7 +77,7 @@
             <span class="bf-total">{{ __('firefly.total') }} <b x-text="parseTotalAmount()"></b></span>
         </div>
 
-        <div class="bf-sheet-scroll">
+        <div class="bf-sheet-scroll" @focusin="revealField">
             <div class="bf-sheet" id="bf-sheet" :style="sheetStyle()">
                 <div class="bf-srow bf-shead" data-row="head">
                     <div class="bf-rl">{{ __('firefly.tx_sheet_field') }}</div>

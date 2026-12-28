@@ -210,6 +210,25 @@ export const sheet = {
         this.activateSplit(0);
     },
 
+    // A focused field must not stay under the label column, which floats over the
+    // sheet. Browsers leave a partly covered field where it is, so move it here.
+    revealField(event) {
+        const field = event.target;
+        const scroller = event.currentTarget;
+        if (null === field.closest(".bf-scell")) {
+            return;
+        }
+        // after the browser's own scrolling to the focused field.
+        setTimeout(() => {
+            const labels = field.closest(".bf-srow").querySelector(".bf-rl").getBoundingClientRect();
+            const box = field.getBoundingClientRect();
+            // on the narrowest phones the label sits above the field, not beside it.
+            if (box.top < labels.bottom && box.left < labels.right) {
+                scroller.scrollLeft -= labels.right - box.left + 4;
+            }
+        }, 0);
+    },
+
     // the date and the time are two rows, but one value.
     datePart(index) {
         return String(this.entries[index]?.date ?? "").split(/[ T]/)[0];

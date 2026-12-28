@@ -37,12 +37,6 @@
         overflow-x: auto;
     }
 
-    // a focused field scrolls out from behind the labels, not under them. Only while
-    // a field has focus: the pins live under the labels and must not scroll the sheet.
-    .bf-sheet-scroll:has(.bf-scell:focus-within) {
-        scroll-padding-left: 14.5rem;
-    }
-
     .bf-sheet {
         display: grid;
         grid-template-columns: 14rem repeat(var(--bf-splits, 1), minmax(16rem, 1fr));
