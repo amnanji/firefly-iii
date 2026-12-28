@@ -11,7 +11,7 @@ import { createContext } from "./context.js";
 import whatsNew from "./whats-new.js";
 import { budgets, thisMonth } from "./cards-budgets.js";
 import { accounts, netWorth, resetAccounts } from "./cards-worth.js";
-import { cashFlow, moneyFlow, resetCategories, whereItWent } from "./cards-spending.js";
+import { cashFlow, moneyFlow, paidTo, receivedFrom, resetCategories, whereItWent } from "./cards-spending.js";
 import { piggyBanks, recent, subscriptions } from "./cards-lists.js";
 
 window.enableDates = true;
@@ -26,6 +26,8 @@ const CARDS = {
     "where-it-went": whereItWent,
     "money-flow": moneyFlow,
     "piggy-banks": piggyBanks,
+    "paid-to": paidTo,
+    "received-from": receivedFrom,
     recent,
 };
 
@@ -38,6 +40,9 @@ const SWITCHES = {
     dashboard_piggy_banks: ["piggy-banks"],
     dashboard_cash_flow: ["cash-flow"],
     dashboard_spending: ["where-it-went"],
+    dashboard_subscriptions: ["subscriptions"],
+    dashboard_paid_to: ["paid-to"],
+    dashboard_received_from: ["received-from"],
 };
 
 async function start() {
@@ -68,7 +73,11 @@ async function start() {
     };
 
     const show = (name, visible) => {
-        root.querySelector(`[data-card="${name}"]`).hidden = !visible;
+        const section = root.querySelector(`[data-card="${name}"]`);
+        // there is no Subscriptions card without subscriptions
+        if (section) {
+            section.hidden = !visible;
+        }
         if (visible) {
             hidden.delete(name);
         } else {
@@ -80,6 +89,9 @@ async function start() {
         const visible = false !== preferences[preference];
         names.forEach((name) => show(name, visible));
         const input = document.getElementById(preference);
+        if (!input) {
+            continue;
+        }
         input.checked = visible;
         input.addEventListener("change", () => {
             setVariable(preference, input.checked);

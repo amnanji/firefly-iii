@@ -52,12 +52,17 @@
     grid-column: span 8;
 }
 
+.bf-span-6 {
+    grid-column: span 6;
+}
+
 .bf-span-4 {
     grid-column: span 4;
 }
 
 @container (max-width: 860px) {
     .bf-span-8,
+    .bf-span-6,
     .bf-span-4 {
         grid-column: 1 / -1;
     }
