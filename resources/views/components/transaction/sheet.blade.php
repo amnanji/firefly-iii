@@ -106,9 +106,9 @@
                         <div class="bf-group-title-bar"><span>{{ __('firefly.tx_sheet_group_' . $group) }}</span></div>
                     </div>
                     @foreach($fields as $field => $definition)
-                        <div class="bf-srow bf-field {{ ['description' => 'transaction-info', 'amount' => 'amount-info', 'budget' => 'optional-info'][$field] ?? '' }}" data-row="{{ $field }}" data-in-group="{{ $group }}" x-show="fieldShown('{{ $field }}')"
+                        <div class="bf-srow bf-field" data-row="{{ $field }}" data-in-group="{{ $group }}" x-show="fieldShown('{{ $field }}')"
                              :class="isPinned('{{ $field }}') ? 'bf-pinned' : ''">
-                            <div class="bf-rl">
+                            <div class="bf-rl {{ ['description' => 'transaction-info', 'amount' => 'amount-info', 'budget' => 'optional-info'][$field] ?? '' }}">
                                 @if('foreign' === $field)
                                     <span x-text="'transfer' === groupProperties.transactionType ? {{ json_encode(__('firefly.amount_destination_account'), JSON_UNESCAPED_UNICODE) }} : {{ json_encode($definition[0], JSON_UNESCAPED_UNICODE) }}">{{ $definition[0] }}</span>
                                 @else

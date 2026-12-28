@@ -33,10 +33,13 @@
         }
     }
 
-    // a focused field scrolls out from behind the labels, not under them.
     .bf-sheet-scroll {
         overflow-x: auto;
-        scroll-padding-left: 14.5rem;
+    }
+
+    // a focused field scrolls out from behind the labels, not under them.
+    .bf-scell :is(input, select, textarea, button, a) {
+        scroll-margin-left: 14.5rem;
     }
 
     .bf-sheet {
@@ -70,6 +73,11 @@
         font-weight: 600;
         background: var(--bs-body-bg);
         background-image: linear-gradient(var(--bs-card-bg), var(--bs-card-bg));
+    }
+
+    // the intro tour scrolls these to the top, where the header would cover them.
+    .bf-rl:is(.transaction-info, .amount-info, .optional-info) {
+        scroll-margin-top: 6rem;
     }
 
     .bf-pinned .bf-rl {
@@ -175,6 +183,19 @@
         flex: 0 1 11rem;
     }
 
+    // only here: a container would trap the suggestion menus of other fields.
+    [data-row="foreign"] .bf-control {
+        container-type: inline-size;
+    }
+
+    @container (max-width: 24rem) {
+        [data-row="foreign"] .bf-currency {
+            flex: 1 0 100%;
+            margin-bottom: 0.25rem;
+            border-radius: var(--bs-border-radius) !important;
+        }
+    }
+
     input.input-mask {
         font-size: 1.1rem;
         font-weight: 600;
@@ -187,6 +208,7 @@
 
     .bf-scell .map-size {
         min-height: 14rem;
+        isolation: isolate;
     }
 
     .bf-tf-submit .card-body {
