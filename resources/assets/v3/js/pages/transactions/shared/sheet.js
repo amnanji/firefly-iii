@@ -219,19 +219,39 @@ export const sheet = {
         return (String(this.entries[index]?.date ?? "").split(/[ T]/)[1] ?? "").slice(0, 5);
     },
 
+    // While a field is being typed it can be empty: keep the value until it is
+    // whole again, and put it back on screen if the field is left empty.
     setDatePart(event) {
         const index = parseInt(event.target.dataset.index);
-        const date = event.target.value;
-        // an emptied date is not a value: keep the old one on screen.
-        if ("" === date) {
-            event.target.value = this.datePart(index);
-            return;
+        if ("" !== event.target.value) {
+            this.entries[index].date = event.target.value + " " + (this.timePart(index) || "00:00");
         }
-        this.entries[index].date = date + " " + (this.timePart(index) || "00:00");
     },
 
     setTimePart(event) {
         const index = parseInt(event.target.dataset.index);
-        this.entries[index].date = this.datePart(index) + " " + (event.target.value || "00:00");
+        if ("" !== event.target.value) {
+            this.entries[index].date = this.datePart(index) + " " + event.target.value;
+        }
+    },
+
+    restoreDatePart(event) {
+        if ("" === event.target.value) {
+            event.target.value = this.datePart(parseInt(event.target.dataset.index));
+        }
+    },
+
+    restoreTimePart(event) {
+        if ("" === event.target.value) {
+            event.target.value = this.timePart(parseInt(event.target.dataset.index));
+        }
+    },
+
+    // on a phone only one split is on screen: show the first one with a problem.
+    showFirstError() {
+        const index = this.entries.findIndex((entry, position) => this.splitHasErrors(position));
+        if (index >= 0 && !this.splitHasErrors(this.activeSplit)) {
+            this.activateSplit(index);
+        }
     },
 };

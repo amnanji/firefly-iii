@@ -71,7 +71,7 @@
                     </button>
                 </template>
             </div>
-            <button type="button" class="btn btn-outline-secondary bf-add-split" @click="addSplit()" :disabled="formStates.isSubmitting">
+            <button type="button" class="btn btn-outline-secondary bf-add-split split_add_btn" @click="addSplit()" :disabled="formStates.isSubmitting">
                 <em class="bi bi-plus-lg"></em> {{ __('firefly.tx_sheet_add_split') }}
             </button>
             <span class="bf-total">{{ __('firefly.total') }} <b x-text="parseTotalAmount()"></b></span>
@@ -95,20 +95,22 @@
                 </div>
 
                 <div class="bf-srow bf-group bf-group-pinned" data-row="group-pinned">
-                    <span>{{ __('firefly.tx_sheet_pinned') }}</span>
-                    <button type="button" class="btn btn-link btn-sm" @click="resetPins()">{{ __('firefly.tx_sheet_reset_pins') }}</button>
+                    <div class="bf-group-title-bar">
+                        <span>{{ __('firefly.tx_sheet_pinned') }}</span>
+                        <button type="button" class="btn btn-link btn-sm" @click="resetPins()">{{ __('firefly.tx_sheet_reset_pins') }}</button>
+                    </div>
                 </div>
 
                 @foreach($groups as $group => $fields)
                     <div class="bf-srow bf-group" data-row="group-{{ $group }}" data-group="{{ $group }}" x-show="groupShown('{{ $group }}')">
-                        <span>{{ __('firefly.tx_sheet_group_' . $group) }}</span>
+                        <div class="bf-group-title-bar"><span>{{ __('firefly.tx_sheet_group_' . $group) }}</span></div>
                     </div>
                     @foreach($fields as $field => $definition)
-                        <div class="bf-srow bf-field" data-row="{{ $field }}" data-in-group="{{ $group }}" x-show="fieldShown('{{ $field }}')"
+                        <div class="bf-srow bf-field {{ ['description' => 'transaction-info', 'amount' => 'amount-info', 'budget' => 'optional-info'][$field] ?? '' }}" data-row="{{ $field }}" data-in-group="{{ $group }}" x-show="fieldShown('{{ $field }}')"
                              :class="isPinned('{{ $field }}') ? 'bf-pinned' : ''">
                             <div class="bf-rl">
                                 @if('foreign' === $field)
-                                    <span x-text="'transfer' === groupProperties.transactionType ? i18next.t('firefly.amount_destination_account') : {{ json_encode($definition[0], JSON_UNESCAPED_UNICODE) }}">{{ $definition[0] }}</span>
+                                    <span x-text="'transfer' === groupProperties.transactionType ? {{ json_encode(__('firefly.amount_destination_account'), JSON_UNESCAPED_UNICODE) }} : {{ json_encode($definition[0], JSON_UNESCAPED_UNICODE) }}">{{ $definition[0] }}</span>
                                 @else
                                     <span>{{ $definition[0] }}</span>
                                 @endif

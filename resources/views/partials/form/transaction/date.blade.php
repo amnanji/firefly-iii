@@ -2,6 +2,7 @@
        aria-label="{{ __('firefly.date') }}"
        :value="datePart(index)"
        @change="setDatePart"
+       @blur="restoreDatePart"
        :data-index="index"
        @keyup.enter="save()"
        x-bind:disabled="true===transaction.date_disabled"

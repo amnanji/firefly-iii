@@ -27,5 +27,6 @@ export function addSplit() {
         this.entries[lastIndex].date = this.entries[lastIndex - 1].date;
     }
     this.links.push([]);
+    this.activeSplit = this.entries.length - 1;
     this.disableSplitInputs();
 }

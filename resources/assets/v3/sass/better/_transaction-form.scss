@@ -33,8 +33,10 @@
         }
     }
 
+    // a focused field scrolls out from behind the labels, not under them.
     .bf-sheet-scroll {
         overflow-x: auto;
+        scroll-padding-left: 14.5rem;
     }
 
     .bf-sheet {
@@ -61,7 +63,7 @@
     .bf-rl {
         position: sticky;
         left: 0;
-        z-index: 3;
+        z-index: 6; // above Bootstrap's focused input
         gap: 0.25rem;
         justify-content: space-between;
         font-size: 0.875rem;
@@ -115,8 +117,6 @@
     .bf-group {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem;
         padding: 1rem 0.5rem 0.35rem;
         border-bottom: 2px solid var(--bs-emphasis-color);
         font-size: 0.75rem;
@@ -129,6 +129,14 @@
             text-transform: none;
             letter-spacing: normal;
         }
+    }
+
+    .bf-group-title-bar {
+        position: sticky;
+        left: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
     }
 
     .bf-group-pinned {
@@ -279,9 +287,14 @@
             flex-basis: 100%;
         }
 
-        // The clear buttons give their room to the value.
-        .bf-clear {
+        // The clear buttons and currency give their room to the value.
+        .bf-clear,
+        .bf-control .input-group-text {
             padding-inline: 0.4rem;
+        }
+
+        input.input-mask {
+            padding-inline: 0.5rem;
         }
 
         .bf-scell .bf-currency {
@@ -313,6 +326,29 @@
         .modal .row > .col {
             flex-basis: 100%;
             margin-bottom: 0.5rem;
+        }
+    }
+}
+
+// Small phones: the label sits above its field.
+@media (max-width: 374.98px) {
+    .bf-tf {
+        .bf-sheet {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .bf-rl,
+        .bf-scell,
+        .bf-shared {
+            grid-column: 1;
+        }
+
+        .bf-field .bf-rl {
+            border-bottom: 0;
+        }
+
+        .bf-shead .bf-rl {
+            display: none;
         }
     }
 }

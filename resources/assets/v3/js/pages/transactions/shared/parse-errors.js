@@ -32,5 +32,6 @@ export function parseErrors(data) {
 
     if (Object.hasOwn(data, "errors")) {
         this.entries = spliceErrorsIntoTransactions(data.errors, this.entries);
+        this.showFirstError();
     }
 }
