@@ -5,12 +5,6 @@
 @section('content')
     <div x-data="transactions" id="form" class="bf-tf">
         <x-transaction.messages/>
-        <x-transaction.tab-list/>
-        <div class="tab-content" id="splitTabsContent">
-            <template x-for="transaction,index in entries">
-                <x-transaction.split/>
-            </template>
-        </div>
+        <x-transaction.sheet/>
     </div>
-
 @endsection

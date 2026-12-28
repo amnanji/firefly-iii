@@ -63,6 +63,7 @@ export function addAllAutocompleteToForm() {
         //
         // // render tags:
         Tags.init("select.ac-tags", {
+            fixed: true, // the sheet scrolls sideways, which would clip the menu.
             allowClear: true,
             server: urls.tag,
             liveServer: true,
