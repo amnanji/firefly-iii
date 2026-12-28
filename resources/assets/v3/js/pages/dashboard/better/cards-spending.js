@@ -1,25 +1,38 @@
-// Cash flow, Where it went and Money flow.
+// Cash flow, Where it went, Money flow, Paid to and Received from.
 
 import { endOfMonth, subMonths, startOfMonth } from "date-fns";
 import { bar, choices, h, s } from "./dom.js";
 import { iso } from "./context.js";
 
-// spending per category in the period, largest first, per currency
-let categoriesPromise = null;
+// the splits of one transaction type in the period, fetched once
+const splitsByType = new Map();
 
+function loadSplits(ctx, type) {
+    if (!splitsByType.has(type)) {
+        splitsByType.set(
+            type,
+            ctx.all("transactions", { type, start: ctx.startString, end: ctx.endString }).then((groups) => groups.flatMap((group) => group.attributes.transactions)),
+        );
+    }
+    return splitsByType.get(type);
+}
+
+// totals per name and currency, largest first
+function sum(ctx, splits, idField, nameOf) {
+    const sums = new Map();
+    for (const split of splits) {
+        const { amount, code } = converted(ctx, split);
+        const key = `${split[idField] ?? ""}-${code}`;
+        const entry = sums.get(key) ?? { id: split[idField], name: nameOf(split), code, amount: 0 };
+        entry.amount += amount;
+        sums.set(key, entry);
+    }
+    return [...sums.values()].filter((entry) => entry.amount > 0).sort((a, b) => b.amount - a.amount);
+}
+
+// spending per category in the period
 function loadCategories(ctx) {
-    categoriesPromise ??= ctx.all("transactions", { type: "withdrawal", start: ctx.startString, end: ctx.endString }).then((groups) => {
-        const sums = new Map();
-        for (const split of groups.flatMap((group) => group.attributes.transactions)) {
-            const { amount, code } = converted(ctx, split);
-            const key = `${split.category_id ?? ""}-${code}`;
-            const entry = sums.get(key) ?? { id: split.category_id, name: split.category_name ?? ctx.t("no_category"), code, amount: 0 };
-            entry.amount += amount;
-            sums.set(key, entry);
-        }
-        return [...sums.values()].filter((entry) => entry.amount > 0).sort((a, b) => b.amount - a.amount);
-    });
-    return categoriesPromise;
+    return loadSplits(ctx, "withdrawal").then((splits) => sum(ctx, splits, "category_id", (split) => split.category_name ?? ctx.t("no_category")));
 }
 
 // the amount of a split in the currency the totals use
@@ -36,7 +49,7 @@ function converted(ctx, split) {
 }
 
 export function resetCategories() {
-    categoriesPromise = null;
+    splitsByType.clear();
 }
 
 // chips for the card's currencies, then draw the chosen one
@@ -63,12 +76,12 @@ function perCurrency(ctx, tools, codes, label, draw) {
 
 const categoryUrl = (ctx, category) => (category.id ? `./categories/show/${category.id}` : "./categories/list/no-category");
 
-export async function whereItWent(ctx, body, tools) {
-    const all = await loadCategories(ctx);
+// the largest entries of each currency, each with its share of the whole
+function ranking(ctx, body, tools, all, url, emptyKey) {
     perCurrency(ctx, tools, ctx.currencies(all.map((entry) => entry.code)), ctx.periodLabel(), (code) => {
         const rows = all.filter((entry) => entry.code === code);
         if (0 === rows.length) {
-            body.replaceChildren(ctx.empty("no_spending"));
+            body.replaceChildren(ctx.empty(emptyKey));
             return;
         }
         const total = rows.reduce((sum, entry) => sum + entry.amount, 0);
@@ -85,7 +98,7 @@ export async function whereItWent(ctx, body, tools) {
                             h(
                                 "div",
                                 { class: "bf-line-row" },
-                                h("a", { class: "bf-grow", href: categoryUrl(ctx, entry) }, entry.name),
+                                h("a", { class: "bf-grow", href: url(entry) }, entry.name),
                                 h("span", { class: "bf-muted bf-small" }, `${Math.round((entry.amount / total) * 100)}%`),
                                 h("span", { class: "bf-num" }, ctx.money(entry.amount, code)),
                             ),
@@ -95,6 +108,38 @@ export async function whereItWent(ctx, body, tools) {
             ),
         );
     });
+}
+
+export async function whereItWent(ctx, body, tools) {
+    ranking(ctx, body, tools, await loadCategories(ctx), (entry) => categoryUrl(ctx, entry), "no_spending");
+}
+
+const accountUrl = (entry) => `./accounts/show/${entry.id}`;
+
+// spending by expense account
+export async function paidTo(ctx, body, tools) {
+    const splits = (await loadSplits(ctx, "withdrawal")).filter((split) => "Expense account" === split.destination_type);
+    ranking(
+        ctx,
+        body,
+        tools,
+        sum(ctx, splits, "destination_id", (split) => split.destination_name),
+        accountUrl,
+        "no_spending",
+    );
+}
+
+// income by revenue account
+export async function receivedFrom(ctx, body, tools) {
+    const splits = (await loadSplits(ctx, "deposit")).filter((split) => "Revenue account" === split.source_type);
+    ranking(
+        ctx,
+        body,
+        tools,
+        sum(ctx, splits, "source_id", (split) => split.source_name),
+        accountUrl,
+        "no_income",
+    );
 }
 
 export async function cashFlow(ctx, body, tools) {
