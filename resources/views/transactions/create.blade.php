@@ -1,18 +1,9 @@
 @extends('layout.v3.session')
 @section('content')
-<div x-data="create" id="form" class="bf-tf">
-    <x-transaction.messages />
-            <x-transaction.tab-list />
-            <div class="tab-content" id="splitTabsContent">
-                <template x-for="transaction, index in entries">
-                    <x-transaction.split />
-                </template>
-            </div>
-
+    <div x-data="create" id="form" class="bf-tf">
+        <x-transaction.messages/>
+        <x-transaction.sheet/>
     </div>
-
-
-
 @endsection
 @section('scripts')
     @vite(['js/pages/transactions/create.js'])

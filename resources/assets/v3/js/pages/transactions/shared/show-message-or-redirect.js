@@ -62,6 +62,7 @@ export function showMessageOrRedirectUser() {
         // reset the form.
         if (true === this.formStates.resetButton) {
             this.entries = [];
+            this.activeSplit = 0;
             this.links = [];
             this.preparedLinks = [];
 

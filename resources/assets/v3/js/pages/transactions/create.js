@@ -71,11 +71,15 @@ import { keyUpFromDestination } from "./shared/keyup-from-destination.js";
 import { keyUpFromDescription } from "./shared/keyup-from-description.js";
 import focusFirstInput from "../../shared/focus-first-input.js";
 import filterForeignCurrencies from "./shared/filter-foreign-currencies.js";
+import { sheet } from "./shared/sheet.js";
 
 window.enableDates = false;
 
 let create = function () {
     return {
+        // the sheet layout and its pinned fields, shared between edit/create.
+        ...sheet,
+
         // needed for translations.
         i18next: null,
 
@@ -285,6 +289,7 @@ let create = function () {
 
         init() {
             this.i18next = i18next;
+            this.$nextTick(() => this.loadPins());
             this.addSplit();
 
             // load currencies and save in form data.

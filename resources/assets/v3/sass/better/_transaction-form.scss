@@ -1,63 +1,230 @@
-// Adding and editing a transaction.
+// Adding and editing a transaction: one row per field, one column per split.
 
 .bf-tf {
-    // The field takes the room beside its icon.
-    .transaction-info,
-    .optional-info,
-    .card-body {
-        > .row > .col-sm-10,
-        > div > .row > .col-sm-10,
-        > div > div > .row > .col-sm-10 {
-            flex: 1 1 0;
-            min-width: 0;
-        }
+    .bf-type {
+        color: var(--bs-secondary-color);
+        margin-bottom: 0.75rem;
     }
 
-    // Currency above its amount, so neither is squeezed.
-    .amount-info .card-body .row > [class*="col-sm-"] {
-        width: 100%;
+    .bf-group-title {
+        max-width: 32rem;
+        margin-bottom: 0.75rem;
     }
 
-    .amount-info .col-form-label {
-        display: block !important;
-        padding-top: 0;
-    }
-
-    .amount-info .form-label:empty,
-    .amount-info .col-sm-3 > label.form-label {
-        display: none;
-    }
-
-    .amount-info .form-select {
+    .bf-sheet-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
         margin-bottom: 0.5rem;
     }
 
-    .amount-info input.input-mask {
-        font-size: 1.35rem;
-        font-weight: 600;
-    }
-
-    // Nothing to fill in: no box.
-    .card:not(:has(.card-body input, .card-body select, .card-body textarea, .card-body button, .card-body .map-size)) {
+    // Phones only: which split is on screen.
+    .bf-split-picker {
         display: none;
     }
 
-    // A long description does not stretch its tab.
-    #splitTabs .nav-link span {
-        display: inline-block;
-        max-width: 14rem;
+    .bf-total {
+        margin-left: auto;
+
+        b {
+            font-size: 1.15rem;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    .bf-sheet-scroll {
+        overflow-x: auto;
+    }
+
+    .bf-sheet {
+        display: grid;
+        grid-template-columns: 14rem repeat(var(--bf-splits, 1), minmax(16rem, 1fr));
+    }
+
+    .bf-srow {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+    }
+
+    .bf-rl,
+    .bf-scell {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        padding: 0.3rem 0.5rem;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    // The label stays put while many splits scroll sideways.
+    .bf-rl {
+        position: sticky;
+        left: 0;
+        z-index: 6; // above Bootstrap's focused input
+        gap: 0.25rem;
+        justify-content: space-between;
+        font-size: 0.875rem;
+        font-weight: 600;
+        background: var(--bs-body-bg);
+        background-image: linear-gradient(var(--bs-card-bg), var(--bs-card-bg));
+    }
+
+    // the intro tour scrolls these to the top, where the header would cover them.
+    .bf-rl:is(.transaction-info, .amount-info, .optional-info),
+    .bf-add-split {
+        scroll-margin-top: 6rem;
+    }
+
+    .bf-pinned .bf-rl {
+        background-image: linear-gradient(var(--bs-primary-bg-subtle), var(--bs-primary-bg-subtle)), linear-gradient(var(--bs-card-bg), var(--bs-card-bg));
+    }
+
+    .bf-scell {
+        gap: 0.5rem;
+    }
+
+    .bf-control {
+        flex: 1;
+        min-width: 0;
+
+        .form-control-feedback {
+            color: var(--bs-secondary-color);
+        }
+    }
+
+    .bf-shared {
+        grid-column: 2 / -1;
+    }
+
+    .bf-shared-note {
+        flex: none;
+        font-size: 0.75rem;
+        color: var(--bs-secondary-color);
+    }
+
+    .bf-shead {
+        > .bf-rl,
+        > .bf-scell {
+            border-bottom: 2px solid var(--bs-emphasis-color);
+            justify-content: space-between;
+            font-weight: 650;
+        }
+    }
+
+    .bf-shead-name {
         overflow: hidden;
         text-overflow: ellipsis;
-        vertical-align: bottom;
         white-space: nowrap;
     }
 
-    #splitTabs .nav-link.disabled span {
-        max-width: none;
+    .bf-group {
+        display: flex;
+        align-items: center;
+        padding: 1rem 0.5rem 0.35rem;
+        border-bottom: 2px solid var(--bs-emphasis-color);
+        font-size: 0.75rem;
+        font-weight: 650;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+
+        .btn {
+            padding-block: 0;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+    }
+
+    .bf-group-title-bar {
+        position: sticky;
+        left: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .bf-group-pinned {
+        color: var(--bs-primary-text-emphasis);
+    }
+
+    .bf-icon-btn {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 0;
+        border-radius: var(--bs-border-radius);
+        background: none;
+        color: var(--bs-secondary-color);
+
+        &:hover {
+            background: var(--bs-tertiary-bg);
+            color: var(--bs-emphasis-color);
+        }
+    }
+
+    .bf-pin[aria-pressed="true"] {
+        color: var(--bs-primary-text-emphasis);
+    }
+
+    // Quiet fields until they are used.
+    .bf-scell .form-control,
+    .bf-scell .form-select {
+        min-width: 0;
+    }
+
+    .bf-scell .bf-currency {
+        flex: 0 1 11rem;
+    }
+
+    // only here: a container would trap the suggestion menus of other fields.
+    [data-row="foreign"] .bf-control {
+        container-type: inline-size;
+    }
+
+    @container (max-width: 24rem) {
+        [data-row="foreign"] .bf-currency {
+            flex: 1 0 100%;
+            margin-bottom: 0.25rem;
+            border-radius: var(--bs-border-radius) !important;
+        }
+    }
+
+    input.input-mask {
+        font-size: 1.1rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .bf-scell textarea {
+        min-height: 4rem;
+    }
+
+    .bf-scell .map-size {
+        min-height: 14rem;
+        isolation: isolate;
+    }
+
+    .bf-tf-submit .card-body {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .bf-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.25rem;
     }
 
     .bf-tf-actions {
-        text-align: end;
+        display: flex;
+        gap: 0.5rem;
+        margin-left: auto;
     }
 
     // The highlighted suggestion keeps its small print readable.
@@ -66,24 +233,99 @@
     }
 }
 
-@media (max-width: 575.98px) {
+@media (max-width: 767.98px) {
     .bf-tf {
-        // The icons stay: they tell filled fields apart.
-        .card-body .row > label.col-form-label.col-sm-1 {
-            display: block !important;
-            width: 2.25rem;
-            padding-right: 0;
+        .bf-sheet-card .card-body {
+            padding-inline: 0.5rem;
         }
 
-        // Buttons stack, in the order the keyboard visits them.
-        .bf-tf-actions .btn-group {
+        .bf-split-picker {
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
             gap: 0.5rem;
 
-            > .btn {
-                margin: 0;
-                border-radius: var(--bs-border-radius) !important;
+            .bf-stab {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                max-width: 11rem;
+                padding: 0.35rem 0.75rem;
+                border: 1px solid var(--bs-border-color);
+                border-radius: var(--bs-border-radius);
+                background: none;
+                color: inherit;
+                text-align: left;
+
+                b {
+                    max-width: 100%;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
+                span {
+                    font-size: 0.8rem;
+                }
+
+                &.active {
+                    border-color: var(--bs-primary);
+                    background: var(--bs-primary-bg-subtle);
+                }
+
+                &.bf-has-errors {
+                    border-color: var(--bs-danger);
+                }
+            }
+        }
+
+        .bf-sheet {
+            grid-template-columns: 7.5rem minmax(0, 1fr);
+        }
+
+        // One split at a time; shared values are always there.
+        .bf-scell.bf-off {
+            display: none !important;
+        }
+
+        .bf-rl,
+        .bf-scell {
+            padding-inline: 0.25rem;
+        }
+
+        .bf-rl {
+            font-size: 0.8rem;
+        }
+
+        .bf-scell {
+            flex-wrap: wrap;
+            row-gap: 0;
+        }
+
+        .bf-control {
+            flex-basis: 100%;
+        }
+
+        // The clear buttons and currency give their room to the value.
+        .bf-clear,
+        .bf-control .input-group-text {
+            padding-inline: 0.4rem;
+        }
+
+        input.input-mask {
+            padding-inline: 0.5rem;
+        }
+
+        .bf-scell .bf-currency {
+            flex-basis: 100%;
+            border-radius: var(--bs-border-radius) !important;
+            margin-bottom: 0.25rem;
+        }
+
+        .bf-tf-actions {
+            width: 100%;
+
+            .btn {
+                flex: 1;
             }
         }
 
@@ -102,6 +344,29 @@
         .modal .row > .col {
             flex-basis: 100%;
             margin-bottom: 0.5rem;
+        }
+    }
+}
+
+// Small phones: the label sits above its field.
+@media (max-width: 374.98px) {
+    .bf-tf {
+        .bf-sheet {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .bf-rl,
+        .bf-scell,
+        .bf-shared {
+            grid-column: 1;
+        }
+
+        .bf-field .bf-rl {
+            border-bottom: 0;
+        }
+
+        .bf-shead .bf-rl {
+            display: none;
         }
     }
 }

@@ -40,6 +40,9 @@ export function renderMap(index, useDefault) {
     // console.log('zoom', zoomLevel);
 
     this.maps[index] = L.map(el).setView([latitude, longitude], zoomLevel);
+    // columns come and go, so follow the size of the box.
+    const map = this.maps[index];
+    new ResizeObserver(() => map.invalidateSize()).observe(el);
     this.maps[index].on("click", this.onMapClick.bind(this));
     this.maps[index].on("zoom", this.onMapZoom.bind(this));
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
