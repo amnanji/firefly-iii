@@ -37,9 +37,10 @@
         overflow-x: auto;
     }
 
-    // a focused field scrolls out from behind the labels, not under them.
-    .bf-scell :is(input, select, textarea, button, a) {
-        scroll-margin-left: 14.5rem;
+    // a focused field scrolls out from behind the labels, not under them. Only while
+    // a field has focus: the pins live under the labels and must not scroll the sheet.
+    .bf-sheet-scroll:has(.bf-scell:focus-within) {
+        scroll-padding-left: 14.5rem;
     }
 
     .bf-sheet {
@@ -76,7 +77,8 @@
     }
 
     // the intro tour scrolls these to the top, where the header would cover them.
-    .bf-rl:is(.transaction-info, .amount-info, .optional-info) {
+    .bf-rl:is(.transaction-info, .amount-info, .optional-info),
+    .bf-add-split {
         scroll-margin-top: 6rem;
     }
 
