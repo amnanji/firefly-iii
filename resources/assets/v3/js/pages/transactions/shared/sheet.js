@@ -80,6 +80,7 @@ function arrange(pins) {
 export const sheet = {
     pins: [...DEFAULT_PINS],
     activeSplit: 0,
+    pointerHeld: false,
 
     loadPins() {
         arrange(this.pins);
@@ -210,12 +211,21 @@ export const sheet = {
         this.activateSplit(0);
     },
 
+    holdPointer() {
+        this.pointerHeld = true;
+    },
+
+    releasePointer() {
+        this.pointerHeld = false;
+    },
+
     // A focused field must not stay under the label column, which floats over the
     // sheet. Browsers leave a partly covered field where it is, so move it here.
     revealField(event) {
         const field = event.target;
         const scroller = event.currentTarget;
-        if (null === field.closest(".bf-scell")) {
+        // not for the mouse: moving the sheet under the pointer would lose the click.
+        if (this.pointerHeld || null === field.closest(".bf-scell")) {
             return;
         }
         // after the browser's own scrolling to the focused field.
