@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="POST" action="{{ route('profile.change-password.post') }}" accept-charset="UTF-8" class="form-horizontal" id="change-password">
+    <form data-ff-done="password" data-ff-land="answer" method="POST" action="{{ route('profile.change-password.post') }}" accept-charset="UTF-8" class="form-horizontal" id="change-password">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
 
         <div class="row">

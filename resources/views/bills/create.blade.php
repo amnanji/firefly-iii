@@ -1,7 +1,7 @@
 @extends('layout.v3.session')
 @section('content')
 
-    <form x-data="index" method="POST" action="{{ route('subscriptions.store') }}" accept-charset="UTF-8" class="form-horizontal" id="store" enctype="multipart/form-data">
+    <form data-ff-done="bill" data-ff-land="answer" x-data="index" method="POST" action="{{ route('subscriptions.store') }}" accept-charset="UTF-8" class="form-horizontal" id="store" enctype="multipart/form-data">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
         <input type="hidden" name="_from" value="{{ $from }}" />
 

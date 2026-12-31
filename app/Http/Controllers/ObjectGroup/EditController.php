@@ -83,6 +83,6 @@ final class EditController extends Controller
             return redirect(route('object-groups.edit', [$piggyBank->id]));
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('object-groups.index'));
     }
 }

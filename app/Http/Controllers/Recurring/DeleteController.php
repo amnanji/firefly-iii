@@ -76,10 +76,11 @@ final class DeleteController extends Controller
      */
     public function destroy(RecurringRepositoryInterface $repository, Request $request, Recurrence $recurrence): RedirectResponse
     {
+        $id = (int) $recurrence->id;
         $repository->destroy($recurrence);
         $request->session()->flash('success', (string) trans('firefly.recurrence_deleted', ['title' => $recurrence->title]));
         Preferences::mark();
 
-        return redirect(route('index').$this->postFrom);
+        return $this->redirectAfterDelete('recurring', $id, route('recurring.index'));
     }
 }

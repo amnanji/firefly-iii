@@ -115,7 +115,7 @@
                     @endif
                 </div>
                 <div class="card-footer">
-                    <form action="{{ route('subscriptions.rescan',$object['data']['id']) }}" method="post">
+                    <form data-ff-done data-ff-land="self" action="{{ route('subscriptions.rescan',$object['data']['id']) }}" method="post">
                         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
                         <p>
                             <input type="submit" name="submit" value="{{ __('firefly.rescan_old') }}" class="btn btn-outline-secondary"/>

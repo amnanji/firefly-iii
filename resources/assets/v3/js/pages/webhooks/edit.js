@@ -139,7 +139,7 @@ let edit = function () {
                 })
                 .then((response) => {
                     let webhookId = parseInt(response.data.data.id);
-                    window.location.href = window.previousUrl + "?webhook_id=" + webhookId + "&message=updated";
+                    window.ff3History.finish("webhooks/show/" + webhookId + "?webhook_id=" + webhookId + "&message=updated");
                 })
                 .catch((error) => {
                     this.error_message = error.response.data.message;

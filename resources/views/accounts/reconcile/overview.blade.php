@@ -7,7 +7,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" tabindex="-1" aria-label="{{ __('firefly.close') }}"></button>
         </div>
 
-        <form class="form-horizontal inline" id="income" action="{{ $route }}" method="POST">
+        <form data-ff-done data-ff-land="answer" data-ff-dead="{{ route('accounts.reconcile', [$account->id]) }}" class="form-horizontal inline" id="income" action="{{ $route }}" method="POST">
             <div class="modal-body">
                 <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
                 <input type="hidden" name="start" value="{{ $start->format('Y-m-d') }}"/>

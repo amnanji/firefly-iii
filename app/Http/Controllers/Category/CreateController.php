@@ -123,6 +123,6 @@ final class CreateController extends Controller
             return redirect(route('categories.create'))->withInput();
         }
 
-        return redirect(route('categories.index'));
+        return redirect(route('categories.show', [$category->id]));
     }
 }

@@ -16,7 +16,7 @@
                     </p>
                 </div>
                 <div class="card-footer text-end">
-                    <a href="{{ URL::previous() }}" class="btn-outline-secondary btn">{{ trans('form.cancel') }}</a>
+                    <a data-ff-cancel href="{{ URL::previous() }}" class="btn-outline-secondary btn">{{ trans('form.cancel') }}</a>
                     <input type="submit" id="button" name="submit" value="{{ trans('form.deletePermanently') }}"
                            class="btn btn-danger"/>
                 </div>
@@ -31,7 +31,10 @@
             $('#button').click(function() {
                 var url = "{{ route('index') }}/api/v1/webhooks/{{ $webhook->id }}";
                 $.ajax({url: url, type: 'DELETE'}).done(function() {
-                    window.location = "{{ URL::previous() }}?webhook_id={{ $webhook->id }}&message=deleted";
+                    window.ff3History.deleted("{{ route('webhooks.index') }}?webhook_id={{ $webhook->id }}&message=deleted", [
+                        "{{ route('webhooks.show', [$webhook->id]) }}",
+                        "{{ route('webhooks.edit', [$webhook->id]) }}"
+                    ]);
                 });
             });
         });

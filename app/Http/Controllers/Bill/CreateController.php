@@ -132,6 +132,6 @@ final class CreateController extends Controller
             return redirect(route('bills.create'))->withInput();
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('subscriptions.show', [$bill->id]));
     }
 }

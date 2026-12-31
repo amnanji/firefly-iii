@@ -152,6 +152,6 @@ final class EditController extends Controller
             return redirect(route('budgets.edit', [$budget->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('budgets.show', [$budget->id]));
     }
 }

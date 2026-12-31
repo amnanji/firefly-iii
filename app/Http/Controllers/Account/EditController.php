@@ -210,6 +210,6 @@ final class EditController extends Controller
             return redirect(route('accounts.edit', [$account->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('accounts.show', [$account->id]));
     }
 }

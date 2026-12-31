@@ -22,7 +22,7 @@ Technical stuff
 -->
 
 
-    <form action="{{ route('settings.configuration.index.post') }}" method="post" id="store" class="form-horizontal">
+    <form data-ff-done data-ff-land="self" action="{{ route('settings.configuration.index.post') }}" method="post" id="store" class="form-horizontal">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         {{--  security --}}
         <div class="row">

@@ -2,7 +2,7 @@
 @section('content')
     <div class="row">
         <div class="col-lg-6 col-md-12 col-sm-12 col-xs-12">
-            <form action="{{ route('settings.notification.post') }}" method="post">
+            <form data-ff-done data-ff-land="self" action="{{ route('settings.notification.post') }}" method="post">
                 <input type="hidden" name="_token" value="{{ csrf_token() }}">
                 <div class="card mb-2">
                     <div class="card-header">
@@ -40,7 +40,7 @@
             </form>
         </div>
             <div class="col-lg-6 col-md-12 col-sm-12 col-xs-12">
-                <form action="{{ route('settings.notification.test') }}" method="post">
+                <form data-ff-done data-ff-land="self" action="{{ route('settings.notification.test') }}" method="post">
                 <input type="hidden" name="_token" value="{{ csrf_token() }}">
                 <div class="card mb-2">
                     <div class="card-header">

@@ -33,6 +33,7 @@ use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\Support\Facades\Steam;
 use FireflyIII\Support\Http\Controllers\RequestInformation;
 use FireflyIII\Support\Http\Controllers\UserNavigation;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Foundation\Validation\ValidatesRequests;
@@ -178,6 +179,18 @@ abstract class Controller extends BaseController
 
             return $next($request);
         });
+    }
+
+    /**
+     * Back to where the delete was started from, unless that was a page of the deleted record.
+     */
+    protected function redirectAfterDelete(string $section, int $id, string $fallback): RedirectResponse
+    {
+        if (1 === preg_match(sprintf('#/%s/(show|edit|delete)/%d($|[/?\#])#', $section, $id), (string) $this->postFrom)) {
+            return redirect($fallback);
+        }
+
+        return redirect(route('index').$this->postFrom);
     }
 
     private function generateReturnUrl(): string

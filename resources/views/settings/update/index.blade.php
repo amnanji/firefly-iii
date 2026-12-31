@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form action="{{ route('settings.update-check.post') }}" method="post" id="store" class="form-horizontal">
+    <form data-ff-done data-ff-land="self" action="{{ route('settings.update-check.post') }}" method="post" id="store" class="form-horizontal">
 
         <div class="row">
 

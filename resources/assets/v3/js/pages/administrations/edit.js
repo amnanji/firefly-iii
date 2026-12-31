@@ -99,7 +99,7 @@ let edit = function () {
                 })
                 .then((response) => {
                     let administrationId = parseInt(response.data.data.id);
-                    window.location.href = "./administrations?user_group_id=" + administrationId + "&message=updated";
+                    window.ff3History.finish("administrations?user_group_id=" + administrationId + "&message=updated");
                 })
                 .catch((error) => {
                     this.error_message = error.response.data.message;

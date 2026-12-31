@@ -7,7 +7,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('firefly.close') }}"></button>
         </div>
 
-        <form class="inline"  action="{{ route('budget-limits.update', [$budgetLimit->id]) }}" method="POST">
+        <form data-ff-done data-ff-land="self" class="inline"  action="{{ route('budget-limits.update', [$budgetLimit->id]) }}" method="POST">
             <div class="modal-body">
                 <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
                 <input type="hidden" name="redirect" value="true"/>

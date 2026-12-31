@@ -125,7 +125,7 @@ let create = function () {
                 .post(data)
                 .then((response) => {
                     let webhookId = parseInt(response.data.data.id);
-                    window.location.href = window.previousUrl + "?webhook_id=" + webhookId + "&message=created";
+                    window.ff3History.finish("webhooks/show/" + webhookId + "?webhook_id=" + webhookId + "&message=created");
                 })
                 .catch((error) => {
                     //console.log(error.response.data);

@@ -74,12 +74,13 @@ final class DeleteController extends Controller
      */
     public function destroy(Request $request, Category $category): RedirectResponse
     {
+        $id = (int) $category->id;
         $name = $category->name;
         $this->repository->destroy($category);
 
         $request->session()->flash('success', (string) trans('firefly.deleted_category', ['name' => $name]));
         Preferences::mark();
 
-        return redirect(route('index').$this->postFrom);
+        return $this->redirectAfterDelete('categories', $id, route('categories.index'));
     }
 }

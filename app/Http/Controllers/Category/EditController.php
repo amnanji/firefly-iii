@@ -107,9 +107,9 @@ final class EditController extends Controller
         Preferences::mark();
 
         if (1 === (int) $request->input('return_to_edit')) {
-            return redirect(route('accounts.edit', [$category->id]))->withInput(['return_to_edit' => 1]);
+            return redirect(route('categories.edit', [$category->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('categories.show', [$category->id]));
     }
 }

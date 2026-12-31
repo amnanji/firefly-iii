@@ -31,7 +31,7 @@
 
 {{-- INFO MESSAGE (CAN BE MULTIPLE) --}}
 @if(session()->has('info'))
-<div class="alert alert-info alert-dismissible fade show" role="alert">
+<div class="alert alert-info alert-dismissible fade show" role="alert" data-ff-flash>
     {{-- MULTIPLE INFO MESSAGE --}}
     @if(!is_string(session('info')) && is_iterable(session('info')) && count(session('info')) > 1)
     <strong>

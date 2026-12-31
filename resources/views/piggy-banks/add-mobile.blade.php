@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="POST" action="{{ route('piggy-banks.add', $piggyBank->id) }}" accept-charset="UTF-8" class="form-horizontal" id="store">
+    <form data-ff-done method="POST" action="{{ route('piggy-banks.add', $piggyBank->id) }}" accept-charset="UTF-8" class="form-horizontal" id="store">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
         <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12">

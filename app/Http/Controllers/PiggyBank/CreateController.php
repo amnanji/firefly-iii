@@ -134,6 +134,6 @@ final class CreateController extends Controller
             return redirect(route('piggy-banks.create'))->withInput();
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('piggy-banks.show', [$piggyBank->id]));
     }
 }

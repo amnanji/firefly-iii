@@ -201,6 +201,6 @@ final class EditController extends Controller
             return redirect(route('recurring.edit', [$recurrence->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('recurring.show', [$recurrence->id]));
     }
 }

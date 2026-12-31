@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="post" action="{{ route('settings.links.update', $linkType->id) }}" class="form-horizontal"
+    <form data-ff-done="link" data-ff-land="answer" method="post" action="{{ route('settings.links.update', $linkType->id) }}" class="form-horizontal"
           accept-charset="UTF-8"
           enctype="multipart/form-data">
         <input type="hidden" name="id" value="{{ $linkType->id }}"/>

@@ -52,7 +52,7 @@ export default () => ({
         // save form and submit for v1.
         document.getElementById("customStart").value = formatDate(window.store.get("start"), "yyyy-MM-dd");
         document.getElementById("customEnd").value = formatDate(window.store.get("end"), "yyyy-MM-dd");
-        document.getElementById("daterange-form").submit();
+        document.getElementById("daterange-form").requestSubmit();
     },
     language: "en_US",
     viewRange: "1M",
