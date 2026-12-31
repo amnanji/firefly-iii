@@ -23,6 +23,8 @@
     "use strict";
     var key = 'ff3-arrive';
     var pages = 'ff3-pages';
+    var submitted = 'ff3-submitted';
+    var messages = 'ff3-messages';
 
     // the same page, whatever message it was asked to show.
     function page(address) {
@@ -45,6 +47,67 @@
         sessionStorage.setItem(pages, JSON.stringify(all));
     }
 
+    // reads a note left by an earlier page, and throws it away.
+    function take(name) {
+        var value = JSON.parse(sessionStorage.getItem(name));
+        sessionStorage.removeItem(name);
+        return value;
+    }
+
+    // step back to an earlier entry, and once there open the address in its place.
+    function stepBackTo(entry, entryPage, address, flash) {
+        sessionStorage.setItem(key, JSON.stringify({on: entryPage, address: address, flash: flash}));
+        window.navigation.traverseTo(entry.key);
+    }
+
+    // after a posted form, the form is still behind the page the server answered with. Step
+    // back to where the user was before it, and skip pages of anything that was deleted.
+    function leaveSubmitted() {
+        var note = take(submitted);
+        if (null === note) {
+            return false;
+        }
+        var index = window.navigation.currentEntry.index;
+        var entries = window.navigation.entries();
+        var loaded = window.performance.getEntriesByType('navigation')[0];
+        // a failed validation redirects back to the form, and a followed link redirects nothing.
+        if (page(window.location.href) === note.form || !loaded || 0 === loaded.redirectCount) {
+            return false;
+        }
+        if (!entries[index - 1] || entries[index - 1].key !== note.key) {
+            return false;
+        }
+        var seen = known();
+        var first = index - 1;
+        while (first > 0 && -1 !== note.dead.concat(note.form).indexOf(seen[entries[first - 1].key])) {
+            first--;
+        }
+        var flash = Array.from(document.querySelectorAll('[data-ff-flash]'), function (element) {
+            return element.outerHTML;
+        }).join('');
+        var before = entries[first - 1];
+        if (before && seen[before.key]) {
+            stepBackTo(before, seen[before.key], new URL(seen[before.key], window.location.origin).href, flash);
+            return true;
+        }
+        // nothing to go back to: the answer takes the place of the form.
+        stepBackTo(entries[first], seen[entries[first].key], window.location.href, flash);
+        return true;
+    }
+
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!window.navigation || event.defaultPrevented || !form.matches('[data-ff-done]')) {
+            return;
+        }
+        var dead = (form.getAttribute('data-ff-dead') || '').split(' ').filter(Boolean);
+        sessionStorage.setItem(submitted, JSON.stringify({
+            key: window.navigation.currentEntry.key,
+            form: page(window.location.href),
+            dead: dead.map(page)
+        }));
+    });
+
     if (window.navigation) {
         remember();
         // some lists change their own address without loading a new page.
@@ -60,8 +123,7 @@
             if (window.navigation) {
                 var behind = window.navigation.entries()[window.navigation.currentEntry.index - 1];
                 if (behind && known()[behind.key] === page(target)) {
-                    sessionStorage.setItem(key, target);
-                    window.navigation.traverseTo(behind.key);
+                    stepBackTo(behind, page(target), target, '');
                     return;
                 }
             }
@@ -74,13 +136,21 @@
         if (window.navigation) {
             remember();
         }
-        var target = sessionStorage.getItem(key);
-        if (null === target) {
+        var arrival = take(key);
+        if (null !== arrival) {
+            if (page(window.location.href) === arrival.on) {
+                sessionStorage.setItem(messages, JSON.stringify({on: page(arrival.address), flash: arrival.flash}));
+                window.location.replace(arrival.address);
+                return;
+            }
+        }
+        if (window.navigation && leaveSubmitted()) {
             return;
         }
-        sessionStorage.removeItem(key);
-        if (page(window.location.href) === page(target)) {
-            window.location.replace(target);
+        var message = take(messages);
+        var content = document.querySelector('.app-content .container-fluid');
+        if (null !== message && null !== content && page(window.location.href) === message.on) {
+            content.insertAdjacentHTML('afterbegin', message.flash);
         }
     });
 

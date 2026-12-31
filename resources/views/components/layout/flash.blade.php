@@ -16,7 +16,7 @@
 
 {{-- SUCCESS MESSAGE (ALWAYS SINGULAR) --}}
 @if(\Illuminate\Support\Facades\Session::has('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <div class="alert alert-success alert-dismissible fade show" role="alert" data-ff-flash>
         <strong>{{ __('firefly.flash_success') }}</strong>
         @if(\Illuminate\Support\Facades\Session::has('success_url'))
             <a href="{{ session('success_url') }}">
@@ -65,7 +65,7 @@
 
 {{--  WARNING MESSAGE (ALWAYS SINGULAR) --}}
 @if(session()->has('warning'))
-    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+    <div class="alert alert-warning alert-dismissible fade show" role="alert" data-ff-flash>
     <strong>{{ __('firefly.flash_warning') }}</strong> {{ session('warning') }}
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('firefly.close') }}"></button>
 </div>
@@ -73,7 +73,7 @@
 
 {{-- ERROR MESSAGE (CAN BE MULTIPLE) --}}
 @if(session()->has('error'))
-<div class="alert alert-danger alert-dismissible fade show" role="alert">
+<div class="alert alert-danger alert-dismissible fade show" role="alert" data-ff-flash>
     {{-- MULTIPLE ERRORS (BAD) --}}
     @if(!is_string(session('error')) && is_iterable(session('error')) && count(session('error')) > 1)
     <strong>

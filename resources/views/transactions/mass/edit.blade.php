@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="POST" action="{{ route('transactions.mass.update') }}" accept-charset="UTF-8" class="form-horizontal" x-data="edit">
+    <form method="POST" action="{{ route('transactions.mass.update') }}" accept-charset="UTF-8" class="form-horizontal" x-data="edit" data-ff-done>
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
         <input name="_from" type="hidden" value="{{ $from }}">
 
@@ -166,7 +166,7 @@
                         </table>
                     </div>
                     <div class="card-footer text-end">
-                        <a href="{{ route('index') }}" class="btn-outline-secondary btn">{{ trans('form.cancel') }}</a>
+                        <a href="{{ route('index') }}" class="btn-outline-secondary btn" data-ff-cancel>{{ trans('form.cancel') }}</a>
                         <input type="submit" name="submit" value="{{ trans('form.update_all_journals') }}" class="btn btn-success "/>
                     </div>
                 </div>
