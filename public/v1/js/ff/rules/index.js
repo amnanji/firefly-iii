@@ -17,27 +17,18 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-var fixHelper = function (e, tr) {
-    "use strict";
-    var $originals = tr.children();
-    var $helper = tr.clone();
-    $helper.children().each(function (index) {
-        // Set helper cell sizes to match the original sizes
-        $(this).width($originals.eq(index).width());
-    });
-    return $helper;
-};
+// The rules page: search and filters, folding groups, switches, the detail pane
+// and drag to reorder.
+
+var ruleFilter = {state: 'all', moment: '', words: []};
 
 function createCookie(name, value, days) {
     "use strict";
-    var expires;
-
+    var expires = "";
     if (days) {
         var date = new Date();
         date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
         expires = "; expires=" + date.toGMTString();
-    } else {
-        expires = "";
     }
     document.cookie = encodeURIComponent(name) + "=" + encodeURIComponent(value) + expires + "; path=/";
 }
@@ -45,232 +36,249 @@ function createCookie(name, value, days) {
 function readCookie(name) {
     "use strict";
     var nameEQ = encodeURIComponent(name) + "=";
-    var ca = document.cookie.split(';');
-    for (var i = 0; i < ca.length; i++) {
-        var c = ca[i];
-        while (c.charAt(0) === ' ') {
-            c = c.substring(1, c.length);
-        }
-        if (c.indexOf(nameEQ) === 0) {
-            return decodeURIComponent(c.substring(nameEQ.length, c.length));
-        }
+    var found = document.cookie.split(';').map(function (part) {
+        return part.trim();
+    }).find(function (part) {
+        return 0 === part.indexOf(nameEQ);
+    });
+    return found ? decodeURIComponent(found.substring(nameEQ.length)) : null;
+}
+
+function isFiltering() {
+    "use strict";
+    return 'all' !== ruleFilter.state || '' !== ruleFilter.moment || 0 !== ruleFilter.words.length;
+}
+
+// Groups keep the fold the user chose; a search opens every group with a match.
+function showFold(group) {
+    "use strict";
+    var saved = readCookie('rule-box-collapse-' + group.data('group'));
+    var open = isFiltering() || (null === saved ? 1 === group.data('first') : 'expanded' === saved);
+    group.toggleClass('bf-rules-group-open', open);
+    group.find('.bf-rules-group-title').attr('aria-expanded', open ? 'true' : 'false');
+}
+
+function fold(group, open) {
+    "use strict";
+    createCookie('rule-box-collapse-' + group.data('group'), open ? 'expanded' : 'collapsed', 90);
+    group.toggleClass('bf-rules-group-open', open);
+    group.find('.bf-rules-group-title').attr('aria-expanded', open ? 'true' : 'false');
+}
+
+function applyFilter() {
+    "use strict";
+    var filtering = isFiltering();
+    var shown = 0;
+    var total = 0;
+    $('.bf-rules-group').each(function () {
+        var group = $(this);
+        var hits = 0;
+        group.find('.bf-rules-row').each(function () {
+            var row = $(this);
+            var text = String(row.data('search')).toLowerCase();
+            var match = ('all' === ruleFilter.state || ('on' === ruleFilter.state) === ('1' === row.attr('data-active')))
+                && ('' === ruleFilter.moment || ruleFilter.moment === row.attr('data-moment'))
+                && ruleFilter.words.every(function (word) {
+                    return text.indexOf(word) >= 0;
+                });
+            row.toggleClass('d-none', !match);
+            hits += match ? 1 : 0;
+        });
+        var count = group.find('.bf-rules-group-count');
+        count.text(filtering ? String(count.data('some')).replace(':shown', hits).replace(':total', count.data('total')) : count.data('all'));
+        group.toggleClass('d-none', filtering && 0 === hits);
+        shown += hits;
+        total += group.find('.bf-rules-row').length;
+        showFold(group);
+    });
+    var showing = $('#rules-showing');
+    showing.text(filtering ? String(showing.data('text')).replace(':shown', shown).replace(':total', total) : '');
+    $('#rules-none').toggleClass('d-none', !filtering || 0 !== shown);
+    // a partial list cannot be reordered.
+    $('.bf-rules').toggleClass('bf-rules-filtered', filtering);
+    $('.bf-rules-row-list').sortable(filtering ? 'disable' : 'enable');
+}
+
+// The pane only exists beside the list on wide screens.
+function paneShown() {
+    "use strict";
+    return $('#rules-pane').is(':visible');
+}
+
+function pick(row) {
+    "use strict";
+    $('.bf-rules-row').removeClass('bf-rules-row-picked');
+    row.addClass('bf-rules-row-picked');
+    var template = row.find('template.bf-rules-row-detail')[0];
+    $('#rules-pane').empty().append(template.content.cloneNode(true));
+}
+
+// Switching, copying and moving reload the page; the search and filters stay.
+function reloadKeepingFilter() {
+    "use strict";
+    sessionStorage.setItem('rules-filter', JSON.stringify({
+        search: $('#rules-search').val(),
+        state: ruleFilter.state,
+        moment: ruleFilter.moment
+    }));
+    location.reload();
+}
+
+function restoreFilter() {
+    "use strict";
+    var saved = sessionStorage.getItem('rules-filter');
+    if (null === saved) {
+        return;
     }
-    return null;
+    sessionStorage.removeItem('rules-filter');
+    var filter = JSON.parse(saved);
+    ruleFilter.state = filter.state;
+    ruleFilter.moment = filter.moment;
+    ruleFilter.words = filter.search.toLowerCase().split(/\s+/).filter(Boolean);
+    $('#rules-search').val(filter.search);
+    $('#rules-moment').val(filter.moment);
+    $('.rules-state').removeClass('active').attr('aria-pressed', 'false');
+    $('.rules-state[data-state="' + filter.state + '"]').addClass('active').attr('aria-pressed', 'true');
+    applyFilter();
+}
+
+function toggleRule() {
+    "use strict";
+    var box = $(this);
+    var row = box.closest('.bf-rules-row');
+    var active = box.prop('checked');
+    box.prop('disabled', true);
+    $.ajax({
+        url: 'api/v1/rules/' + row.data('id'),
+        method: 'PUT',
+        contentType: 'application/json',
+        headers: {Accept: 'application/json', 'X-CSRF-TOKEN': token},
+        data: JSON.stringify({active: active})
+    }).done(function () {
+        // the menu and the pane depend on the state, so take them from the server again.
+        reloadKeepingFilter();
+    }).fail(function () {
+        box.prop('checked', !active).prop('disabled', false);
+        alert('I failed :(');
+    });
 }
 
 function moveRuleGroup(e) {
-    let box = $(e.currentTarget);
-    var direction = box.data('direction');
-    var groupId = box.data('id');
-
-    $.post(moveRuleGroupUrl, {_token: token, direction: direction, id: groupId}).then(function () {
-        location.reload();
-    }).fail(function() {
+    "use strict";
+    var box = $(e.currentTarget);
+    $.post(moveRuleGroupUrl, {_token: token, direction: box.data('direction'), id: box.data('id')}).then(function () {
+        reloadKeepingFilter();
+    }).fail(function () {
         alert('I failed :(');
     });
-
     return false;
 }
 
 function duplicateRule(e) {
-    let box = $(e.currentTarget);
-    var ruleId = box.data('id');
-    $.post(duplicateRuleUrl, {_token: token, id: ruleId}).then(function () {
-        location.reload();
-    }).fail(function() {
+    "use strict";
+    var box = $(e.currentTarget);
+    $.post(duplicateRuleUrl, {_token: token, id: box.data('id')}).then(function () {
+        reloadKeepingFilter();
+    }).fail(function () {
         alert('I failed :(');
     });
-
     return false;
 }
 
-
-$(function () {
-      "use strict";
-
-    //   // basic trigger on collapse button.
-    // $('.collapse-button').click(function (e) {
-    //     var box = $(e.currentTarget).closest('.rules-card');
-    //     //box.toggleClass('collapsed-box');
-    //     var groupId = parseInt(box.data('group'));
-    //     var cookieName = 'rule-card-collapse-' + groupId;
-    //     if (box.hasClass('collapsed-card')) {
-    //         createCookie(cookieName, 'collapsed', 90);
-    //         console.log('set cookie collapsed');
-    //     } else {
-    //         createCookie(cookieName, 'expanded', 90);
-    //         console.log('set cookie expanded');
-    //     }
-    // });
-
-
-
-      $('.group-rules').find('tbody').sortable(
-          {
-              helper: fixHelper,
-              stop: sortStop,
-              handle: '.rule-handle',
-              cursor: "move"
-          }
-      );
-
-      // show rule triggers
-      $('.rule-triggers-show').click(function (e) {
-          var obj = $(e.currentTarget);
-          $('.rule-trigger-list[data-id="' + obj.data('id') + '"]').removeClass('d-none');
-          $('.rule-triggers-show[data-id="' + obj.data('id') + '"]').addClass('d-none');
-      });
-
-      $('.rule-trigger-list').each(function(i,v) {
-          var obj = $(v);
-          if(obj.data('count') > 2) {
-              obj.addClass('d-none');
-              $('.rule-triggers-show[data-id="' + obj.data('id') + '"]').removeClass('d-none');
-          }
-      });
-    // show rule actions
-    $('.rule-actions-show').click(function (e) {
-        var obj = $(e.currentTarget);
-        $('.rule-action-list[data-id="' + obj.data('id') + '"]').removeClass('d-none');
-        $('.rule-actions-show[data-id="' + obj.data('id') + '"]').addClass('d-none');
+// Move to the end of another group.
+function moveToGroup() {
+    "use strict";
+    var select = $(this);
+    var groupId = parseInt(select.val(), 10);
+    if (!groupId) {
+        return;
+    }
+    var order = $('.bf-rules-row-list[data-group="' + groupId + '"] > .bf-rules-row').length + 1;
+    $.post('rules/move-rule/' + select.data('id') + '/' + groupId, {order: order, _token: token}).then(function () {
+        reloadKeepingFilter();
+    }).fail(function () {
+        alert('I failed :(');
     });
-
-    $('.rule-action-list').each(function(i,v) {
-        var obj = $(v);
-        if(obj.data('count') > 1) {
-            obj.addClass('d-none');
-            $('.rule-actions-show[data-id="' + obj.data('id') + '"]').removeClass('d-none');
-        }
-    });
-
-      $('.move-group').click(moveRuleGroup);
-      $('.duplicate-rule').click(duplicateRule);
-
-      $('.rules-card').each(function (i, v) {
-          var box = $(v);
-          var groupId = box.data('group');
-          var cookieName = 'rule-box-collapse-' + groupId;
-          if ('collapsed' === readCookie(cookieName)) {
-              box.addClass('collapsed-card');
-              console.log('Card ' + groupId + ' is collapsed');
-              return;
-          }
-          console.log('Card ' + groupId + ' is not collapsed');
-      });
-
-      document.querySelectorAll('.rules-card').forEach(function (i) {
-          i.addEventListener('collapsed.lte.card-widget', function (e) {
-              var box = $(e.currentTarget);
-              console.log('Card ' + box.data('group') + ' is now collapsed.');
-              var groupId = box.data('group');
-              var cookieName = 'rule-box-collapse-' + groupId;
-              createCookie(cookieName, 'collapsed', 90);
-              //alert('ho!')
-          });
-          i.addEventListener('expanded.lte.card-widget', function (e) {
-              var box = $(e.currentTarget);
-              console.log('Card ' + box.data('group') + ' is now expanded.');
-              var groupId = box.data('group');
-              var cookieName = 'rule-box-collapse-' + groupId;
-              createCookie(cookieName, 'expanded', 90);
-              //alert('hi!')
-          });
-      });
-
-    // document.getElementById('rules-card-1').addEventListener('expanded.lte.card-widget', function (e) {
-    //     console.log(e);
-    // });
-    //   $('.rules-card').on('expanded.lte.card-widget', function (e) {
-      //
-      // });
-      //
-      // $('.rules-card').on('collapsed.lte.card-widget', function (e) {
-      //
-      // });
-
-      //collapsed-box
-
-
-      // test rule triggers button:
-      $('.test_rule_triggers').click(testRuleTriggers);
-  }
-);
+}
 
 function testRuleTriggers(e) {
-    var obj = $(e.target);
-    var ruleId = parseInt(obj.data('id'));
-    var icon = obj;
-    if (obj.prop("tagName") === 'A') {
-        icon = $('span', obj);
-    }
-    // change icon:
-    icon.addClass('bi bi-hourglass').removeClass('bi-flask');
-
+    "use strict";
+    var link = $(e.currentTarget);
+    var icon = $('span.bi', link);
     var modal = $("#testTriggerModal");
-    // respond to modal:
-    modal.on('hide.bs.modal', function () {
-        disableRuleSpinners();
-    });
-
-    // Find a list of existing transactions that match these triggers
-    $.get('rules/test-rule/' + ruleId).done(function (data) {
-        // Set title and body
+    icon.addClass('bi-hourglass').removeClass('bi-flask');
+    $.get('rules/test-rule/' + parseInt(link.data('id'), 10)).done(function (data) {
         modal.find(".transactions-list").html(data.html);
-
-        // Show warning if appropriate
         if (data.warning) {
             modal.find(".transaction-warning .warning-contents").text(data.warning);
-            modal.find(".transaction-warning").removeClass('d-none');
-        } else {
-            modal.find(".transaction-warning").addClass('d-none');
         }
-
-        // Show the modal dialog
+        modal.find(".transaction-warning").toggleClass('d-none', !data.warning);
         modal.modal('show');
     }).fail(function () {
         alert('Cannot get transactions for given triggers.');
-        disableRuleSpinners();
+    }).always(function () {
+        icon.addClass('bi-flask').removeClass('bi-hourglass');
     });
-
     return false;
 }
 
-function disableRuleSpinners() {
-    $('i.test_rule_triggers').removeClass('bi bi-hourglass').addClass('bi-flask');
-}
-
-
 function sortStop(event, ui) {
     "use strict";
+    var list = ui.item.parent();
+    var order = list.children('.bf-rules-row').index(ui.item) + 1;
+    $.post('rules/move-rule/' + ui.item.data('id') + '/' + list.data('group'), {order: order, _token: token}).fail(function () {
+        alert('I failed :(');
+        location.reload();
+    });
+}
 
-    // resort / move rule
-    $.each($('.group-rules'), function (i, v) {
-        $.each($('tr.single-rule', $(v)), function (counter, value) {
-            var holder = $(value);
-            var position = parseInt(holder.data('position'));
-            var ruleGroupId = holder.data('group-id');
-            var ruleId = holder.data('id');
-            var originalOrder = parseInt(holder.data('order'));
-            var newOrder;
+$(function () {
+    "use strict";
+    $('.bf-rules-row-list').sortable({handle: '.rule-handle', cursor: 'move', stop: sortStop});
 
-            if (position === counter) {
-                // not changed, position is what it should be.
-                return;
-            }
-            if (position < counter) {
-                // position is less.
-                console.log('Rule #' + ruleId + ' moved down from position ' + originalOrder + ' to ' + (counter + 1));
-            }
-            if (position > counter) {
-                console.log('Rule #' + ruleId + ' moved up from position ' + originalOrder + ' to ' + (counter + 1));
-            }
-            // update position:
-            holder.data('position', counter);
-            newOrder = counter + 1;
-
-            $.post('rules/move-rule/' + ruleId + '/' + ruleGroupId, {order: newOrder, _token: token});
+    $('.bf-rules-group').each(function () {
+        showFold($(this));
+    });
+    restoreFilter();
+    $('.bf-rules-group-title').on('click', function () {
+        var group = $(this).closest('.bf-rules-group');
+        fold(group, !group.hasClass('bf-rules-group-open'));
+    });
+    $('#rules-expand, #rules-collapse').on('click', function () {
+        var open = 'rules-expand' === this.id;
+        $('.bf-rules-group').each(function () {
+            fold($(this), open);
         });
     });
 
+    $('#rules-search').on('input', function () {
+        ruleFilter.words = this.value.toLowerCase().split(/\s+/).filter(Boolean);
+        applyFilter();
+    });
+    $('.rules-state').on('click', function () {
+        $('.rules-state').removeClass('active').attr('aria-pressed', 'false');
+        $(this).addClass('active').attr('aria-pressed', 'true');
+        ruleFilter.state = $(this).data('state');
+        applyFilter();
+    });
+    $('#rules-moment').on('change', function () {
+        ruleFilter.moment = this.value;
+        applyFilter();
+    });
 
-}
+    $('.bf-rules-row-toggle').on('change', toggleRule);
+    $('.bf-rules-row-name').on('click', function (e) {
+        if (paneShown() && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+            e.preventDefault();
+            pick($(this).closest('.bf-rules-row'));
+        }
+    });
+    if (paneShown() && $('.bf-rules-row').length > 0) {
+        pick($('.bf-rules-row').first());
+    }
+
+    $(document).on('click', '.move-group', moveRuleGroup);
+    $(document).on('click', '.duplicate-rule', duplicateRule);
+    $(document).on('click', '.test_rule_triggers', testRuleTriggers);
+    $(document).on('change', '.bf-rules-detail-move', moveToGroup);
+});

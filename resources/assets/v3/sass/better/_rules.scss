@@ -1,21 +1,256 @@
-// Rules: a calm list per group; on a narrow box each rule is a block.
-// The table stays because the reorder script sorts its rows.
+// Rules: one short row per rule, a search box, foldable groups, and the picked
+// rule in full beside the list on wide screens.
 
-// Buttons move under a long group name instead of squeezing it.
-.rules-card .card-header .col:first-child {
-    flex: 1 1 9rem;
+.bf-rules-top,
+.bf-rules-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
 }
 
-.rules-card .card-header .col:last-child {
-    flex: 0 0 auto;
-    width: auto;
+.bf-rules-count {
+    flex: 1 1 18rem;
+    margin: 0;
+    color: var(--bf-muted);
+}
+
+.bf-rules-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.bf-rules-search {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    background: var(--bs-body-bg);
+    color: var(--bf-muted);
+
+    input {
+        flex: 1;
+        min-width: 0;
+        min-height: 3rem;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--bs-body-color);
+    }
+
+    &:focus-within {
+        border-color: var(--bs-primary);
+    }
+}
+
+.bf-rules-filters {
+    .form-select {
+        width: auto;
+        max-width: 100%;
+    }
+}
+
+.bf-rules-showing {
     margin-left: auto;
+    color: var(--bf-muted);
+    font-size: 0.85rem;
 }
 
-// Long rule and group names wrap inside the menus.
-.rules-card .dropdown-menu {
+.bf-rules-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.bf-rules-list {
+    padding: 0.25rem 0.75rem 0.5rem;
+}
+
+.bf-rules-pane {
+    display: none;
+    padding: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 1200px) {
+    .bf-rules-layout {
+        grid-template-columns: minmax(0, 1fr) 21rem;
+    }
+
+    .bf-rules-pane {
+        display: block;
+        position: sticky;
+        top: 4.5rem;
+        max-height: calc(100vh - 5.5rem);
+        overflow-y: auto;
+    }
+}
+
+.bf-rules-none {
+    margin: 0;
+    padding: 1.5rem 0.5rem;
+    color: var(--bf-muted);
+}
+
+.bf-rules-group-head {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+    border-bottom: 2px solid var(--bs-emphasis-color);
+}
+
+.bf-rules-group-title {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+
+    > .bi {
+        transition: transform 0.15s;
+    }
+}
+
+.bf-rules-group-open > .bf-rules-group-head .bf-rules-group-title > .bi {
+    transform: rotate(90deg);
+}
+
+.bf-rules-group-count {
+    flex: none;
+}
+
+.bf-rules-group-name {
+    min-width: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.bf-rules-group-count,
+.bf-rules-group-about {
+    color: var(--bf-muted);
+    font-size: 0.82rem;
+}
+
+.bf-rules-group-about {
+    margin: 0;
+    padding: 0.5rem 0.25rem;
+    overflow-wrap: anywhere;
+}
+
+.bf-rules-group-body {
+    display: none;
+}
+
+.bf-rules-group-open > .bf-rules-group-body {
+    display: block;
+}
+
+.bf-rules-row-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bf-rules-row {
+    display: grid;
+    grid-template-columns: 1.1rem 2.75rem minmax(0, 14rem) minmax(0, 1fr) auto 2.25rem;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 2.9rem;
+    padding: 0.2rem 0.25rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    font-size: 0.85rem;
+
+    &:hover {
+        background: var(--bs-tertiary-bg);
+    }
+
+    .form-check {
+        margin: 0;
+        padding-left: 2.5rem;
+    }
+}
+
+.bf-rules-row-picked,
+.bf-rules-row-picked:hover {
+    background: var(--bs-primary-bg-subtle);
+}
+
+.bf-rules-row-off > :is(.bf-rules-row-name, .bf-rules-row-summary, .bf-rules-row-chips) {
+    opacity: 0.55;
+}
+
+.bf-rules-row-handle {
+    color: var(--bf-muted);
+    cursor: grab;
+}
+
+.bf-rules-filtered .bf-rules-row-handle {
+    visibility: hidden;
+}
+
+.bf-rules-row.ui-sortable-helper {
+    background: var(--bs-body-bg);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 20%);
+}
+
+.bf-rules-row-name {
+    overflow: hidden;
+    color: var(--bs-body-color);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bf-rules-row-summary {
+    overflow: hidden;
+    color: var(--bf-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bf-rules-row-chips {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.bf-rules-chip {
+    display: inline-block;
+    padding: 0.05rem 0.55rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.6;
+    white-space: nowrap;
+}
+
+.bf-rules-row-more {
+    color: var(--bf-muted);
+}
+
+.bf-rules .dropdown-menu {
     width: max-content;
-    max-width: min(20rem, calc(100vw - 4rem));
+    max-width: min(20rem, calc(100vw - 3rem));
 
     .dropdown-item {
         white-space: normal;
@@ -23,167 +258,121 @@
     }
 }
 
-.rules-card .card-title {
-    overflow-wrap: anywhere;
-}
+// Phones: name over a two line summary, switch and menu at the sides. A media
+// query, because a query container would keep the menus under the bottom bar.
+@media (max-width: 767.98px) {
+    .bf-rules-row {
+        grid-template-columns: 2.75rem minmax(0, 1fr) 2.25rem;
+        grid-template-areas:
+            "switch name menu"
+            "switch summary menu"
+            "switch chips menu";
+        row-gap: 0.1rem;
+        padding-block: 0.5rem;
 
-.bf-ru-box {
-    container-type: inline-size;
-}
-
-.bf-ru-about {
-    color: var(--bf-muted);
-    overflow-wrap: anywhere;
-}
-
-.bf-ru-list {
-    margin-bottom: 0;
-
-    th {
-        color: var(--bf-muted);
-        font-size: 0.72rem;
-        font-weight: 650;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-    }
-
-    th,
-    td {
-        padding: 0.7rem 0.5rem;
-        vertical-align: top;
-        overflow-wrap: anywhere;
-    }
-
-    .bf-ru-drag,
-    .bf-ru-menu {
-        width: 3rem;
-    }
-
-    .bf-ru-name {
-        width: 30%;
-        font-weight: 500;
-
-        small {
-            font-weight: 400;
-        }
-
-        // A code block in a description would squeeze the other columns.
-        pre {
-            white-space: pre-wrap;
-
-            code {
-                overflow-wrap: anywhere;
-            }
-        }
-
-        img {
-            max-width: 100%;
-        }
-    }
-
-    ul {
-        margin: 0;
-        padding: 0;
-        list-style: none;
-    }
-
-    li + li {
-        margin-top: 0.2rem;
-    }
-
-    .pointer {
-        cursor: pointer;
-        text-decoration: underline;
-    }
-
-    .rule-handle {
-        color: var(--bf-muted);
-        cursor: grab;
-    }
-
-    .bf-ru-more {
-        color: var(--bf-muted);
-    }
-
-    .bf-ru-label {
-        display: none;
-    }
-
-    // The row being dragged covers the rows it passes over.
-    tbody tr.ui-sortable-helper {
-        background: var(--bs-body-bg);
-        box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 20%);
-
-        > td {
-            --bs-table-bg-state: transparent;
-        }
-    }
-}
-
-@container (max-width: 43.99rem) {
-    .bf-ru-list {
-        display: block;
-
-        > thead {
+        > .bf-rules-row-handle {
             display: none;
         }
 
-        > tbody {
-            display: block;
+        > .form-check {
+            grid-area: switch;
         }
 
-        > tbody > tr {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr) auto;
-            grid-template-areas:
-                "drag name menu"
-                ". triggers triggers"
-                ". actions actions";
-            column-gap: 0.5rem;
-            padding: 0.75rem 0;
-            border-bottom: 1px solid var(--bs-border-color);
-
-            &:last-child {
-                border-bottom: 0;
-            }
-        }
-
-        // Outrank the column widths set for the wide table.
-        > tbody > tr > td.markdown,
-        > tbody > tr > td {
-            width: auto;
-            padding: 0;
-            border: 0;
-            --bs-table-bg-state: transparent;
-        }
-
-        > tbody > tr > .bf-ru-drag {
-            grid-area: drag;
-        }
-
-        > tbody > tr > .bf-ru-name {
+        > .bf-rules-row-name {
             grid-area: name;
-            align-self: center;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
 
-        > tbody > tr > .bf-ru-triggers {
-            grid-area: triggers;
-            margin-top: 0.5rem;
+        > .bf-rules-row-summary {
+            grid-area: summary;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
 
-        > tbody > tr > .bf-ru-actions {
-            grid-area: actions;
-            margin-top: 0.5rem;
+        > .bf-rules-row-chips {
+            grid-area: chips;
         }
 
-        > tbody > tr > .bf-ru-menu {
+        > .dropdown {
             grid-area: menu;
         }
+    }
 
-        .bf-ru-label {
-            display: block;
-            color: var(--bf-muted);
-            font-size: 0.75rem;
-        }
+    .bf-rules-group-run {
+        display: none;
+    }
+}
+
+.bf-rules-detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--bs-emphasis-color);
+
+    h3 {
+        min-width: 0;
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+}
+
+.bf-rules-detail-muted {
+    margin-bottom: 0.35rem;
+    color: var(--bf-muted);
+    font-size: 0.82rem;
+}
+
+.bf-rules-detail-about {
+    font-size: 0.85rem;
+
+    pre {
+        white-space: pre-wrap;
+    }
+
+    img {
+        max-width: 100%;
+    }
+}
+
+.bf-rules-detail-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-bottom: 0.9rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+        padding: 0.15rem 0.6rem;
+        border-radius: var(--bs-border-radius);
+        background: var(--bs-tertiary-bg);
+        font-size: 0.82rem;
+    }
+}
+
+.bf-rules-detail-then li {
+    background: var(--bs-primary-bg-subtle);
+}
+
+.bf-rules-detail-off {
+    text-decoration: line-through;
+}
+
+.bf-rules-detail-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+
+    .form-select {
+        grid-column: 1 / -1;
+        min-width: 0;
     }
 }
