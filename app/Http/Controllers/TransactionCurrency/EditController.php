@@ -125,6 +125,6 @@ final class EditController extends Controller
             return redirect(route('currencies.edit', [$currency->id]));
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('currencies.index'));
     }
 }

@@ -163,7 +163,7 @@
                 </div>
             @endif
         </div>
-        <form id="reset-form" action="{{ route('piggy-banks.reset', [$piggyBank->id]) }}" method="POST" class="hidden">
+        <form data-ff-done data-ff-land="self" id="reset-form" action="{{ route('piggy-banks.reset', [$piggyBank->id]) }}" method="POST" class="hidden">
             <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         </form>
     </div>

@@ -84,6 +84,8 @@ final class DeleteController extends Controller
      */
     public function destroy(Request $request, Account $account): RedirectResponse
     {
+        $id = (int) $account->id;
+        $shortName = (string) config(sprintf('firefly.shortNamesByFullName.%s', $account->accountType->type));
         if (!$this->isEditableAccount($account)) {
             return $this->redirectAccountToAccount($account);
         }
@@ -98,6 +100,6 @@ final class DeleteController extends Controller
         $request->session()->flash('success', (string) trans(sprintf('firefly.%s_deleted', $typeName), ['name' => $name]));
         Preferences::mark();
 
-        return redirect(route('index').$this->postFrom);
+        return $this->redirectAfterDelete('accounts', $id, route('accounts.index', [$shortName]));
     }
 }

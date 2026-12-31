@@ -254,6 +254,6 @@ final class CreateController extends Controller
             return redirect(route('recurring.create').'?_from='.$this->requestFrom)->withInput();
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('recurring.show', [$recurrence->id]));
     }
 }

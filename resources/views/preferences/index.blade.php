@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="POST" action="{{ route('preferences.update') }}" accept-charset="UTF-8" class="form-horizontal"
+    <form data-ff-done data-ff-land="self" method="POST" action="{{ route('preferences.update') }}" accept-charset="UTF-8" class="form-horizontal"
           id="preferences">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
 

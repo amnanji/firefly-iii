@@ -6,7 +6,7 @@
         @endphp
         <x-empty-page :route="route('tags.create')" type="tags" object-type="default" />
     @endif
-    <form action="{{ route('tags.mass-destroy') }}" method="post" x-data="index">
+    <form data-ff-done data-ff-land="self" action="{{ route('tags.mass-destroy') }}" method="post" x-data="index">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         @if(0 !== $count)
             <div class="bf-tg-intro">

@@ -74,11 +74,12 @@ final class DeleteController extends Controller
      */
     public function destroy(Request $request, Budget $budget): RedirectResponse
     {
+        $id = (int) $budget->id;
         $name = $budget->name;
         $this->repository->destroy($budget);
         $request->session()->flash('success', (string) trans('firefly.deleted_budget', ['name' => $name]));
         Preferences::mark();
 
-        return redirect(route('index').$this->postFrom);
+        return $this->redirectAfterDelete('budgets', $id, route('budgets.index'));
     }
 }

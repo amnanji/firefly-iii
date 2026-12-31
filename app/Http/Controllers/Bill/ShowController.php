@@ -82,13 +82,13 @@ final class ShowController extends Controller
         if (false === $bill->active) {
             $request->session()->flash('warning', (string) trans('firefly.cannot_scan_inactive_bill'));
 
-            return redirect(route('bills.show', [$bill->id]));
+            return redirect(route('subscriptions.show', [$bill->id]));
         }
         $set        = $this->repository->getRulesForBill($bill);
         if (0 === $set->count()) {
             $request->session()->flash('error', (string) trans('firefly.no_rules_for_bill'));
 
-            return redirect(route('bills.show', [$bill->id]));
+            return redirect(route('subscriptions.show', [$bill->id]));
         }
 
         // unlink all journals:
@@ -105,7 +105,7 @@ final class ShowController extends Controller
         $request->session()->flash('success', trans_choice('firefly.rescanned_bill', $total));
         Preferences::mark();
 
-        return redirect(route('bills.show', [$bill->id]));
+        return redirect(route('subscriptions.show', [$bill->id]));
     }
 
     /**

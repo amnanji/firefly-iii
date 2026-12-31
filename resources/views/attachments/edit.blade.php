@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="POST" action="{{ route('attachments.update', $attachment->id) }}" accept-charset="UTF-8"
+    <form data-ff-done="attachment" method="POST" action="{{ route('attachments.update', $attachment->id) }}" accept-charset="UTF-8"
           class="form-horizontal" id="update">
 
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>

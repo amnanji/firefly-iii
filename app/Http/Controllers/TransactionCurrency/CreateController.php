@@ -121,6 +121,6 @@ final class CreateController extends Controller
             }
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('currencies.index'));
     }
 }

@@ -1,7 +1,7 @@
 @extends('layout.v3.session')
 @section('content')
 
-    <form action="{{ route('recurring.store') }}" method="post" id="store" class="form-horizontal"
+    <form data-ff-done="recurring" data-ff-land="answer" action="{{ route('recurring.store') }}" method="post" id="store" class="form-horizontal"
           enctype="multipart/form-data" x-data="create">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         <input type="hidden" name="_from" value="{{ $from }}" />

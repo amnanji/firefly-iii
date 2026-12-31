@@ -8,7 +8,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('firefly.close') }}"></button>
         </div>
 
-        <form class="inline" id="income" action="{{ route('budget-limits.store') }}" method="POST">
+        <form data-ff-done data-ff-land="self" class="inline" id="income" action="{{ route('budget-limits.store') }}" method="POST">
             <div class="modal-body">
                 <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
                 <input type="hidden" name="start" value="{{ $start->format('Y-m-d') }}"/>

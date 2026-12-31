@@ -41,7 +41,7 @@ let show = function () {
         },
         confirmHistoryRemoval() {
             if (confirm(i18next.t("firefly.reset_history_confirm"))) {
-                document.getElementById("reset-form").submit();
+                document.getElementById("reset-form").requestSubmit();
             }
             return false;
         },

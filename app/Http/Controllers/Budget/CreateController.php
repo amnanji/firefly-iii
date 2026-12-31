@@ -132,6 +132,6 @@ final class CreateController extends Controller
             return redirect(route('budgets.create'))->withInput();
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('budgets.show', [$budget->id]));
     }
 }

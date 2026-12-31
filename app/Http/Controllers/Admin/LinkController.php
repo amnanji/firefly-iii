@@ -202,7 +202,7 @@ final class LinkController extends Controller
             return redirect(route('settings.links.create'))->withInput();
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('settings.links.index'));
     }
 
     /**
@@ -229,6 +229,6 @@ final class LinkController extends Controller
             return redirect(route('settings.links.edit', [$linkType->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('settings.links.index'));
     }
 }

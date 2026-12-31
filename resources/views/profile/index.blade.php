@@ -79,7 +79,7 @@
                             <p>
                                 <input id="token" type="text" class="form-control" name="token" value="{{ $accessToken->data }}" size="32" maxlength="32" readonly/>
                             </p>
-                            <form action="{{ route('profile.regenerate') }}" method="post">
+                            <form data-ff-done data-ff-land="self" action="{{ route('profile.regenerate') }}" method="post">
                                 <p>
 
                                     <input type="hidden" name="_token" value="{{ csrf_token() }}"/>

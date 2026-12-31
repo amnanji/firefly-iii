@@ -73,10 +73,11 @@ final class DeleteController extends Controller
      */
     public function destroy(PiggyBank $piggyBank): RedirectResponse
     {
+        $id = (int) $piggyBank->id;
         session()->flash('success', (string) trans('firefly.deleted_piggy_bank', ['name' => $piggyBank->name]));
         Preferences::mark();
         $this->piggyRepos->destroy($piggyBank);
 
-        return redirect(route('index').$this->postFrom);
+        return $this->redirectAfterDelete('piggy-banks', $id, route('piggy-banks.index'));
     }
 }

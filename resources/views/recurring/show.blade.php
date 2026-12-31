@@ -88,7 +88,7 @@
                                 <th scope="row">{{ $occ['date']->isoFormat(trans('config.month_and_date_day_js')) }}</th>
                                 <td>
                                     @if(!$occ['fired'])
-                                        <form action="{{ route('recurring.trigger', [$recurrence['id']]) }}" method="post"
+                                        <form data-ff-done data-ff-land="self" action="{{ route('recurring.trigger', [$recurrence['id']]) }}" method="post"
                                               class="inline">
                                             <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="date"

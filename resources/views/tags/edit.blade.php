@@ -7,7 +7,7 @@
     </script>
 
 
-    <form method="post" action="{{ route('tags.update',$tag->id) }}" class="form-horizontal" accept-charset="UTF-8"
+    <form data-ff-done="tag" data-ff-land="answer" method="post" action="{{ route('tags.update',$tag->id) }}" class="form-horizontal" accept-charset="UTF-8"
           enctype="multipart/form-data">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         <input type="hidden" name="id" value="{{ $tag->id }}"/>

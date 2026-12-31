@@ -129,6 +129,6 @@ final class EditController extends Controller
             return redirect(route('bills.edit', [$bill->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('subscriptions.show', [$bill->id]));
     }
 }

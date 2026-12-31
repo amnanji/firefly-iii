@@ -111,6 +111,7 @@ final class TagController extends Controller
      */
     public function destroy(Tag $tag): RedirectResponse
     {
+        $id = (int) $tag->id;
         $tagName = $tag->tag;
         $this->repository->destroy($tag);
 
@@ -118,7 +119,7 @@ final class TagController extends Controller
         Preferences::mark();
 
         // multi-tab redirect
-        return redirect(route('index').$this->postFrom);
+        return $this->redirectAfterDelete('tags', $id, route('tags.index'));
     }
 
     /**
@@ -349,7 +350,7 @@ final class TagController extends Controller
         }
 
         // multi-tab redirect
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('tags.show', [$result->id]));
     }
 
     /**
@@ -385,6 +386,6 @@ final class TagController extends Controller
         }
 
         // multi-tab redirect
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('tags.show', [$tag->id]));
     }
 }

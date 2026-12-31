@@ -177,6 +177,6 @@ final class CreateController extends Controller
         }
 
         // multi-tab redirect
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('accounts.show', [$account->id]));
     }
 }

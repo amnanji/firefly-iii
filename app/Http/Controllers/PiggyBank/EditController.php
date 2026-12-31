@@ -140,6 +140,6 @@ final class EditController extends Controller
             return redirect(route('piggy-banks.edit', [$piggyBank->id]));
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('piggy-banks.show', [$piggyBank->id]));
     }
 }

@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form id="remove" class="form-horizontal" action="{{ route('piggy-banks.remove', $piggyBank->id) }}" method="POST">
+    <form data-ff-done id="remove" class="form-horizontal" action="{{ route('piggy-banks.remove', $piggyBank->id) }}" method="POST">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         <div class="row">
             <div class="col-lg-12 col-md-12 col-sm-12">

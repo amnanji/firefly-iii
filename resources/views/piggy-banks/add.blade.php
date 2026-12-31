@@ -5,7 +5,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('firefly.close') }}"></button>
         </div>
         @if($total > 0)
-            <form class="inline" id="add" action="{{ route('piggy-banks.add', $piggyBank->id) }}" method="POST">
+            <form data-ff-done data-ff-land="self" class="inline" id="add" action="{{ route('piggy-banks.add', $piggyBank->id) }}" method="POST">
                 <div class="modal-body">
                     <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
                     @foreach($accounts as $account)

@@ -6,7 +6,7 @@
         var mapboxToken = "{{ config('firefly.mapbox_api_key') }}";
     </script>
 
-    <form action="{{ route('accounts.store') }}" method="post" id="store" class="form-horizontal"
+    <form data-ff-done="account" data-ff-land="answer" action="{{ route('accounts.store') }}" method="post" id="store" class="form-horizontal"
           enctype="multipart/form-data" x-data="create">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         <input type="hidden" name="objectType" value="{{ $objectType }}"/>

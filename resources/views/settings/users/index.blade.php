@@ -3,7 +3,7 @@
     @if($allowInvites)
         <div class="row">
             <div class="col-lg-6">
-                <form action="{{ route('settings.users.invite') }}" method="post">
+                <form data-ff-done data-ff-land="self" action="{{ route('settings.users.invite') }}" method="post">
                     <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
                     <div class="card mb-2">
                         <div class="card-header">

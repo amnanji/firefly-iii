@@ -1,6 +1,6 @@
 <div class="modal-dialog">
     <div class="modal-content">
-        <form class="inline" id="remove" action="{{ route('piggy-banks.remove', $piggyBank->id) }}" method="POST">
+        <form data-ff-done data-ff-land="self" class="inline" id="remove" action="{{ route('piggy-banks.remove', $piggyBank->id) }}" method="POST">
             <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
 
             <div class="modal-header">
