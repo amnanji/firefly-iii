@@ -75,7 +75,6 @@ final class DeletedTransactionJournalObserver
         $transactionJournal->notes()->delete();
         $transactionJournal->sourceJournalLinks()->delete();
         $transactionJournal->destJournalLinks()->delete();
-        $transactionJournal->auditLogEntries()->delete();
 
         // set all transactions AFTER this one to balance_dirty for recalc.
     }

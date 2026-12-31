@@ -29,8 +29,8 @@ use FireflyIII\Helpers\Collector\GroupCollectorInterface;
 use FireflyIII\Http\Controllers\Controller;
 use FireflyIII\Models\TransactionGroup;
 use FireflyIII\Models\TransactionJournal;
-use FireflyIII\Repositories\AuditLogEntry\ALERepositoryInterface;
 use FireflyIII\Repositories\TransactionGroup\TransactionGroupRepositoryInterface;
+use FireflyIII\Support\AuditLog\TransactionHistory;
 use FireflyIII\Support\JsonApi\Enrichments\TransactionGroupEnrichment;
 use FireflyIII\Transformers\TransactionGroupTransformer;
 use FireflyIII\User;
@@ -45,7 +45,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class ShowController extends Controller
 {
-    private ALERepositoryInterface $aleRepository;
     private TransactionGroupRepositoryInterface $repository;
 
     /**
@@ -58,7 +57,6 @@ final class ShowController extends Controller
         // some useful repositories:
         $this->middleware(function ($request, $next) {
             $this->repository    = app(TransactionGroupRepositoryInterface::class);
-            $this->aleRepository = app(ALERepositoryInterface::class);
 
             app('view')->share('title', (string) trans('firefly.transactions'));
             app('view')->share('mainTitleIcon', 'bi-shuffle');
@@ -135,12 +133,7 @@ final class ShowController extends Controller
         foreach (array_keys($selectedGroup['transactions']) as $index) {
             $selectedGroup['transactions'][$index]['tags'] = $this->repository->getTagObjects((int) $selectedGroup['transactions'][$index]['transaction_journal_id']);
         }
-        // get audit log entries:
-        $groupLogEntries               = $this->aleRepository->getForObject($transactionGroup);
-        $logEntries                    = [];
-        foreach ($selectedGroup['transactions'] as $journal) {
-            $logEntries[$journal['transaction_journal_id']] = $this->aleRepository->getForId(TransactionJournal::class, $journal['transaction_journal_id']);
-        }
+        $history                       = app(TransactionHistory::class)->forGroup($transactionGroup);
 
         $events                        = $this->repository->getPiggyEvents($transactionGroup);
         $attachments                   = $this->repository->getAttachments($transactionGroup);
@@ -153,8 +146,7 @@ final class ShowController extends Controller
             'amounts'          => $amounts,
             'first'            => $first,
             'type'             => $type,
-            'logEntries'       => $logEntries,
-            'groupLogEntries'  => $groupLogEntries,
+            'history'          => $history,
             'subTitle'         => $subTitle,
             'splits'           => $splits,
             'selectedGroup'    => $selectedGroup,

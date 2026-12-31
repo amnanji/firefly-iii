@@ -43,6 +43,7 @@ use Override;
  * @property int                          $changer_id
  * @property string                       $changer_type
  * @property string                       $action
+ * @property null|string                  $via
  * @property null|array<array-key, mixed> $before
  * @property null|array<array-key, mixed> $after
  * @property Builder|Model                $auditable

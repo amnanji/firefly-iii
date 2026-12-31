@@ -37,6 +37,7 @@ use FireflyIII\Models\RuleTrigger;
 use FireflyIII\Models\TransactionJournal;
 use FireflyIII\Repositories\Journal\JournalRepositoryInterface;
 use FireflyIII\Support\Search\SearchInterface;
+use FireflyIII\Support\AuditLog\AuditRecorder;
 use FireflyIII\TransactionRules\Factory\ActionFactory;
 use FireflyIII\User;
 use Illuminate\Support\Collection;
@@ -527,7 +528,8 @@ final class SearchRuleEngine implements RuleEngineInterface
         Log::debug(sprintf('Executing rule action "%s" with value "%s"', $ruleAction->action_type, $ruleAction->action_value));
         $transaction = $this->addNotes($transaction);
         $actionClass = ActionFactory::getAction($ruleAction);
-        $result      = $actionClass->actOnArray($transaction);
+        // whatever the action changes is the rule's doing in the audit log.
+        $result      = app(AuditRecorder::class)->actingAs($ruleAction->rule, static fn () => $actionClass->actOnArray($transaction));
         $journalId   = $transaction['transaction_journal_id'] ?? 0;
         if ($result) {
             $this->resultCount[$journalId] = array_key_exists($journalId, $this->resultCount) ? $this->resultCount[$journalId]++ : 1;
