@@ -238,6 +238,34 @@
     }
 }
 
+// With several splits the sheet scrolls sideways, and a shared value stretched
+// across all of them would slide under the labels. Keep it beside them instead.
+@media (min-width: 768px) {
+    .bf-tf .bf-sheet.bf-many .bf-shared {
+        --bf-shared-width: 24rem;
+
+        .bf-control {
+            position: sticky;
+            left: 14.5rem; // the label column and the cell's own padding
+            flex: 0 1 var(--bf-shared-width);
+
+            // sticky traps the suggestion menu, so lift the field being used.
+            &:focus-within {
+                z-index: 5;
+            }
+        }
+
+        .bf-shared-note {
+            position: sticky;
+            left: calc(15rem + var(--bf-shared-width));
+        }
+    }
+
+    .bf-tf .bf-sheet.bf-many :is([data-row="date"], [data-row="time"]) .bf-shared {
+        --bf-shared-width: 14rem;
+    }
+}
+
 @media (max-width: 767.98px) {
     .bf-tf {
         .bf-sheet-card .card-body {
