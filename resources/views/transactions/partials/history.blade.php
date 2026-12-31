@@ -50,7 +50,7 @@
                     </div>
                     @if(null !== $entry['before'] || null !== $entry['after'])
                         <div class="bf-history-change">
-                            @foreach(['before', 'after'] as $side)
+                            @foreach(null === $entry['before'] ? ['after'] : ['before', 'after'] as $side)
                                 @php $value = $entry[$side]; @endphp
                                 @if('after' === $side && null !== $entry['before'])
                                     <span class="bi bi-arrow-right" aria-hidden="true"></span>
