@@ -101,7 +101,7 @@
 @endif
 
 @if($errors->count() > 0)
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <div class="alert alert-danger alert-dismissible fade show" role="alert" data-ff-flash data-ff-errors>
         {{-- MULTIPLE ERRORS (BAD) --}}
             <strong>
                 {{ trans_choice('firefly.flash_error_multiple', $errors->count(), ['count' => $errors->count()]) }}:
