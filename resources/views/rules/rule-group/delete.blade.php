@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="POST" action="{{ route('rule-groups.destroy',$ruleGroup->id) }}" accept-charset="UTF-8" class="form-horizontal" id="destroy">
+    <form method="POST" action="{{ route('rule-groups.destroy',$ruleGroup->id) }}" accept-charset="UTF-8" class="form-horizontal" id="destroy" data-ff-done="delete-rule-group">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
         <input type="hidden" name="_from" value="{{ $from }}" />
         <div class="row">
@@ -37,7 +37,7 @@
 
                     </div>
                     <div class="card-footer text-end">
-                        <a href="{{ URL::previous() }}" class="btn-outline-secondary btn">{{ trans('form.cancel') }}</a>
+                        <a href="{{ URL::previous() }}" class="btn-outline-secondary btn" data-ff-cancel>{{ trans('form.cancel') }}</a>
                         <input type="submit" name="submit" value="{{ trans('form.deletePermanently') }}" class="btn btn-danger text-end"/>
                     </div>
 

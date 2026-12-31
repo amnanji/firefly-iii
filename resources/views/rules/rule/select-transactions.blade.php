@@ -1,7 +1,7 @@
 @extends('layout.v3.session')
 @section('content')
 
-    <form method="POST" action="{{ route('rules.execute', $rule->id) }}" accept-charset="UTF-8" class="form-horizontal" id="execute-rule">
+    <form method="POST" action="{{ route('rules.execute', $rule->id) }}" accept-charset="UTF-8" class="form-horizontal" id="execute-rule" data-ff-done="run" data-ff-land="answer" data-ff-continue>
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
 
         <div class="row">

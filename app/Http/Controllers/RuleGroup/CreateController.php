@@ -87,6 +87,6 @@ final class CreateController extends Controller
             return redirect(route('rule-groups.create'))->withInput();
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('rules.index'));
     }
 }

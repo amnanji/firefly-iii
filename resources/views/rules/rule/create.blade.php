@@ -1,7 +1,7 @@
 @extends('layout.v3.session')
 @section('content')
 
-    <form method="POST" action="{{ route('rules.store') }}" accept-charset="UTF-8" class="form-horizontal" id="store">
+    <form method="POST" action="{{ route('rules.store') }}" accept-charset="UTF-8" class="form-horizontal" id="store" data-ff-done="rule" data-ff-land="answer">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
         <input type="hidden" name="_from" value="{{ $from }}" />
         <input type="hidden" name="rule_group_id" value="{{ $ruleGroup?->id }}"/>

@@ -262,6 +262,7 @@ final class CreateController extends Controller
         $rule = $this->ruleRepos->store($data);
         session()->flash('success_url', route('rules.select-transactions', [$rule->id]));
         session()->flash('success', (string) trans('firefly.stored_new_rule', ['title' => $rule->title]));
+        session()->flash('picked_rule', $rule->id);
         Preferences::mark();
 
         // redirect to show bill.
@@ -277,6 +278,6 @@ final class CreateController extends Controller
             return redirect(route('rules.create', [$data['rule_group_id']]))->withInput();
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('rules.index'));
     }
 }

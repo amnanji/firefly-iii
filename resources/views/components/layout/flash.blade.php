@@ -16,7 +16,7 @@
 
 {{-- SUCCESS MESSAGE (ALWAYS SINGULAR) --}}
 @if(\Illuminate\Support\Facades\Session::has('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert" data-ff-flash>
+    <div class="alert alert-success alert-dismissible fade show" role="alert" data-ff-flash data-ff-pick="{{ session('picked_rule') }}">
         <strong>{{ __('firefly.flash_success') }}</strong>
         @if(\Illuminate\Support\Facades\Session::has('success_url'))
             <a href="{{ session('success_url') }}">

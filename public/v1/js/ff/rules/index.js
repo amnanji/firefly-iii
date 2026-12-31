@@ -113,6 +113,20 @@ function pick(row) {
     $('#rules-pane').empty().append(template.content.cloneNode(true));
 }
 
+// After saving or running a rule, the message names it: show that one.
+function pickSaved() {
+    "use strict";
+    var row = $('.bf-rules-row[data-id="' + $('[data-ff-pick]').attr('data-ff-pick') + '"]');
+    if (0 === row.length) {
+        return;
+    }
+    pick(row);
+    var group = row.closest('.bf-rules-group');
+    group.addClass('bf-rules-group-open');
+    group.find('.bf-rules-group-title').attr('aria-expanded', 'true');
+    row[0].scrollIntoView({block: 'nearest'});
+}
+
 // Switching, copying and moving reload the page; the search, the filters and the
 // rule in the pane stay.
 function reloadKeepingFilter() {
@@ -245,6 +259,7 @@ $(function () {
         showFold($(this));
     });
     var saved = restoreFilter();
+    document.addEventListener('ff3:message', pickSaved);
     $('.bf-rules-group-title').on('click', function () {
         var group = $(this).closest('.bf-rules-group');
         fold(group, !group.hasClass('bf-rules-group-open'));
@@ -292,6 +307,7 @@ $(function () {
             pick(again);
         }
     }
+    pickSaved();
 
     $(document).on('click', '.move-group', moveRuleGroup);
     $(document).on('click', '.duplicate-rule', duplicateRule);
