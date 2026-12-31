@@ -259,12 +259,20 @@ final class RuleRepository implements RuleRepositoryInterface, UserGroupInterfac
     #[Override]
     public function moveRule(Rule $rule, RuleGroup $ruleGroup, int $order): Rule
     {
-        if ($rule->rule_group_id !== $ruleGroup->id) {
+        if ((int) $rule->rule_group_id !== $ruleGroup->id) {
+            $oldGroup            = $rule->ruleGroup()->firstOrFail();
+            // join at the end: the number it had in the old group means nothing in this one.
+            $rule->order         = $this->maxOrder($ruleGroup) + 1;
             $rule->rule_group_id = $ruleGroup->id;
+            $rule->save();
+            $this->resetRuleOrder($oldGroup);
         }
         $rule->save();
         $rule->refresh();
         $this->setOrder($rule, $order);
+        // an order past the end would leave a gap.
+        $this->resetRuleOrder($ruleGroup);
+        $rule->refresh();
 
         return $rule;
     }
@@ -416,7 +424,7 @@ final class RuleRepository implements RuleRepositoryInterface, UserGroupInterfac
     public function update(Rule $rule, array $data): Rule
     {
         // update rule:
-        $fields = ['title', 'description', 'strict', 'rule_group_id', 'active', 'stop_processing'];
+        $fields = ['title', 'description', 'strict', 'active', 'stop_processing'];
         foreach ($fields as $field) {
             if (array_key_exists($field, $data)) {
                 $rule->{$field} = $data[$field];
@@ -427,8 +435,11 @@ final class RuleRepository implements RuleRepositoryInterface, UserGroupInterfac
         $group  = $rule->ruleGroup;
         // update the order:
         $this->resetRuleOrder($group);
-        if (array_key_exists('order', $data)) {
-            $this->moveRule($rule, $group, (int) $data['order']);
+        $rule->refresh();
+        $target = $this->user->ruleGroups()->find($data['rule_group_id'] ?? 0) ?? $group;
+        if (array_key_exists('order', $data) || $target->id !== $group->id) {
+            // a change of group without an order puts the rule at the end.
+            $this->moveRule($rule, $target, (int) ($data['order'] ?? $this->maxOrder($target) + 1));
         }
 
         // update the triggers:
