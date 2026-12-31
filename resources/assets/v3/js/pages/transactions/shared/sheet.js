@@ -227,8 +227,11 @@ export const sheet = {
     releasePointer(event) {
         this.pointerHeld = false;
         if (null !== keepScroll) {
-            event.currentTarget.document.querySelector(".bf-sheet-scroll")?.removeEventListener("scroll", keepScroll);
+            const listener = keepScroll;
+            const scroller = event.currentTarget.document.querySelector(".bf-sheet-scroll");
             keepScroll = null;
+            // the jump is reported a frame later, after a tap or a very quick click.
+            requestAnimationFrame(() => requestAnimationFrame(() => scroller?.removeEventListener("scroll", listener)));
         }
     },
 
