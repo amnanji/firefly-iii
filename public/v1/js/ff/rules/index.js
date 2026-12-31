@@ -113,22 +113,26 @@ function pick(row) {
     $('#rules-pane').empty().append(template.content.cloneNode(true));
 }
 
-// Switching, copying and moving reload the page; the search and filters stay.
+// Switching, copying and moving reload the page; the search, the filters and the
+// rule in the pane stay.
 function reloadKeepingFilter() {
     "use strict";
     sessionStorage.setItem('rules-filter', JSON.stringify({
         search: $('#rules-search').val(),
         state: ruleFilter.state,
-        moment: ruleFilter.moment
+        moment: ruleFilter.moment,
+        picked: $('.bf-rules-row-picked').data('id'),
+        group: $('.bf-rules-row-picked').closest('.bf-rules-group').data('group')
     }));
     location.reload();
 }
 
+// Returns what was saved before the reload, if anything.
 function restoreFilter() {
     "use strict";
     var saved = sessionStorage.getItem('rules-filter');
     if (null === saved) {
-        return;
+        return null;
     }
     sessionStorage.removeItem('rules-filter');
     var filter = JSON.parse(saved);
@@ -140,6 +144,7 @@ function restoreFilter() {
     $('.rules-state').removeClass('active').attr('aria-pressed', 'false');
     $('.rules-state[data-state="' + filter.state + '"]').addClass('active').attr('aria-pressed', 'true');
     applyFilter();
+    return filter;
 }
 
 function toggleRule() {
@@ -239,7 +244,7 @@ $(function () {
     $('.bf-rules-group').each(function () {
         showFold($(this));
     });
-    restoreFilter();
+    var saved = restoreFilter();
     $('.bf-rules-group-title').on('click', function () {
         var group = $(this).closest('.bf-rules-group');
         fold(group, !group.hasClass('bf-rules-group-open'));
@@ -274,7 +279,18 @@ $(function () {
         }
     });
     if (paneShown() && $('.bf-rules-row').length > 0) {
-        pick($('.bf-rules-row').first());
+        var again = $('.bf-rules-row[data-id="' + (saved && saved.picked) + '"]');
+        if (0 === again.length) {
+            pick($('.bf-rules-row').first());
+        } else {
+            // a moved rule can land in a folded group: show it, but keep the saved folds.
+            var group = again.closest('.bf-rules-group');
+            if (group.data('group') !== saved.group) {
+                group.addClass('bf-rules-group-open');
+                group.find('.bf-rules-group-title').attr('aria-expanded', 'true');
+            }
+            pick(again);
+        }
     }
 
     $(document).on('click', '.move-group', moveRuleGroup);
