@@ -25,7 +25,7 @@
     var pages = 'ff3-pages';
     var submitted = 'ff3-submitted';
     var messages = 'ff3-messages';
-    var copies = 'ff3-copies';
+    var finished = 'ff3-finished';
 
     // the same page, whatever message it was asked to show.
     function page(address) {
@@ -36,48 +36,95 @@
         return url.pathname + url.search;
     }
 
+    // All notes are kept in localStorage. Firefox does not share sessionStorage with a page that
+    // is reached by going back, so what a later page wrote would not be there. Tabs cannot read
+    // each other's notes by mistake: each note belongs to one history entry, or goes stale.
+    function read(name, empty) {
+        return JSON.parse(window.localStorage.getItem(name)) || empty;
+    }
+
+    function write(name, value) {
+        window.localStorage.setItem(name, JSON.stringify(value));
+    }
+
+    // leaves a note for a later page.
+    function leave(name, value) {
+        value.at = Date.now();
+        write(name, value);
+    }
+
+    // reads a note and throws it away, when it is fresh and meant for this page.
+    function take(name, seconds, isMine) {
+        var value = read(name, null);
+        if (null === value) {
+            return null;
+        }
+        if (Date.now() - value.at > seconds * 1000) {
+            window.localStorage.removeItem(name);
+            return null;
+        }
+        if (!isMine(value)) {
+            return null;
+        }
+        window.localStorage.removeItem(name);
+        return value;
+    }
+
     // Firefly III sends "Referrer-Policy: no-referrer", which makes the browser hide the address
     // of every other history entry. So each page notes its own address under its entry.
     function known() {
-        return JSON.parse(sessionStorage.getItem(pages) || '{}');
+        return read(pages, {});
     }
 
     function remember() {
         var all = known();
         all[window.navigation.currentEntry.key] = page(window.location.href);
-        sessionStorage.setItem(pages, JSON.stringify(all));
+        Object.keys(all).slice(0, -500).forEach(function (old) {
+            delete all[old];
+        });
+        write(pages, all);
     }
 
-    // reads a note left by an earlier page, and throws it away.
-    function take(name) {
-        var value = JSON.parse(sessionStorage.getItem(name));
-        sessionStorage.removeItem(name);
-        return value;
+    // entries of forms that are done with: going back to one of them goes on to the page before.
+    function done() {
+        return read(finished, []);
+    }
+
+    function markDone(entryKey, isDone) {
+        var list = done().filter(function (other) {
+            return other !== entryKey;
+        });
+        write(finished, (isDone ? list.concat(entryKey) : list).slice(-500));
     }
 
     // step back to an earlier entry, and once there open the address in its place.
     function stepBackTo(entry, entryPage, address, flash) {
-        sessionStorage.setItem(key, JSON.stringify({on: entryPage, address: address, flash: flash}));
+        markDone(entry.key, false);
+        leave(key, {entry: entry.key, on: entryPage, address: address, flash: flash});
         window.navigation.traverseTo(entry.key);
     }
 
-    // after a posted form, the form is still behind the page the server answered with. Step
-    // back to where the user was before it, and skip pages of anything that was deleted.
+    // after a posted form, the form is still behind the page the server answered with. Put
+    // that answer where it belongs, so going back never opens the form again.
     function leaveSubmitted() {
-        var note = take(submitted);
+        var index = window.navigation.currentEntry.index;
+        var entries = window.navigation.entries();
+        var note = take(submitted, 600, function (value) {
+            return value.key === window.navigation.currentEntry.key || (entries[index - 1] && entries[index - 1].key === value.key);
+        });
         if (null === note) {
             return false;
         }
-        var index = window.navigation.currentEntry.index;
-        var entries = window.navigation.entries();
         var loaded = window.performance.getEntriesByType('navigation')[0];
         // a followed link redirects nothing, and only the page after the form is its answer.
         if (!loaded || 0 === loaded.redirectCount || !entries[index - 1] || entries[index - 1].key !== note.key) {
             return false;
         }
-        // the form came back, so it was not finished. The older copy behind it is now in the way.
-        if (page(window.location.href) === note.form) {
-            sessionStorage.setItem(copies, JSON.stringify((JSON.parse(sessionStorage.getItem(copies)) || []).concat(note.key)));
+        var here = page(window.location.href);
+        // the user is still in the form: it came back, or it has another step to go.
+        var stayed = here === note.form || ('' !== note.name && null !== document.querySelector('form[data-ff-done="' + note.name + '"]'));
+        if (stayed || null !== document.querySelector('form[data-ff-continue]')) {
+            markDone(note.key, true);
             return false;
         }
         var seen = known();
@@ -87,29 +134,27 @@
         // a failed validation can answer with another page, when one was opened in another tab.
         // The errors belong on the form.
         if (null !== document.querySelector('[data-ff-errors]')) {
-            stepBackTo(entries[index - 1], note.form, new URL(note.form, window.location.origin).href, flash);
+            stepBackTo(entries[index - 1], note.form, note.address, flash);
             return true;
         }
+        var dead = note.dead.concat(note.form);
+        var old = done();
         var first = index - 1;
-        while (first > 0 && -1 !== note.dead.concat(note.form).indexOf(seen[entries[first - 1].key])) {
+        while (first > 0 && (-1 !== dead.indexOf(seen[entries[first - 1].key]) || -1 !== old.indexOf(entries[first - 1].key))) {
             first--;
         }
         var before = entries[first - 1];
-        if (before && seen[before.key]) {
+        // "answer" forms end on the page the server chose, others where the user started.
+        if (before && seen[before.key] && ('answer' !== note.land || seen[before.key] === here)) {
             stepBackTo(before, seen[before.key], new URL(seen[before.key], window.location.origin).href, flash);
             return true;
         }
-        // nothing to go back to: the answer takes the place of the form.
         stepBackTo(entries[first], seen[entries[first].key], window.location.href, flash);
         return true;
     }
 
-    // going back from a form that came back with errors must not show that same form again.
-    function skipCopy() {
-        var index = window.navigation.currentEntry.index;
-        var next = window.navigation.entries()[index + 1];
-        var list = JSON.parse(sessionStorage.getItem(copies)) || [];
-        if (index > 0 && next && -1 !== list.indexOf(window.navigation.currentEntry.key) && known()[next.key] === page(window.location.href)) {
+    function skipDone() {
+        if (window.navigation.currentEntry.index > 0 && -1 !== done().indexOf(window.navigation.currentEntry.key)) {
             window.history.back();
             return true;
         }
@@ -122,11 +167,14 @@
             return;
         }
         var dead = (form.getAttribute('data-ff-dead') || '').split(' ').filter(Boolean);
-        sessionStorage.setItem(submitted, JSON.stringify({
+        leave(submitted, {
             key: window.navigation.currentEntry.key,
+            name: form.getAttribute('data-ff-done'),
+            land: form.getAttribute('data-ff-land'),
             form: page(window.location.href),
+            address: window.location.href,
             dead: dead.map(page)
-        }));
+        });
     });
 
     if (window.navigation) {
@@ -157,21 +205,24 @@
         if (window.navigation) {
             remember();
         }
-        var arrival = take(key);
-        if (null !== arrival) {
-            if (page(window.location.href) === arrival.on) {
-                sessionStorage.setItem(messages, JSON.stringify({on: page(arrival.address), flash: arrival.flash}));
-                window.location.replace(arrival.address);
-                return;
-            }
-        }
-        if (window.navigation && (leaveSubmitted() || skipCopy())) {
+        var arrival = window.navigation && take(key, 60, function (value) {
+            return value.entry === window.navigation.currentEntry.key;
+        });
+        if (arrival && page(window.location.href) === arrival.on) {
+            leave(messages, {on: page(arrival.address), flash: arrival.flash});
+            window.location.replace(arrival.address);
             return;
         }
-        var message = take(messages);
+        if (window.navigation && (leaveSubmitted() || skipDone())) {
+            return;
+        }
+        var message = take(messages, 60, function (value) {
+            return value.on === page(window.location.href);
+        });
         var content = document.querySelector('.app-content .container-fluid');
-        if (null !== message && null !== content && page(window.location.href) === message.on) {
+        if (null !== message && null !== content) {
             content.insertAdjacentHTML('afterbegin', message.flash);
+            document.dispatchEvent(new CustomEvent('ff3:message'));
         }
     });
 
@@ -185,15 +236,18 @@
             if (!window.navigation.canGoBack) {
                 return;
             }
-            // step over older copies of this form, left by a failed validation.
+            // step over forms that are done with, and older copies of this one.
             var entries = window.navigation.entries();
             var seen = known();
+            var old = done();
             var index = window.navigation.currentEntry.index - 1;
-            while (index > 0 && seen[entries[index].key] === page(window.location.href)) {
+            while (index >= 0 && (-1 !== old.indexOf(entries[index].key) || seen[entries[index].key] === page(window.location.href))) {
                 index--;
             }
-            event.preventDefault();
-            window.navigation.traverseTo(entries[index].key);
+            if (index >= 0) {
+                event.preventDefault();
+                window.navigation.traverseTo(entries[index].key);
+            }
             return;
         }
         // without the Navigation API, the length of the history is all there is to go by.

@@ -125,6 +125,6 @@ final class EditController extends Controller
             return redirect(route('rule-groups.edit', [$ruleGroup->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('rules.index'));
     }
 }

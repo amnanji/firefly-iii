@@ -156,6 +156,7 @@ final class EditController extends Controller
         $this->ruleRepos->update($rule, $data);
 
         session()->flash('success', (string) trans('firefly.updated_rule', ['title' => $rule->title]));
+        session()->flash('picked_rule', $rule->id);
         Preferences::mark();
         if (true === $data['run_after_form']) {
             return redirect(route('rules.select-transactions', [$rule->id]));
@@ -165,7 +166,7 @@ final class EditController extends Controller
             return redirect(route('rules.edit', [$rule->id]))->withInput(['return_to_edit' => 1]);
         }
 
-        return redirect(route('index').$this->postFrom);
+        return redirect(route('rules.index'));
     }
 
     /**

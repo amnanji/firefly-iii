@@ -97,6 +97,8 @@ final class SelectController extends Controller
 
         session()->flash('success', trans_choice('firefly.applied_rule_selection', $resultCount, ['title' => $rule->title]));
 
+        session()->flash('picked_rule', $rule->id);
+
         return redirect()->route('rules.index');
     }
 

@@ -1,7 +1,7 @@
 @extends('layout.v3.session')
 @section('content')
 
-    <form method="POST" action="{{ route('rule-groups.execute', $ruleGroup->id) }}" accept-charset="UTF-8"
+    <form method="POST" action="{{ route('rule-groups.execute', $ruleGroup->id) }}" data-ff-done="run" data-ff-land="answer" data-ff-continue accept-charset="UTF-8"
           class="form-horizontal" id="execute-rule-group">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
 
