@@ -1,0 +1,180 @@
+// Bulk edit: the selected transactions with old and new values, and one clear
+// choice per field beside them.
+
+.bf-be-intro {
+    color: var(--bf-muted);
+}
+
+.bf-be-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+
+    > .card {
+        margin: 0;
+        min-width: 0;
+    }
+}
+
+@media (min-width: 1200px) {
+    .bf-be-layout {
+        grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+}
+
+.bf-be-layout > .card:first-child {
+    container-type: inline-size;
+}
+
+.bf-be-list {
+    margin: 0;
+
+    th {
+        color: var(--bf-muted);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+    }
+
+    th,
+    td {
+        padding: 0.65rem 0.4rem;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+
+    .bf-be-date,
+    .bf-be-amount {
+        white-space: nowrap;
+    }
+
+    del {
+        color: var(--bf-muted);
+    }
+
+    ins {
+        color: var(--bf-accent);
+        font-weight: 650;
+        text-decoration: none;
+    }
+}
+
+.bf-be-split {
+    display: block;
+    color: var(--bs-warning-text-emphasis);
+    font-size: 0.75rem;
+}
+
+// Narrow: one block per transaction.
+@container (max-width: 33rem) {
+    .bf-be-list {
+        display: block;
+
+        thead {
+            display: none;
+        }
+
+        tbody {
+            display: block;
+        }
+
+        tbody tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            grid-template-areas:
+                "name amount"
+                "date date"
+                "category category"
+                "budget budget"
+                "tags tags";
+            column-gap: 0.75rem;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--bs-border-color);
+
+            &:last-child {
+                border-bottom: 0;
+            }
+        }
+
+        tbody td {
+            padding: 0;
+            border: 0;
+            font-size: 0.85rem;
+        }
+
+        .bf-be-name {
+            grid-area: name;
+            font-weight: 600;
+        }
+
+        .bf-be-amount {
+            grid-area: amount;
+        }
+
+        .bf-be-date {
+            grid-area: date;
+            color: var(--bf-muted);
+        }
+
+        .bf-be-category {
+            grid-area: category;
+        }
+
+        .bf-be-budget {
+            grid-area: budget;
+        }
+
+        .bf-be-tags {
+            grid-area: tags;
+        }
+
+        // Say which value is which once the headings are gone.
+        td[data-label]::before {
+            content: attr(data-label) ": ";
+            color: var(--bf-muted);
+        }
+    }
+}
+
+.bf-be-change {
+    fieldset {
+        margin-bottom: 1rem;
+        padding: 0 0 0.75rem;
+        border: 0;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    legend {
+        float: none;
+        padding: 0;
+        font-size: 0.9rem;
+        font-weight: 650;
+    }
+
+    .bf-be-value {
+        margin-top: 0.6rem;
+    }
+
+    .form-text {
+        margin-bottom: 0;
+    }
+}
+
+.bf-be-summary {
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--bs-border-radius);
+    background: var(--bs-primary-bg-subtle);
+    overflow-wrap: anywhere;
+}
+
+.bf-be-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    .btn-primary {
+        flex: 1;
+    }
+}
