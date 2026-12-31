@@ -39,60 +39,84 @@ function choices(form) {
         budget: mode("budget_mode"),
         budgetId: budget.value,
         budgetName: budget.selectedOptions[0]?.textContent.trim() ?? "",
-        tags: mode("tags_action"),
+        tags: mode("tags_mode"),
         tagNames: [...tags.selectedOptions].map((option) => option.value).filter((value) => "" !== value),
     };
 }
 
-// The old value struck through next to the new one, when they differ.
+// The old value struck through next to the new one, when they differ. Says
+// whether they do.
 function preview(cell, before, after) {
     const none = "\u2014";
     cell.replaceChildren();
     if (null === after || before === after) {
         cell.textContent = before || none;
-        return;
+        return false;
     }
     const old = document.createElement("del");
     old.textContent = before || none;
     const next = document.createElement("ins");
     next.textContent = after || none;
     cell.append(old, " ", next);
+    return true;
 }
 
 function refresh(form) {
     const choice = choices(form);
     for (const box of form.querySelectorAll(".bf-be-value")) {
-        const show = box.dataset.when ? choice[box.dataset.for] === box.dataset.when : "no_nothing" !== choice.tags;
-        box.classList.toggle("d-none", !show);
+        box.classList.toggle("d-none", !box.dataset.when.split(" ").includes(choice[box.dataset.for]));
     }
 
-    // a choice without a value yet does nothing: "set to" never silently clears.
+    // a choice without a value yet does nothing: only "clear" empties a field.
     const setCategory = "set" === choice.category && "" !== choice.categoryName;
     const changeCategory = setCategory || "clear" === choice.category;
     const setBudget = "set" === choice.budget && "0" !== choice.budgetId;
     const changeBudget = setBudget || "clear" === choice.budget;
-    const addTags = "do_append" === choice.tags && choice.tagNames.length > 0;
-    const changeTags = addTags || "do_replace" === choice.tags;
+    const addTags = "add" === choice.tags && choice.tagNames.length > 0;
+    const replaceTags = "replace" === choice.tags && choice.tagNames.length > 0;
+    const clearTags = "clear" === choice.tags;
 
+    // what is submitted must be what is shown: a value typed before choosing
+    // "clear" or "don't change" stays in its box, so leave that box out.
+    form.querySelector('input[name="category"]').disabled = "set" !== choice.category;
+    // (the tag widget does not recover from "disabled", so it loses its name.)
+    form.querySelector("select.ac-tags").name = addTags || replaceTags ? "tags[]" : "";
     form.querySelector('input[name="ignore_category"]').value = changeCategory ? "0" : "1";
     form.querySelector('input[name="ignore_budget"]').value = changeBudget ? "0" : "1";
     form.querySelector('input[name="budget_id"]').value = setBudget ? choice.budgetId : "0";
+    let tagsAction = "no_nothing";
+    if (addTags) {
+        tagsAction = "do_append";
+    }
+    if (replaceTags || clearTags) {
+        tagsAction = "do_replace";
+    }
+    form.querySelector('input[name="tags_action"]').value = tagsAction;
 
+    let changed = 0;
     for (const row of form.querySelectorAll(".bf-be-list tbody tr")) {
         const tags = JSON.parse(row.dataset.tags);
         let newTags = null;
         if (addTags) {
             newTags = [...tags, ...choice.tagNames.filter((name) => !tags.includes(name))];
         }
-        if ("do_replace" === choice.tags) {
-            newTags = choice.tagNames;
+        if (replaceTags) {
+            // the same tags in another order are no change.
+            const same = tags.length === choice.tagNames.length && choice.tagNames.every((name) => tags.includes(name));
+            newTags = same ? null : choice.tagNames;
+        }
+        if (clearTags) {
+            newTags = [];
         }
         const category = setCategory ? choice.categoryName : "";
-        preview(row.querySelector(".bf-be-category"), row.dataset.category, changeCategory ? category : null);
+        const categoryChanged = preview(row.querySelector(".bf-be-category"), row.dataset.category, changeCategory ? category : null);
         // only withdrawals have a budget.
         const budget = setBudget ? choice.budgetName : "";
-        preview(row.querySelector(".bf-be-budget"), row.dataset.budget, changeBudget && "1" === row.dataset.withdrawal ? budget : null);
-        preview(row.querySelector(".bf-be-tags"), tags.join(", "), null === newTags ? null : newTags.join(", "));
+        const budgetChanged = preview(row.querySelector(".bf-be-budget"), row.dataset.budget, changeBudget && "1" === row.dataset.withdrawal ? budget : null);
+        const tagsChanged = preview(row.querySelector(".bf-be-tags"), tags.join(", "), null === newTags ? null : newTags.join(", "));
+        if (categoryChanged || budgetChanged || tagsChanged) {
+            changed++;
+        }
     }
 
     const summary = form.querySelector(".bf-be-summary");
@@ -109,18 +133,27 @@ function refresh(form) {
     if (addTags) {
         parts.push(text.addTags.replace(":value", () => list));
     }
-    if ("do_replace" === choice.tags) {
-        parts.push("" === list ? text.removeTags : text.replaceTags.replace(":value", () => list));
+    if (replaceTags) {
+        parts.push(text.replaceTags.replace(":value", () => list));
     }
-    summary.textContent = 0 === parts.length ? text.nothing : text.summary.replace(":changes", () => parts.join(", "));
+    if (clearTags) {
+        parts.push(text.removeTags);
+    }
+    let sentence = 0 === parts.length ? text.nothing : text.noEffect;
+    if (changed > 0) {
+        const template = 1 === changed ? text.summaryOne : text.summaryMany.replace("%count%", changed);
+        sentence = template.replace(":changes", () => parts.join(", "));
+    }
+    summary.textContent = sentence;
 
     const button = form.querySelector('button[type="submit"]');
-    button.disabled = 0 === parts.length;
-    button.textContent = 0 === parts.length ? button.dataset.none : button.dataset.update;
+    button.disabled = 0 === changed;
+    const label = 1 === changed ? button.dataset.updateOne : button.dataset.updateMany.replace("%count%", changed);
+    button.textContent = 0 === changed ? button.dataset.none : label;
 }
 
 // Warn when a row is one part of a split whose other parts are not selected. The
-// page only knows the selected parts, so ask for each group, one at a time.
+// page only knows the selected parts, so ask for each group.
 async function markSplits(form) {
     const warnings = [...form.querySelectorAll(".bf-be-split")];
     const groups = new Map();
@@ -128,9 +161,9 @@ async function markSplits(form) {
         const list = groups.get(warning.dataset.group) ?? [];
         groups.set(warning.dataset.group, [...list, warning]);
     }
-    for (const [group, selected] of groups) {
+    const token = document.head.querySelector('meta[name="csrf-token"]').content;
+    const check = async ([group, selected]) => {
         try {
-            const token = document.head.querySelector('meta[name="csrf-token"]').content;
             const response = await fetch(`api/v1/transactions/${group}`, {
                 headers: { Accept: "application/json", "X-CSRF-TOKEN": token },
             });
@@ -141,6 +174,11 @@ async function markSplits(form) {
         } catch (error) {
             console.error("Could not check for a split", error);
         }
+    };
+    // a few at a time: a large selection should not take half a minute.
+    const waiting = [...groups];
+    while (waiting.length > 0) {
+        await Promise.all(waiting.splice(0, 8).map(check));
     }
 }
 
@@ -150,10 +188,21 @@ let edit = function () {
             const form = this.$el;
             markSplits(form);
             // the autocomplete and tag widgets do not all send change events.
-            const later = () => setTimeout(() => refresh(form), 0);
+            let timer = 0;
+            const later = () => {
+                clearTimeout(timer);
+                timer = setTimeout(() => refresh(form), 50);
+            };
             for (const type of ["input", "change", "click", "keyup", "focusout"]) {
                 document.addEventListener(type, later);
             }
+            // Enter can submit before the timer has run.
+            form.addEventListener("submit", (event) => {
+                refresh(form);
+                if (form.querySelector('button[type="submit"]').disabled) {
+                    event.preventDefault();
+                }
+            });
             // a restored page keeps the choices, so show them again.
             window.addEventListener("pageshow", later);
             addAutocomplete({

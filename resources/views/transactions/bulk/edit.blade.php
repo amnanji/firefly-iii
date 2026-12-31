@@ -22,7 +22,6 @@
                         <thead>
                         <tr>
                             <th>{{ trans('list.description') }}</th>
-                            <th>{{ trans('list.date') }}</th>
                             <th class="text-end">{{ trans('list.amount') }}</th>
                             <th>{{ trans('list.category') }}</th>
                             <th>{{ trans('list.budget') }}</th>
@@ -42,9 +41,9 @@
                             <tr data-category="{{ $journal['category_name'] }}" data-budget="{{ $journal['budget_name'] }}" data-tags="{{ json_encode($tagNames) }}" data-withdrawal="{{ 'Withdrawal' === $journal['transaction_type_type'] ? '1' : '0' }}">
                                 <td class="bf-be-name">
                                     <a href="{{ route('transactions.show', [$journal['transaction_group_id']]) }}">{{ $journal['description'] }}</a>
+                                    <span class="bf-be-date">{{ $journal['date']->isoFormat($monthAndDayFormat) }}</span>
                                     <span class="bf-be-split d-none" data-group="{{ $journal['transaction_group_id'] }}" title="{{ __('firefly.part_of_split') }}"><span class="bi bi-exclamation-triangle" aria-hidden="true"></span> {{ __('firefly.bulk_part_of_split') }}</span>
                                 </td>
-                                <td class="bf-be-date">{{ $journal['date']->isoFormat($monthAndDayFormat) }}</td>
                                 <td class="bf-be-amount text-end">
                                     @if('Deposit' === $journal['transaction_type_type'])
                                         {!! format_amount_by_symbol($journal['amount']*-1, $journal['currency_symbol'], $journal['currency_decimal_places']) !!}
@@ -115,12 +114,12 @@
                     <fieldset>
                         <legend>{{ trans('list.tags') }}</legend>
                         <div class="btn-group flex-wrap">
-                            @foreach(['no_nothing' => 'keep', 'do_append' => 'add', 'do_replace' => 'replace'] as $value => $mode)
-                                <input type="radio" class="btn-check" name="tags_action" id="tags_{{ $mode }}" value="{{ $value }}" autocomplete="off" @checked('keep' === $mode)>
+                            @foreach(['keep', 'add', 'replace', 'clear'] as $mode)
+                                <input type="radio" class="btn-check" name="tags_mode" id="tags_{{ $mode }}" value="{{ $mode }}" autocomplete="off" @checked('keep' === $mode)>
                                 <label class="btn btn-sm btn-outline-secondary" for="tags_{{ $mode }}">{{ __('firefly.bulk_mode_'.$mode) }}</label>
                             @endforeach
                         </div>
-                        <div class="bf-be-value d-none" data-for="tags">
+                        <div class="bf-be-value d-none" data-for="tags" data-when="add replace">
                             <select class="form-select ac-tags" name="tags[]" multiple aria-label="{{ trans('list.tags') }}">
                                 <option value="">{{ __('firefly.select_tag') }}</option>
                             </select>
@@ -132,10 +131,13 @@
                     <input type="hidden" name="ignore_category" value="1">
                     <input type="hidden" name="ignore_budget" value="1">
                     <input type="hidden" name="budget_id" value="0">
+                    <input type="hidden" name="tags_action" value="no_nothing">
 
                     <p class="bf-be-summary" aria-live="polite"
                        data-nothing="{{ __('firefly.bulk_nothing') }}"
-                       data-summary="{{ trans_choice('firefly.bulk_summary', $count, ['count' => $count]) }}"
+                       data-summary-one="{{ trans_choice('firefly.bulk_summary', 1, ['count' => 1]) }}"
+                       data-summary-many="{{ trans_choice('firefly.bulk_summary', 2, ['count' => '%count%']) }}"
+                       data-no-effect="{{ __('firefly.bulk_no_effect') }}"
                        data-set-category="{{ __('firefly.bulk_will_set_category') }}"
                        data-clear-category="{{ __('firefly.bulk_will_clear_category') }}"
                        data-set-budget="{{ __('firefly.bulk_will_set_budget') }}"
@@ -148,7 +150,8 @@
                         <a href="{{ route('index') }}" class="btn btn-outline-secondary">{{ trans('form.cancel') }}</a>
                         <button type="submit" class="btn btn-primary" disabled
                                 data-none="{{ __('firefly.bulk_update_none') }}"
-                                data-update="{{ trans_choice('firefly.bulk_update_button', $count, ['count' => $count]) }}">{{ __('firefly.bulk_update_none') }}</button>
+                                data-update-one="{{ trans_choice('firefly.bulk_update_button', 1, ['count' => 1]) }}"
+                                data-update-many="{{ trans_choice('firefly.bulk_update_button', 2, ['count' => '%count%']) }}">{{ __('firefly.bulk_update_none') }}</button>
                     </div>
                 </div>
             </div>
