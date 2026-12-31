@@ -78,7 +78,7 @@
         </div>
 
         <div class="bf-sheet-scroll" @focusin="revealField" @mousedown="holdPointer" @mouseup.window="releasePointer" @dragend.window="releasePointer">
-            <div class="bf-sheet" id="bf-sheet" :style="sheetStyle()">
+            <div class="bf-sheet" id="bf-sheet" :style="sheetStyle()" :class="sheetClass()">
                 <div class="bf-srow bf-shead" data-row="head">
                     <div class="bf-rl">{{ __('firefly.tx_sheet_field') }}</div>
                     <template x-for="transaction, index in entries">

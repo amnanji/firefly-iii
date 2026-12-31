@@ -184,6 +184,10 @@ export const sheet = {
         return "--bf-splits: " + Math.max(this.entries.length, 1);
     },
 
+    sheetClass() {
+        return this.entries.length > 1 ? "bf-many" : "";
+    },
+
     splitHasErrors(index) {
         const errors = this.entries[index]?.errors ?? {};
         return Object.values(errors).some((list) => list.length > 0);
