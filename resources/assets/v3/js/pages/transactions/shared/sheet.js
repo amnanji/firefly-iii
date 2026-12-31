@@ -23,6 +23,7 @@
 
 import Preferences from "../../../api/preferences/index.js";
 
+let keepScroll = null;
 const PREFERENCE = "transaction_sheet_pins";
 const DEFAULT_PINS = ["description", "amount", "source", "destination", "date", "category", "budget", "tags"];
 const GROUPS = ["amount", "accounts", "when", "dates", "meta", "notes", "refs"];
@@ -211,12 +212,24 @@ export const sheet = {
         this.activateSplit(0);
     },
 
-    holdPointer() {
+    holdPointer(event) {
         this.pointerHeld = true;
+        // a shared date or time starts under the labels once the sheet is scrolled
+        // sideways, and a browser scrolls back to it when clicked. Stay put.
+        if (event.target.matches("input[type=date], input[type=time]")) {
+            const scroller = event.currentTarget;
+            const left = scroller.scrollLeft;
+            keepScroll = () => (scroller.scrollLeft = left);
+            scroller.addEventListener("scroll", keepScroll, { once: true });
+        }
     },
 
-    releasePointer() {
+    releasePointer(event) {
         this.pointerHeld = false;
+        if (null !== keepScroll) {
+            event.currentTarget.document.querySelector(".bf-sheet-scroll")?.removeEventListener("scroll", keepScroll);
+            keepScroll = null;
+        }
     },
 
     // A focused field must not stay under the label column, which floats over the

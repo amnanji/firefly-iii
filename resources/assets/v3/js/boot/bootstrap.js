@@ -158,7 +158,8 @@ function loadTour() {
                 if (Object.hasOwn(hint, "element")) {
                     step.attachTo = {
                         element: hint.element,
-                        on: hint.position,
+                        // a phone has no room beside an element, the popup would cover it.
+                        on: window.matchMedia("(max-width: 575.98px)").matches ? "bottom" : hint.position,
                     };
                 }
                 tour.addStep(step);
