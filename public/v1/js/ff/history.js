@@ -121,9 +121,12 @@
             return false;
         }
         var here = page(window.location.href);
-        // the user is still in the form: it came back, or it has another step to go.
-        var stayed = here === note.form || ('' !== note.name && null !== document.querySelector('form[data-ff-done="' + note.name + '"]'));
-        if (stayed || null !== document.querySelector('form[data-ff-continue]')) {
+        var failed = null !== document.querySelector('[data-ff-errors]');
+        // the user is still in the form: it came back, or it has another step to go. A failed
+        // validation only counts when it is this very form that came back.
+        var sameKind = '' !== note.name && null !== document.querySelector('form[data-ff-done="' + note.name + '"]');
+        var continues = null !== document.querySelector('form[data-ff-continue]');
+        if (here === note.form || (!failed && (sameKind || continues))) {
             markDone(note.key, true);
             return false;
         }
@@ -131,9 +134,9 @@
         var flash = Array.from(document.querySelectorAll('[data-ff-flash]'), function (element) {
             return element.outerHTML;
         }).join('');
-        // a failed validation can answer with another page, when one was opened in another tab.
-        // The errors belong on the form.
-        if (null !== document.querySelector('[data-ff-errors]')) {
+        // a failed validation can answer with another page, even another record's form, when
+        // one was opened in another tab. The errors belong on the form that was sent.
+        if (failed) {
             stepBackTo(entries[index - 1], note.form, note.address, flash);
             return true;
         }

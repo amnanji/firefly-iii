@@ -110,6 +110,9 @@ final class SelectController extends Controller
         if (false === $rule->active) {
             session()->flash('warning', trans('firefly.cannot_fire_inactive_rules'));
 
+            // keep what the form before this page had to say, and which rule it picked.
+            session()->reflash();
+
             return redirect(route('rules.index'));
         }
         // does the user have shared accounts?
