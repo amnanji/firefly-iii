@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Ale.php
+ * 2026_12_30_000000_add_via_to_audit_log_entries.php
  * Copyright (c) 2026 james@firefly-iii.org
  *
  * This file is part of Firefly III (https://github.com/firefly-iii).
@@ -22,31 +22,23 @@
 
 declare(strict_types=1);
 
-namespace FireflyIII\View\Components\Lists;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Contracts\View\View;
-use Illuminate\Support\Collection;
-use Illuminate\View\Component;
-use Override;
-
-final class Ale extends Component
-{
-    public array|Collection $logEntries;
-
-    /**
-     * Create a new component instance.
-     */
-    public function __construct(array|Collection $logEntries)
+return new class extends Migration {
+    public function down(): void
     {
-        $this->logEntries = $logEntries;
+        if (Schema::hasColumn('audit_log_entries', 'via')) {
+            Schema::table('audit_log_entries', static fn (Blueprint $table) => $table->dropColumn('via'));
+        }
     }
 
-    /**
-     * Get the view / contents that represent the component.
-     */
-    #[Override]
-    public function render(): View
+    public function up(): void
     {
-        return view('components.lists.ale');
+        if (!Schema::hasColumn('audit_log_entries', 'via')) {
+            // how the change came in: web, api or system.
+            Schema::table('audit_log_entries', static fn (Blueprint $table) => $table->string('via', 10)->nullable());
+        }
     }
-}
+};

@@ -10,6 +10,16 @@
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('firefly.close') }}"></button>
             </div>
         </template>
+    <ul class="nav nav-tabs bf-history-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="details-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#details-pane" aria-controls="details-pane" aria-selected="true">{{ __('firefly.details') }}</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="history-tab" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#history-pane" aria-controls="history-pane" aria-selected="false">{{ __('firefly.history') }} <span class="badge text-bg-secondary">{{ count($history['entries']) }}</span></button>
+        </li>
+    </ul>
+    <div class="tab-content">
+    <div class="tab-pane active" id="details-pane" role="tabpanel" aria-labelledby="details-tab">
     <div class="row">
         <div class="col-lg-6">
             <div class="card mb-2">
@@ -99,19 +109,6 @@
                     </table>
                 </div>
             </div>
-            @if(count($groupLogEntries) > 0)
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">
-                            {{ __('firefly.audit_log_entries') }}
-                        </h3>
-                    </div>
-                    <div class="card-body p-0">
-                        <x-lists.ale :log-entries="$groupLogEntries" />
-                    </div>
-                </div>
-            @endif
-
         </div>
         <div class="col-lg-6">
             <div class="card mb-2">
@@ -533,20 +530,13 @@
                         </div>
                     </div>
                 @endif
-                @if(count($logEntries[$journal['transaction_journal_id']]) > 0)
-                    <div class="card mb-2">
-                        <div class="card-header">
-                            <h3 class="card-title">
-                                {{ __('firefly.audit_log_entries') }}
-                            </h3>
-                        </div>
-                        <div class="card-body p-0">
-                            <x-lists.ale :log-entries="$logEntries[$journal['transaction_journal_id']]" />
-                        </div>
-                    </div>
-                @endif
             </div>
         @endforeach
+    </div>
+    </div>
+    <div class="tab-pane" id="history-pane" role="tabpanel" aria-labelledby="history-tab">
+        @include('transactions.partials.history', ['history' => $history])
+    </div>
     </div>
     {{-- modal for linking journals. Will be filled by AJAX --}}
     <div class="modal fade" tabindex="-1" role="dialog" id="linkJournalModal">
@@ -567,6 +557,7 @@
     {{-- new auto complete --}}
      <script src="v1/js/lib/bootstrap-simple-autocomplete.js?v={{ $FF_BUILD_TIME }}"
             nonce="{{ $JS_NONCE }}"></script>
+     <script src="v1/js/ff/transactions/history.js?v={{ $FF_BUILD_TIME }}" nonce="{{ $JS_NONCE }}"></script>
      <script src="v1/js/ff/transactions/show.js?v={{ $FF_BUILD_TIME }}"
             nonce="{{ $JS_NONCE }}"></script>
 @endsection

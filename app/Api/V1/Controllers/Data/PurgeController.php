@@ -27,6 +27,7 @@ namespace FireflyIII\Api\V1\Controllers\Data;
 use FireflyIII\Api\V1\Controllers\Controller;
 use FireflyIII\Enums\UserRoleEnum;
 use FireflyIII\Models\Account;
+use FireflyIII\Models\AuditLogEntry;
 use FireflyIII\Models\Bill;
 use FireflyIII\Models\Budget;
 use FireflyIII\Models\Category;
@@ -105,6 +106,10 @@ final class PurgeController extends Controller
 
         // accounts
         Account::whereUserId($user->id)->onlyTrashed()->forceDelete();
+
+        // the history of what is erased here goes with it.
+        AuditLogEntry::withTrashed()->where('auditable_type', TransactionJournal::class)->whereIn('auditable_id', TransactionJournal::whereUserId($user->id)->onlyTrashed()->select('id'))->forceDelete();
+        AuditLogEntry::withTrashed()->where('auditable_type', TransactionGroup::class)->whereIn('auditable_id', TransactionGroup::whereUserId($user->id)->onlyTrashed()->select('id'))->forceDelete();
 
         // transaction groups
         TransactionGroup::whereUserId($user->id)->onlyTrashed()->forceDelete();

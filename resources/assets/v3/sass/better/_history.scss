@@ -1,0 +1,104 @@
+// The History tab of a transaction.
+
+.bf-history-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bf-history-split {
+    width: auto;
+    max-width: 100%;
+}
+
+.bf-history-date {
+    margin: 0;
+    padding: 1rem 0 0.25rem;
+    border-bottom: 2px solid var(--bs-emphasis-color);
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.bf-history-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bf-history-entry {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    gap: 0 0.875rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.bf-history-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--bs-tertiary-bg);
+}
+
+.bf-history-avatar.bf-history-rule {
+    background: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+}
+
+.bf-history-what {
+    overflow-wrap: anywhere;
+}
+
+.bf-history-badge {
+    max-width: 100%;
+    margin-inline-start: 0.25rem;
+    white-space: normal;
+}
+
+.bf-history-change {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem 0.5rem;
+    align-items: baseline;
+    margin-top: 0.375rem;
+}
+
+.bf-history-before {
+    color: var(--bs-secondary-color);
+    text-decoration: line-through;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.bf-history-after {
+    font-weight: 600;
+}
+
+.bf-history-time {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+    .bf-history-entry {
+        grid-template-columns: 2rem minmax(0, 1fr);
+    }
+
+    .bf-history-avatar {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .bf-history-time {
+        grid-column: 2;
+    }
+}

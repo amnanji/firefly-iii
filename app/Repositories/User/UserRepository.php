@@ -26,10 +26,13 @@ namespace FireflyIII\Repositories\User;
 use Carbon\Carbon;
 use Exception;
 use FireflyIII\Exceptions\FireflyException;
+use FireflyIII\Models\AuditLogEntry;
 use FireflyIII\Models\BudgetLimit;
 use FireflyIII\Models\GroupMembership;
 use FireflyIII\Models\InvitedUser;
 use FireflyIII\Models\Role;
+use FireflyIII\Models\TransactionGroup;
+use FireflyIII\Models\TransactionJournal;
 use FireflyIII\Models\UserGroup;
 use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\User;
@@ -180,6 +183,9 @@ final class UserRepository implements UserRepositoryInterface
         Log::debug(sprintf('Calling delete() on user %d', $user->id));
 
         $user->groupMemberships()->delete();
+        // the database removes the transactions with the user; their history has to be removed here.
+        AuditLogEntry::withTrashed()->where('auditable_type', TransactionJournal::class)->whereIn('auditable_id', TransactionJournal::withTrashed()->where('user_id', $user->id)->select('id'))->forceDelete();
+        AuditLogEntry::withTrashed()->where('auditable_type', TransactionGroup::class)->whereIn('auditable_id', TransactionGroup::withTrashed()->where('user_id', $user->id)->select('id'))->forceDelete();
         $user->delete();
         $this->deleteEmptyGroups();
 

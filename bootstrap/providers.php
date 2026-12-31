@@ -25,6 +25,7 @@ use FireflyIII\Providers\AccountServiceProvider;
 use FireflyIII\Providers\AdminServiceProvider;
 use FireflyIII\Providers\AppServiceProvider;
 use FireflyIII\Providers\AttachmentServiceProvider;
+use FireflyIII\Providers\AuditLogServiceProvider;
 use FireflyIII\Providers\AuthServiceProvider;
 use FireflyIII\Providers\BillServiceProvider;
 use FireflyIII\Providers\BudgetServiceProvider;
@@ -62,6 +63,7 @@ return [
     CategoryServiceProvider::class,
     CurrencyServiceProvider::class,
     FireflyServiceProvider::class,
+    AuditLogServiceProvider::class,
     JournalServiceProvider::class,
     PiggyBankServiceProvider::class,
     RuleServiceProvider::class,
