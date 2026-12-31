@@ -145,7 +145,7 @@
             @include('partials.form.transaction.submission-options')
         </div>
         <div class="bf-tf-actions">
-            <a class="btn btn-outline-secondary" href="{{ url()->previous() }}">{{ __('form.cancel') }}</a>
+            <a class="btn btn-outline-secondary" href="{{ url()->previous() }}" data-ff-cancel>{{ __('form.cancel') }}</a>
             <button type="button" class="btn btn-primary" :disabled="formStates.isSubmitting" @click="save()">
                 <template x-if="!formStates.isSubmitting">
                     <span>{{ __('firefly.submit') }}</span>
