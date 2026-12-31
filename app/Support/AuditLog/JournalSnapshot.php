@@ -93,7 +93,8 @@ final class JournalSnapshot
         $this->addLinks($result, $ids);
         $this->addPiggies($result, $ids);
 
-        return $result;
+        // rows can be left behind by a journal that was erased: that is not a journal.
+        return array_filter($result, static fn (array $journal): bool => array_key_exists('deleted', $journal));
     }
 
     private function addLinks(array &$result, array $ids): void

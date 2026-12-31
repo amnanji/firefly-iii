@@ -116,6 +116,17 @@ final class AuditRecorderTest extends TestCase
         $this->assertSame('NOK', $entry->after['currency_code']);
     }
 
+    public function testRowsLeftByAnErasedJournalDoNotLoseOtherEntries(): void
+    {
+        DB::statement('PRAGMA foreign_keys = OFF');
+        DB::table('journal_meta')->insert(['transaction_journal_id' => 999999, 'name' => 'internal_reference', 'data' => '"x"', 'hash' => 'x']);
+        DB::table('journal_meta')->where('transaction_journal_id', 999999)->update(['data' => '"y"']);
+        DB::table('transaction_journals')->where('id', $this->journal->id)->update(['description' => 'Tea']);
+        app(AuditRecorder::class)->flush();
+
+        $this->assertSame(['create', 'update_description'], $this->actions());
+    }
+
     public function testDeletingKeepsTheHistory(): void
     {
         $this->journal->delete();
