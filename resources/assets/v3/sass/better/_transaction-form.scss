@@ -190,6 +190,11 @@
             margin-bottom: 0.25rem;
             border-radius: var(--bs-border-radius) !important;
         }
+
+        [data-row="foreign"] .bf-currency + input {
+            border-top-left-radius: var(--bs-border-radius) !important;
+            border-bottom-left-radius: var(--bs-border-radius) !important;
+        }
     }
 
     input.input-mask {
@@ -319,6 +324,11 @@
             flex-basis: 100%;
             border-radius: var(--bs-border-radius) !important;
             margin-bottom: 0.25rem;
+        }
+
+        .bf-scell .bf-currency + input {
+            border-top-left-radius: var(--bs-border-radius) !important;
+            border-bottom-left-radius: var(--bs-border-radius) !important;
         }
 
         .bf-tf-actions {
