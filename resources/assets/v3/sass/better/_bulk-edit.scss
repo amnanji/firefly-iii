@@ -33,12 +33,14 @@
     width: 100%;
     margin: 0;
 
+    font-size: 0.875rem;
+
     thead th:nth-child(1) {
-        width: 28%;
+        width: 23%;
     }
 
     thead th:nth-child(2) {
-        width: 17%;
+        width: 22%;
     }
 
     th {
@@ -51,7 +53,7 @@
 
     th,
     td {
-        padding: 0.65rem 0.4rem;
+        padding: 0.65rem 0.3rem;
         vertical-align: top;
         overflow-wrap: break-word;
     }
@@ -62,8 +64,20 @@
         white-space: nowrap;
     }
 
+    // a second (foreign) amount goes under the first rather than over the
+    // next column; a huge number breaks as a last resort.
     .bf-be-amount {
-        white-space: nowrap;
+        overflow-wrap: anywhere;
+        font-size: 0.8125rem;
+
+        span {
+            display: inline-block;
+            max-width: 100%;
+        }
+
+        .bf-be-foreign {
+            display: block;
+        }
     }
 
     .bf-be-date {
@@ -105,7 +119,8 @@
 
         tbody tr {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) auto;
+            // a huge amount wraps rather than squeeze the description away.
+            grid-template-columns: minmax(45%, 1fr) minmax(0, auto);
             grid-template-areas:
                 "name amount"
                 "category category"

@@ -48,19 +48,19 @@
                                     @if('Deposit' === $journal['transaction_type_type'])
                                         {!! format_amount_by_symbol($journal['amount']*-1, $journal['currency_symbol'], $journal['currency_decimal_places']) !!}
                                         @if(null != $journal['foreign_amount'])
-                                            ({!! format_amount_by_symbol($journal['foreign_amount']*-1, $journal['foreign_currency_symbol'], $journal['foreign_currency_decimal_places']) !!})
+                                            <span class="bf-be-foreign">({!! format_amount_by_symbol($journal['foreign_amount']*-1, $journal['foreign_currency_symbol'], $journal['foreign_currency_decimal_places']) !!})</span>
                                         @endif
                                     @elseif('Transfer' === $journal['transaction_type_type'])
                                         <span class="text-info money-transfer">
                                             {!! format_amount_by_symbol($journal['amount']*-1, $journal['currency_symbol'], $journal['currency_decimal_places'], false) !!}
                                             @if(null != $journal['foreign_amount'])
-                                                ({!! format_amount_by_symbol($journal['foreign_amount']*-1, $journal['foreign_currency_symbol'], $journal['foreign_currency_decimal_places'], false) !!})
+                                                <span class="bf-be-foreign">({!! format_amount_by_symbol($journal['foreign_amount']*-1, $journal['foreign_currency_symbol'], $journal['foreign_currency_decimal_places'], false) !!})</span>
                                             @endif
                                         </span>
                                     @else
                                         {!! format_amount_by_symbol($journal['amount'], $journal['currency_symbol'], $journal['currency_decimal_places']) !!}
                                         @if(null != $journal['foreign_amount'])
-                                            ({!! format_amount_by_symbol($journal['foreign_amount'], $journal['foreign_currency_symbol'], $journal['foreign_currency_decimal_places']) !!})
+                                            <span class="bf-be-foreign">({!! format_amount_by_symbol($journal['foreign_amount'], $journal['foreign_currency_symbol'], $journal['foreign_currency_decimal_places']) !!})</span>
                                         @endif
                                     @endif
                                 </td>
