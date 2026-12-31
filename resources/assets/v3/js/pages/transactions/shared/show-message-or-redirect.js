@@ -77,67 +77,8 @@ export function showMessageOrRedirectUser() {
 
         return;
     }
-    // the redirect also depends on the "from" in the query param, which is validated by Firefly III on the server side.
-    // get from parameter from query
-    const urlParams = new URLSearchParams(window.location.search);
-    let params = urlParams.get("_from");
-
-    // find parts
-    let parts = URL.parse(params, "https://example.com/");
-    let from = "";
-    let separator = "?";
-    if ("" === parts.search) {
-        let fromParam = urlParams.get("_from");
-        if (null !== fromParam) {
-            from = fromParam.toString();
-        }
-    }
-    if ("" !== parts.search) {
-        if (parts.search.includes("&amp;")) {
-            parts.search = parts.search.replaceAll("&amp;", "&");
-        }
-        let obj = new URLSearchParams(parts.search);
-        let pathName = parts.pathname; // we redirect here!
-        obj.delete("message");
-        obj.delete("transaction_group_id");
-        if (0 === obj.size) {
-            from = pathName;
-        }
-        if (obj.size > 0) {
-            separator = "&";
-            from = pathName + "?" + obj.toString();
-        }
-    }
-    // grab base href
-    const baseHrefMeta = document.querySelector("base").getAttribute("href");
-    // console.log('baseHrefMeta', baseHrefMeta);
-    const baseHrefObject = new URL(baseHrefMeta);
-    // console.log('baseHrefObject', baseHrefObject);
-    const baseUrl = baseHrefObject.origin;
-    // console.log('baseUrl', baseUrl);
-    if (!baseHrefMeta.startsWith(baseUrl)) {
-        console.warn("The base href does not start with the base url, this is unexpected. Base href: " + baseHrefMeta + ", base url: " + baseUrl);
-    }
-
-    // add some sanity checks:
-    if (from.includes("@") || from.includes("://") || from.startsWith("//")) {
-        from = "/";
-    }
-
-    let finalFrom = baseUrl + from;
-    // console.log('finalFrom', finalFrom);
-
-    if ("" !== from) {
-        if ("edit" === this.formBehaviour.formType && false === this.formStates.saveAsNewButton) {
-            window.location = finalFrom + separator + "transaction_group_id=" + this.groupProperties.id + "&message=updated";
-            return;
-        }
-        window.location = finalFrom + separator + "transaction_group_id=" + this.groupProperties.id + "&message=created";
-        return;
-    }
-    if ("edit" === this.formBehaviour.formType && false === this.formStates.saveAsNewButton) {
-        window.location = "transactions/show/" + this.groupProperties.id + "?transaction_group_id=" + this.groupProperties.id + "&message=updated";
-        return;
-    }
-    window.location = "transactions/show/" + this.groupProperties.id + "?transaction_group_id=" + this.groupProperties.id + "&message=created";
+    // go to the transaction itself, and leave the form out of the history.
+    const message = "edit" === this.formBehaviour.formType && false === this.formStates.saveAsNewButton ? "updated" : "created";
+    const id = parseInt(this.groupProperties.id);
+    window.ff3History.finish("transactions/show/" + id + "?transaction_group_id=" + id + "&message=" + message);
 }
