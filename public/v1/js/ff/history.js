@@ -52,19 +52,17 @@
     }
 
     window.ff3History = {
-        // Leave a finished form for the given page. When that page is already behind the form,
-        // step back to it and reload it there. Otherwise the page takes the form's place.
+        // Leave a finished form for the given page. When that page is directly behind the form,
+        // step back to it and reload it there. Otherwise the page takes the form's place. Going
+        // further back would skip the pages that were visited in between.
         finish: function (address) {
             var target = new URL(address, document.baseURI).href;
             if (window.navigation) {
-                var entries = window.navigation.entries();
-                var seen = known();
-                for (var i = window.navigation.currentEntry.index - 1; i >= 0; i--) {
-                    if (seen[entries[i].key] === page(target)) {
-                        sessionStorage.setItem(key, target);
-                        window.navigation.traverseTo(entries[i].key);
-                        return;
-                    }
+                var behind = window.navigation.entries()[window.navigation.currentEntry.index - 1];
+                if (behind && known()[behind.key] === page(target)) {
+                    sessionStorage.setItem(key, target);
+                    window.navigation.traverseTo(behind.key);
+                    return;
                 }
             }
             window.location.replace(target);
@@ -92,7 +90,8 @@
         if (null === link || event.ctrlKey || event.metaKey || event.shiftKey) {
             return;
         }
-        if (window.navigation && window.navigation.canGoBack) {
+        // without the Navigation API, the length of the history is all there is to go by.
+        if (window.navigation ? window.navigation.canGoBack : window.history.length > 1) {
             event.preventDefault();
             window.history.back();
         }
