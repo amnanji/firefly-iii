@@ -3,7 +3,7 @@
     @php
         $count = count($journals);
     @endphp
-    <form method="POST" action="{{ route('transactions.bulk.update') }}" accept-charset="UTF-8" class="bf-be" id="update" x-data="edit">
+    <form method="POST" action="{{ route('transactions.bulk.update') }}" accept-charset="UTF-8" class="bf-be" id="update" x-data="edit" data-ff-done>
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
         <input name="_from" type="hidden" value="{{ $from }}">
         @foreach($journals as $journal)
@@ -147,7 +147,7 @@
                        data-remove-tags="{{ __('firefly.bulk_will_remove_tags') }}">{{ __('firefly.bulk_nothing') }}</p>
 
                     <div class="bf-be-buttons">
-                        <a href="{{ route('index') }}" class="btn btn-outline-secondary">{{ trans('form.cancel') }}</a>
+                        <a href="{{ route('index') }}" class="btn btn-outline-secondary" data-ff-cancel>{{ trans('form.cancel') }}</a>
                         <button type="submit" class="btn btn-primary" disabled
                                 data-none="{{ __('firefly.bulk_update_none') }}"
                                 data-update-one="{{ trans_choice('firefly.bulk_update_button', 1, ['count' => 1]) }}"
