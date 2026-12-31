@@ -113,22 +113,25 @@ function pick(row) {
     $('#rules-pane').empty().append(template.content.cloneNode(true));
 }
 
-// Switching, copying and moving reload the page; the search and filters stay.
+// Switching, copying and moving reload the page; the search, the filters and the
+// rule in the pane stay.
 function reloadKeepingFilter() {
     "use strict";
     sessionStorage.setItem('rules-filter', JSON.stringify({
         search: $('#rules-search').val(),
         state: ruleFilter.state,
-        moment: ruleFilter.moment
+        moment: ruleFilter.moment,
+        picked: $('.bf-rules-row-picked').data('id')
     }));
     location.reload();
 }
 
+// Returns the rule that was in the pane before the reload, if any.
 function restoreFilter() {
     "use strict";
     var saved = sessionStorage.getItem('rules-filter');
     if (null === saved) {
-        return;
+        return null;
     }
     sessionStorage.removeItem('rules-filter');
     var filter = JSON.parse(saved);
@@ -140,6 +143,7 @@ function restoreFilter() {
     $('.rules-state').removeClass('active').attr('aria-pressed', 'false');
     $('.rules-state[data-state="' + filter.state + '"]').addClass('active').attr('aria-pressed', 'true');
     applyFilter();
+    return filter.picked;
 }
 
 function toggleRule() {
@@ -239,7 +243,7 @@ $(function () {
     $('.bf-rules-group').each(function () {
         showFold($(this));
     });
-    restoreFilter();
+    var picked = restoreFilter();
     $('.bf-rules-group-title').on('click', function () {
         var group = $(this).closest('.bf-rules-group');
         fold(group, !group.hasClass('bf-rules-group-open'));
@@ -274,7 +278,14 @@ $(function () {
         }
     });
     if (paneShown() && $('.bf-rules-row').length > 0) {
-        pick($('.bf-rules-row').first());
+        var again = $('.bf-rules-row[data-id="' + picked + '"]');
+        if (0 === again.length) {
+            pick($('.bf-rules-row').first());
+        } else {
+            // a moved rule can land in a folded group.
+            fold(again.closest('.bf-rules-group'), true);
+            pick(again);
+        }
     }
 
     $(document).on('click', '.move-group', moveRuleGroup);
