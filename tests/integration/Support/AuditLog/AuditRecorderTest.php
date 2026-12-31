@@ -56,6 +56,7 @@ final class AuditRecorderTest extends TestCase
             'date'                    => '2026-12-01 10:00:00',
             'order'                   => 0,
             'completed'               => true,
+            'tag_count'               => 0,
         ]);
         foreach ([[$source, '-12.50'], [$destination, '12.50']] as [$account, $amount]) {
             Transaction::create(['account_id' => $account->id, 'transaction_journal_id' => $this->journal->id, 'transaction_currency_id' => $currency->id, 'amount' => $amount]);
