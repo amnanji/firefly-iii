@@ -1,6 +1,6 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="POST" action="{{ route('profile.logout-others.post') }}" accept-charset="UTF-8" class="form-horizontal">
+    <form data-ff-done data-ff-land="answer" method="POST" action="{{ route('profile.logout-others.post') }}" accept-charset="UTF-8" class="form-horizontal">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
 
         <div class="row">

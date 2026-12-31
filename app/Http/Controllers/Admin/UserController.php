@@ -262,6 +262,6 @@ final class UserController extends Controller
         }
 
         // redirect to previous URL.
-        return redirect(route('settings.users'));
+        return redirect(route('settings.users.show', [$user->id]));
     }
 }

@@ -30,7 +30,7 @@
     // the same page, whatever message it was asked to show.
     function page(address) {
         var url = new URL(address, document.baseURI);
-        ['message', 'transaction_group_id', '_from'].forEach(function (name) {
+        ['message', 'transaction_group_id', 'webhook_id', 'user_group_id', '_from'].forEach(function (name) {
             url.searchParams.delete(name);
         });
         return url.pathname + url.search;
@@ -136,6 +136,10 @@
                 stepBackTo(entries[index - 1], note.form, note.address, flash);
                 return true;
             }
+            // with errors the page stays, so the older copy of it is done with.
+            if (within(note.form, here)) {
+                markDone(note.key, true);
+            }
             return false;
         }
         // the user is still in the form: it came back, or it has another step to go. A failed
@@ -214,6 +218,30 @@
                 var behind = window.navigation.entries()[window.navigation.currentEntry.index - 1];
                 if (behind && known()[behind.key] === page(target)) {
                     stepBackTo(behind, page(target), target, '');
+                    return;
+                }
+            }
+            window.location.replace(target);
+        },
+        // Leave the page a record was just deleted from. None of the record's own pages may be
+        // landed on, so step back past them; the fallback is for when nothing else is behind.
+        deleted: function (fallback, gone) {
+            var target = new URL(fallback, document.baseURI).href;
+            if (window.navigation) {
+                var dead = gone.map(page).concat(page(window.location.href));
+                var entries = window.navigation.entries();
+                var seen = known();
+                var old = done();
+                var index = window.navigation.currentEntry.index - 1;
+                while (index >= 0 && (-1 !== old.indexOf(entries[index].key) || dead.some(function (base) {
+                    return within(seen[entries[index].key], base);
+                }))) {
+                    index--;
+                }
+                if (index >= 0 && seen[entries[index].key]) {
+                    var same = seen[entries[index].key] === page(target);
+                    var address = same ? target : new URL(seen[entries[index].key], window.location.origin).href;
+                    stepBackTo(entries[index], seen[entries[index].key], address, '');
                     return;
                 }
             }
