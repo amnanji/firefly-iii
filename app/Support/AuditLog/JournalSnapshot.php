@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace FireflyIII\Support\AuditLog;
 
 use FireflyIII\Models\TransactionJournal;
+use FireflyIII\Models\TransactionJournalLink;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -102,15 +103,18 @@ final class JournalSnapshot
             ->join('transaction_journals as s', 's.id', '=', 'l.source_id')
             ->join('transaction_journals as d', 'd.id', '=', 'l.destination_id')
             ->where(static fn ($query) => $query->whereIn('l.source_id', $ids)->orWhereIn('l.destination_id', $ids))
-            ->get(['l.id', 'l.source_id', 'l.destination_id', 'l.comment', 't.inward', 't.outward', 's.description as source', 'd.description as destination'])
+            ->get(['l.id', 'l.link_type_id', 'l.source_id', 'l.destination_id', 'l.comment', 't.inward', 't.outward', 's.description as source', 'd.description as destination'])
         ;
+        $notes = DB::table('notes')->where('noteable_type', TransactionJournalLink::class)->whereIn('noteable_id', $links->pluck('id')->all())->whereNull('deleted_at')->pluck('text', 'noteable_id');
         foreach ($links as $link) {
-            $comment = '' === (string) $link->comment ? '' : sprintf(' (%s)', $link->comment);
-            if (array_key_exists((int) $link->source_id, $result)) {
-                $result[(int) $link->source_id]['links'][(int) $link->id] = sprintf('%s "%s"%s', $link->outward, $link->destination, $comment);
-            }
-            if (array_key_exists((int) $link->destination_id, $result)) {
-                $result[(int) $link->destination_id]['links'][(int) $link->id] = sprintf('%s "%s"%s', $link->inward, $link->source, $comment);
+            $note = trim($link->comment.' '.($notes[$link->id] ?? ''));
+            $text = '' === $note ? '' : sprintf(' (%s)', $note);
+            // the key leaves out the descriptions: renaming the other side does not change the link.
+            $key  = implode('|', [$link->link_type_id, $link->source_id, $link->destination_id, $note]);
+            foreach ([[(int) $link->source_id, $link->outward, $link->destination], [(int) $link->destination_id, $link->inward, $link->source]] as [$journal, $verb, $other]) {
+                if (array_key_exists($journal, $result)) {
+                    $result[$journal]['links'][(int) $link->id] = ['key' => $key, 'label' => sprintf('%s "%s"%s', $verb, $other, $text)];
+                }
             }
         }
     }
@@ -132,7 +136,7 @@ final class JournalSnapshot
         foreach (DB::table('journal_meta')->whereIn('transaction_journal_id', $ids)->whereNull('deleted_at')->whereNotIn('name', self::IGNORED_META)->get(['transaction_journal_id', 'name', 'data']) as $meta) {
             $value = json_decode((string) $meta->data, true);
             $value = is_scalar($value) || null === $value ? (string) $value : (string) json_encode($value);
-            if ('' !== $value) {
+            if ('' !== $value && !str_ends_with((string) $meta->name, '_tz')) {
                 $result[(int) $meta->transaction_journal_id]['meta'][(string) $meta->name] = $value;
             }
         }
@@ -174,7 +178,7 @@ final class JournalSnapshot
             ->whereIn('t.transaction_journal_id', $ids)
             ->whereNull('t.deleted_at')
             ->orderBy('t.id')
-            ->get(['t.transaction_journal_id', 't.account_id', 'a.name', 't.amount', 't.foreign_amount', 't.reconciled', 'c.symbol', 'c.decimal_places', 'f.symbol as foreign_symbol', 'f.decimal_places as foreign_places'])
+            ->get(['t.transaction_journal_id', 't.account_id', 'a.name', 't.amount', 't.foreign_amount', 't.reconciled', 'c.code', 'c.symbol', 'c.decimal_places', 'f.code as foreign_code', 'f.symbol as foreign_symbol', 'f.decimal_places as foreign_places'])
         ;
         foreach ($rows as $row) {
             $journal                          = (int) $row->transaction_journal_id;
@@ -183,13 +187,13 @@ final class JournalSnapshot
             $result[$journal][$side]          = [(int) $row->account_id => (string) $row->name];
             $result[$journal]['reconciled']   = $result[$journal]['reconciled'] || (bool) $row->reconciled;
             if (!$negative) {
-                $result[$journal]['amount']  = $this->money($row->amount, $row->symbol, $row->decimal_places);
-                $result[$journal]['foreign'] = null === $row->foreign_amount ? null : $this->money($row->foreign_amount, $row->foreign_symbol, $row->foreign_places);
+                $result[$journal]['amount']  = $this->money($row->amount, $row->code, $row->symbol, $row->decimal_places);
+                $result[$journal]['foreign'] = null === $row->foreign_amount ? null : $this->money($row->foreign_amount, $row->foreign_code, $row->foreign_symbol, $row->foreign_places);
             }
         }
     }
 
-    private function money(mixed $amount, mixed $symbol, mixed $places): array
+    private function money(mixed $amount, mixed $code, mixed $symbol, mixed $places): array
     {
         $amount = ltrim((string) $amount, '-');
         // the same number can come back written in more than one way.
@@ -197,6 +201,6 @@ final class JournalSnapshot
             $amount = rtrim(rtrim($amount, '0'), '.');
         }
 
-        return ['amount' => $amount, 'currency_symbol' => (string) $symbol, 'decimal_places' => (int) $places];
+        return ['amount' => $amount, 'currency_code' => (string) $code, 'currency_symbol' => (string) $symbol, 'decimal_places' => (int) $places];
     }
 }

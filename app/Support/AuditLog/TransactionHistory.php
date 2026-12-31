@@ -47,8 +47,17 @@ final class TransactionHistory
         $journals = TransactionJournal::withTrashed()->where('transaction_group_id', $group->id)->orderBy('order')->orderByDesc('id')->get();
         $splits   = [];
         if ($journals->count() > 1) {
-            foreach ($journals->values() as $index => $journal) {
-                $splits[$journal->id] = ['id' => $journal->id, 'label' => sprintf('%d: %s', $index + 1, $journal->description)];
+            $live   = $journals->whereNull('deleted_at')->values();
+            $number = 0;
+            foreach ($journals as $journal) {
+                $label = $journal->description;
+                if (null !== $journal->deleted_at) {
+                    $label = (string) trans('firefly.history_removed_split', ['description' => $label]);
+                }
+                if (null === $journal->deleted_at && $live->count() > 1) {
+                    $label = sprintf('%d: %s', ++$number, $label);
+                }
+                $splits[$journal->id] = ['id' => $journal->id, 'label' => $label];
             }
         }
         $entries  = AuditLogEntry::query()
@@ -116,7 +125,11 @@ final class TransactionHistory
             return ['type' => 'money', 'value' => $value + ['piggy' => null]];
         }
         if (is_array($value) && array_key_exists('name', $value)) {
+            $name  = (string) $value['name'];
             $value = $value['value'] ?? '';
+            if (str_ends_with($name, '_date') && '' !== $value) {
+                return ['type' => 'day', 'value' => carbonize((string) $value)];
+            }
         }
         if (is_array($value)) {
             $value = implode(', ', array_filter($value, is_scalar(...)));

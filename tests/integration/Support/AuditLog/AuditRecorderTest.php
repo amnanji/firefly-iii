@@ -103,6 +103,19 @@ final class AuditRecorderTest extends TestCase
         $this->assertSame($rule->id, $entry->changer_id);
     }
 
+    public function testAnotherCurrencyWithTheSameSymbolIsAChange(): void
+    {
+        $kroner = TransactionCurrency::query()->whereIn('code', ['SEK', 'NOK'])->orderBy('code')->pluck('id', 'code');
+        Transaction::query()->where('transaction_journal_id', $this->journal->id)->update(['transaction_currency_id' => $kroner['SEK']]);
+        app(AuditRecorder::class)->flush();
+        Transaction::query()->where('transaction_journal_id', $this->journal->id)->update(['transaction_currency_id' => $kroner['NOK']]);
+        app(AuditRecorder::class)->flush();
+
+        $entry  = AuditLogEntry::query()->where('action', 'update_amount')->orderByDesc('id')->firstOrFail();
+        $this->assertSame('SEK', $entry->before['currency_code']);
+        $this->assertSame('NOK', $entry->after['currency_code']);
+    }
+
     public function testDeletingKeepsTheHistory(): void
     {
         $this->journal->delete();

@@ -63,6 +63,13 @@
                                     @elseif('money' === $value['type'])
                                         {!! format_amount_by_symbol($value['value']['amount'], $value['value']['currency_symbol'], $value['value']['decimal_places'], false) !!}
                                         {{ $value['value']['piggy'] }}
+                                        @php $other = $entry['before' === $side ? 'after' : 'before']['value'] ?? null; @endphp
+                                        {{-- two currencies can share a symbol --}}
+                                        @if(is_array($other) && ($other['currency_symbol'] ?? '') === $value['value']['currency_symbol'] && ($other['currency_code'] ?? '') !== ($value['value']['currency_code'] ?? ''))
+                                            {{ $value['value']['currency_code'] ?? '' }}
+                                        @endif
+                                    @elseif('day' === $value['type'])
+                                        {{ $value['value']->isoFormat($monthAndDayFormat) }}
                                     @elseif('date' === $value['type'])
                                         {{ $value['value']->isoFormat($dateTimeFormat) }}
                                     @else

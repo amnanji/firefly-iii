@@ -75,10 +75,20 @@ final class JournalDiff
         }
         foreach (['tags' => ['add_tag', 'clear_tag'], 'attachments' => ['add_attachment', 'remove_attachment'], 'links' => ['add_link', 'remove_link']] as $key => [$add, $remove]) {
             foreach (array_diff_key($old[$key], $new[$key]) as $value) {
-                $changes[] = [$remove, $value, null];
+                $changes[] = [$remove, $value['label'] ?? $value, null];
             }
             foreach (array_diff_key($new[$key], $old[$key]) as $value) {
-                $changes[] = [$add, null, $value];
+                $changes[] = [$add, null, $value['label'] ?? $value];
+            }
+        }
+        foreach (array_intersect_key($new['attachments'], $old['attachments']) as $id => $name) {
+            if ($name !== $old['attachments'][$id]) {
+                $changes[] = ['update_attachment', $old['attachments'][$id], $name];
+            }
+        }
+        foreach (array_intersect_key($new['links'], $old['links']) as $id => $link) {
+            if ($link['key'] !== $old['links'][$id]['key']) {
+                $changes[] = ['update_link', $old['links'][$id]['label'], $link['label']];
             }
         }
         if ($old['notes'] !== $new['notes']) {

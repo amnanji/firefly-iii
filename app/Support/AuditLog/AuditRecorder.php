@@ -28,6 +28,7 @@ use Closure;
 use FireflyIII\Models\AuditLogEntry;
 use FireflyIII\Models\TransactionGroup;
 use FireflyIII\Models\TransactionJournal;
+use FireflyIII\Models\TransactionJournalLink;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,8 @@ use Throwable;
 final class AuditRecorder
 {
     public const string SYSTEM = 'System';
+
+    private const int CHUNK = 400;
 
     // columns that are bookkeeping or derived from other values: changing only these is not a change.
     private const array IGNORED_COLUMNS = [
@@ -76,7 +79,7 @@ final class AuditRecorder
         'locations'                    => ['locatable_id', 'locatable_type'],
     ];
 
-    /** @var array<int, array<string, mixed>> how each touched journal looked before */
+    /** @var array<int, string> how each touched journal looked before, serialized to stay small */
     private array $before    = [];
     private ?Model $changer  = null;
 
@@ -147,21 +150,9 @@ final class AuditRecorder
         $this->created  = [];
 
         try {
-            $after  = $this->snapshot->take(array_keys($before + $created));
             $groups = [];
-            foreach (array_keys($created) as $journalId) {
-                if (array_key_exists($journalId, $after) && !$after[$journalId]['deleted']) {
-                    $this->store(TransactionJournal::class, $journalId, 'create', null, $after[$journalId]['description']);
-                }
-            }
-            foreach (array_diff_key($before, $created) as $journalId => $old) {
-                $new = $after[$journalId] ?? null;
-                foreach (JournalDiff::between($old, $new) as [$action, $from, $to]) {
-                    $this->store(TransactionJournal::class, $journalId, $action, $from, $to);
-                }
-                if (null !== $new && !$new['deleted'] && $old['group_id'] === $new['group_id'] && $old['group_title'] !== $new['group_title']) {
-                    $groups[$new['group_id']] = [$old['group_title'], $new['group_title']];
-                }
+            foreach (array_chunk(array_keys($before + $created), self::CHUNK) as $ids) {
+                $this->compare($ids, $before, $created, $groups);
             }
             foreach ($groups as $groupId => [$from, $to]) {
                 $this->store(TransactionGroup::class, $groupId, 'update_group_title', $from, $to);
@@ -170,6 +161,28 @@ final class AuditRecorder
             Log::error(sprintf('Audit log could not be written: %s', $e->getMessage()));
         } finally {
             $this->flushing = false;
+        }
+    }
+
+    private function compare(array $ids, array $before, array $created, array &$groups): void
+    {
+        $after = $this->snapshot->take($ids);
+        foreach ($ids as $journalId) {
+            $new = $after[$journalId] ?? null;
+            if (array_key_exists($journalId, $created)) {
+                if (null !== $new && !$new['deleted']) {
+                    $this->store(TransactionJournal::class, $journalId, 'create', null, $new['description']);
+                }
+
+                continue;
+            }
+            $old = unserialize($before[$journalId], ['allowed_classes' => false]);
+            foreach (JournalDiff::between($old, $new) as [$action, $from, $to]) {
+                $this->store(TransactionJournal::class, $journalId, $action, $from, $to);
+            }
+            if (null !== $new && !$new['deleted'] && $old['group_id'] === $new['group_id'] && $old['group_title'] !== $new['group_title']) {
+                $groups[$new['group_id']] = [$old['group_title'], $new['group_title']];
+            }
         }
     }
 
@@ -201,7 +214,8 @@ final class AuditRecorder
      */
     private function journalsOfRows(string $table, array $rows): array
     {
-        $ids = [];
+        $ids   = [];
+        $links = [];
         foreach ($rows as $row) {
             if ('journal_links' === $table) {
                 $ids[] = (int) $row->source_id;
@@ -210,10 +224,21 @@ final class AuditRecorder
                 continue;
             }
             $columns = self::TABLES[$table];
+            if ('notes' === $table && TransactionJournalLink::class === $row->noteable_type) {
+                $links[] = (int) $row->noteable_id;
+
+                continue;
+            }
             if (2 === count($columns) && TransactionJournal::class !== $row->{$columns[1]}) {
                 continue;
             }
             $ids[] = (int) $row->{$columns[0]};
+        }
+        foreach (array_chunk($links, self::CHUNK) as $chunk) {
+            foreach (DB::table('journal_links')->whereIn('id', $chunk)->get(['source_id', 'destination_id']) as $link) {
+                $ids[] = (int) $link->source_id;
+                $ids[] = (int) $link->destination_id;
+            }
         }
         if ('transaction_groups' === $table && [] !== $ids) {
             return DB::table('transaction_journals')->whereIn('transaction_group_id', $ids)->whereNull('deleted_at')->pluck('id')->map(static fn ($id): int => (int) $id)->all();
@@ -237,7 +262,7 @@ final class AuditRecorder
                 return [];
             }
         }
-        $query = sprintf('select %s from %s', implode(', ', self::TABLES[$table]), $connection->getQueryGrammar()->wrapTable($table));
+        $query = sprintf('select distinct %s from %s', implode(', ', self::TABLES[$table]), $connection->getQueryGrammar()->wrapTable($table));
         if (2 === count($parts)) {
             $query .= ' where '.$parts[1];
         }
@@ -279,8 +304,10 @@ final class AuditRecorder
                 $new[] = $journalId;
             }
         }
-        if ([] !== $new) {
-            $this->before += $this->snapshot->take($new);
+        foreach (array_chunk($new, self::CHUNK) as $ids) {
+            foreach ($this->snapshot->take($ids) as $journalId => $state) {
+                $this->before[$journalId] = serialize($state);
+            }
         }
     }
 }
