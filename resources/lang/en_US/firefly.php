@@ -858,7 +858,8 @@ return [
     'rule_run_after_edit'                                 => 'If you check this box, you get the opportunity to run the rule after it has been updated.',
 
     // actions and triggers
-    'rules_compact_count'                               => ':rules rules in :groups groups. Groups run in order; rules run top to bottom.',
+    'rules_compact_groups'                                => '{1} :count group|[0,*] :count groups',
+    'rules_compact_order'                                 => 'Groups run in order; rules run top to bottom.',
     'rules_compact_search'                              => 'Search by name, condition or action',
     'rules_compact_show'                                => 'Show',
     'rules_compact_all'                                 => 'All',

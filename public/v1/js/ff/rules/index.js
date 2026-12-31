@@ -54,15 +54,15 @@ function showFold(group) {
     "use strict";
     var saved = readCookie('rule-box-collapse-' + group.data('group'));
     var open = isFiltering() || (null === saved ? 1 === group.data('first') : 'expanded' === saved);
-    group.toggleClass('bf-rg-open', open);
-    group.find('.bf-rg-title').attr('aria-expanded', open ? 'true' : 'false');
+    group.toggleClass('bf-rules-group-open', open);
+    group.find('.bf-rules-group-title').attr('aria-expanded', open ? 'true' : 'false');
 }
 
 function fold(group, open) {
     "use strict";
     createCookie('rule-box-collapse-' + group.data('group'), open ? 'expanded' : 'collapsed', 90);
-    group.toggleClass('bf-rg-open', open);
-    group.find('.bf-rg-title').attr('aria-expanded', open ? 'true' : 'false');
+    group.toggleClass('bf-rules-group-open', open);
+    group.find('.bf-rules-group-title').attr('aria-expanded', open ? 'true' : 'false');
 }
 
 function applyFilter() {
@@ -70,10 +70,10 @@ function applyFilter() {
     var filtering = isFiltering();
     var shown = 0;
     var total = 0;
-    $('.bf-rg').each(function () {
+    $('.bf-rules-group').each(function () {
         var group = $(this);
         var hits = 0;
-        group.find('.bf-rr').each(function () {
+        group.find('.bf-rules-row').each(function () {
             var row = $(this);
             var text = String(row.data('search')).toLowerCase();
             var match = ('all' === ruleFilter.state || ('on' === ruleFilter.state) === ('1' === row.attr('data-active')))
@@ -84,11 +84,11 @@ function applyFilter() {
             row.toggleClass('d-none', !match);
             hits += match ? 1 : 0;
         });
-        var count = group.find('.bf-rg-count');
+        var count = group.find('.bf-rules-group-count');
         count.text(filtering ? String(count.data('some')).replace(':shown', hits).replace(':total', count.data('total')) : count.data('all'));
         group.toggleClass('d-none', filtering && 0 === hits);
         shown += hits;
-        total += group.find('.bf-rr').length;
+        total += group.find('.bf-rules-row').length;
         showFold(group);
     });
     var showing = $('#rules-showing');
@@ -96,7 +96,7 @@ function applyFilter() {
     $('#rules-none').toggleClass('d-none', !filtering || 0 !== shown);
     // a partial list cannot be reordered.
     $('.bf-rules').toggleClass('bf-rules-filtered', filtering);
-    $('.bf-rr-list').sortable(filtering ? 'disable' : 'enable');
+    $('.bf-rules-row-list').sortable(filtering ? 'disable' : 'enable');
 }
 
 // The pane only exists beside the list on wide screens.
@@ -107,16 +107,45 @@ function paneShown() {
 
 function pick(row) {
     "use strict";
-    $('.bf-rr').removeClass('bf-rr-picked');
-    row.addClass('bf-rr-picked');
-    var template = row.find('template.bf-rr-detail')[0];
+    $('.bf-rules-row').removeClass('bf-rules-row-picked');
+    row.addClass('bf-rules-row-picked');
+    var template = row.find('template.bf-rules-row-detail')[0];
     $('#rules-pane').empty().append(template.content.cloneNode(true));
+}
+
+// Switching, copying and moving reload the page; the search and filters stay.
+function reloadKeepingFilter() {
+    "use strict";
+    sessionStorage.setItem('rules-filter', JSON.stringify({
+        search: $('#rules-search').val(),
+        state: ruleFilter.state,
+        moment: ruleFilter.moment
+    }));
+    location.reload();
+}
+
+function restoreFilter() {
+    "use strict";
+    var saved = sessionStorage.getItem('rules-filter');
+    if (null === saved) {
+        return;
+    }
+    sessionStorage.removeItem('rules-filter');
+    var filter = JSON.parse(saved);
+    ruleFilter.state = filter.state;
+    ruleFilter.moment = filter.moment;
+    ruleFilter.words = filter.search.toLowerCase().split(/\s+/).filter(Boolean);
+    $('#rules-search').val(filter.search);
+    $('#rules-moment').val(filter.moment);
+    $('.rules-state').removeClass('active').attr('aria-pressed', 'false');
+    $('.rules-state[data-state="' + filter.state + '"]').addClass('active').attr('aria-pressed', 'true');
+    applyFilter();
 }
 
 function toggleRule() {
     "use strict";
     var box = $(this);
-    var row = box.closest('.bf-rr');
+    var row = box.closest('.bf-rules-row');
     var active = box.prop('checked');
     box.prop('disabled', true);
     $.ajax({
@@ -127,7 +156,7 @@ function toggleRule() {
         data: JSON.stringify({active: active})
     }).done(function () {
         // the menu and the pane depend on the state, so take them from the server again.
-        location.reload();
+        reloadKeepingFilter();
     }).fail(function () {
         box.prop('checked', !active).prop('disabled', false);
         alert('I failed :(');
@@ -138,7 +167,7 @@ function moveRuleGroup(e) {
     "use strict";
     var box = $(e.currentTarget);
     $.post(moveRuleGroupUrl, {_token: token, direction: box.data('direction'), id: box.data('id')}).then(function () {
-        location.reload();
+        reloadKeepingFilter();
     }).fail(function () {
         alert('I failed :(');
     });
@@ -149,7 +178,7 @@ function duplicateRule(e) {
     "use strict";
     var box = $(e.currentTarget);
     $.post(duplicateRuleUrl, {_token: token, id: box.data('id')}).then(function () {
-        location.reload();
+        reloadKeepingFilter();
     }).fail(function () {
         alert('I failed :(');
     });
@@ -164,9 +193,9 @@ function moveToGroup() {
     if (!groupId) {
         return;
     }
-    var order = $('.bf-rr-list[data-group="' + groupId + '"] > .bf-rr').length + 1;
+    var order = $('.bf-rules-row-list[data-group="' + groupId + '"] > .bf-rules-row').length + 1;
     $.post('rules/move-rule/' + select.data('id') + '/' + groupId, {order: order, _token: token}).then(function () {
-        location.reload();
+        reloadKeepingFilter();
     }).fail(function () {
         alert('I failed :(');
     });
@@ -196,7 +225,7 @@ function testRuleTriggers(e) {
 function sortStop(event, ui) {
     "use strict";
     var list = ui.item.parent();
-    var order = list.children('.bf-rr').index(ui.item) + 1;
+    var order = list.children('.bf-rules-row').index(ui.item) + 1;
     $.post('rules/move-rule/' + ui.item.data('id') + '/' + list.data('group'), {order: order, _token: token}).fail(function () {
         alert('I failed :(');
         location.reload();
@@ -205,18 +234,19 @@ function sortStop(event, ui) {
 
 $(function () {
     "use strict";
-    $('.bf-rr-list').sortable({handle: '.rule-handle', cursor: 'move', stop: sortStop});
+    $('.bf-rules-row-list').sortable({handle: '.rule-handle', cursor: 'move', stop: sortStop});
 
-    $('.bf-rg').each(function () {
+    $('.bf-rules-group').each(function () {
         showFold($(this));
     });
-    $('.bf-rg-title').on('click', function () {
-        var group = $(this).closest('.bf-rg');
-        fold(group, !group.hasClass('bf-rg-open'));
+    restoreFilter();
+    $('.bf-rules-group-title').on('click', function () {
+        var group = $(this).closest('.bf-rules-group');
+        fold(group, !group.hasClass('bf-rules-group-open'));
     });
     $('#rules-expand, #rules-collapse').on('click', function () {
         var open = 'rules-expand' === this.id;
-        $('.bf-rg').each(function () {
+        $('.bf-rules-group').each(function () {
             fold($(this), open);
         });
     });
@@ -236,19 +266,19 @@ $(function () {
         applyFilter();
     });
 
-    $('.bf-rr-toggle').on('change', toggleRule);
-    $('.bf-rr-name').on('click', function (e) {
+    $('.bf-rules-row-toggle').on('change', toggleRule);
+    $('.bf-rules-row-name').on('click', function (e) {
         if (paneShown() && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
             e.preventDefault();
-            pick($(this).closest('.bf-rr'));
+            pick($(this).closest('.bf-rules-row'));
         }
     });
-    if (paneShown() && $('.bf-rr').length > 0) {
-        pick($('.bf-rr').first());
+    if (paneShown() && $('.bf-rules-row').length > 0) {
+        pick($('.bf-rules-row').first());
     }
 
     $(document).on('click', '.move-group', moveRuleGroup);
     $(document).on('click', '.duplicate-rule', duplicateRule);
     $(document).on('click', '.test_rule_triggers', testRuleTriggers);
-    $(document).on('change', '.bf-rd-move', moveToGroup);
+    $(document).on('change', '.bf-rules-detail-move', moveToGroup);
 });
