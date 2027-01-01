@@ -1,0 +1,144 @@
+// Create and edit forms: one column, one row per field, grouped under headings.
+// The fields themselves come from the shared templates in views/form.
+
+.bf-fs {
+    max-width: 56rem;
+}
+
+.bf-fs-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.bf-fs-top,
+.bf-fs-bottom {
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+.bf-fs .bf-fs-card {
+    container-type: inline-size;
+    margin-bottom: 1rem;
+}
+
+.bf-fs-head {
+    margin: 1.5rem 0 0.25rem;
+    color: var(--bf-accent);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+
+    &:first-child {
+        margin-top: 0;
+    }
+}
+
+// one field. the templates lay these out with bootstrap columns; replace that.
+.bf-fs-card [id$="_holder"] {
+    display: block;
+    margin: 0 !important;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--bf-border);
+
+    > [class*="col-"] {
+        width: auto;
+        margin: 0;
+        padding: 0;
+    }
+
+    > .input-group {
+        display: grid;
+        width: auto;
+        margin: 0;
+        padding: 0;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.35rem 1.25rem;
+        align-items: start;
+
+        > label,
+        > [class*="col-"] {
+            width: auto;
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+        }
+
+        > label {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+    }
+
+    .form-text {
+        margin: 0.35rem 0 0;
+        font-size: 0.8rem;
+    }
+}
+
+// switches instead of checkboxes.
+.bf-fs-card .form-check {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    align-items: center;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0;
+
+    .form-check-input[type="checkbox"] {
+        flex: none;
+        float: none;
+        width: 2.75rem;
+        height: 1.6rem;
+        margin: 0;
+        border: 0;
+        border-radius: 1rem;
+        appearance: none;
+        background: var(--bf-border) radial-gradient(circle at 0.8rem 50%, var(--bf-surface) 0.6rem, transparent 0.65rem);
+        cursor: pointer;
+
+        &:checked {
+            background: var(--bf-accent) radial-gradient(circle at 1.95rem 50%, var(--bf-surface) 0.6rem, transparent 0.65rem);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+        }
+    }
+
+    .form-check-label {
+        flex: 1;
+        min-width: 0;
+        font-weight: 600;
+    }
+
+    .form-text,
+    .invalid-feedback {
+        flex-basis: 100%;
+    }
+}
+
+.bf-fs-options {
+    margin-top: 1rem;
+
+    [id$="_holder"] {
+        border-bottom: 0;
+    }
+}
+
+@container (min-width: 40rem) {
+    .bf-fs-card [id$="_holder"] > .input-group {
+        grid-template-columns: 13rem minmax(0, 30rem);
+
+        > label {
+            padding-top: 0.45rem;
+        }
+    }
+
+    // a switch lines up with the controls.
+    .bf-fs-card [id$="_holder"] > .offset-sm-3 {
+        margin-left: 14.25rem;
+    }
+}

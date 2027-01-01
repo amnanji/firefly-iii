@@ -1,56 +1,28 @@
 @extends('layout.v3.session')
 @section('content')
-    <form method="post" action="{{ route('rule-groups.update',$ruleGroup->id) }}" data-ff-done="rule-group" data-ff-land="answer" class="form-horizontal"
+    <form method="post" action="{{ route('rule-groups.update',$ruleGroup->id) }}" data-ff-done="rule-group" data-ff-land="answer" class="form-horizontal bf-fs"
           accept-charset="UTF-8"
           enctype="multipart/form-data">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         <input type="hidden" name="_from" value="{{ $from }}" />
         <input type="hidden" name="id" value="{{ $ruleGroup->id }}"/>
-        <div class="row">
-            <div class="col-lg-6 col-md-12 col-sm-6">
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.mandatoryFields') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        {{-- only correct way to do active checkbox --}}
-                        {!! ExpandedForm::checkbox('active', 1) !!}
+        @include('form.sheet.top', ['cancel' => route('rules.index'), 'save' => __('firefly.update_rule_group')])
 
-                        {!! ExpandedForm::text('title', $ruleGroup->title) !!}
-                    </div>
-                </div>
+        <div class="card bf-fs-card">
+            <div class="card-body">
+                <h3 class="bf-fs-head">{{ __('firefly.fs_rule_group') }}</h3>
+                {!! ExpandedForm::text('title', $ruleGroup->title) !!}
+                {{-- only correct way to do active checkbox --}}
+                {!! ExpandedForm::checkbox('active', 1) !!}
+                {!! ExpandedForm::textarea('description', $ruleGroup->description) !!}
 
-            </div>
-            <div class="col-lg-6 col-md-12 col-sm-6">
-
-                {{-- optional fields --}}
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.optionalFields') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        {!! ExpandedForm::textarea('description', $ruleGroup->description) !!}
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-                {{-- panel for options --}}
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.options') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        {!! ExpandedForm::optionsList('update','rule-group') !!}
-                    </div>
-                    <div class="card-footer text-end">
-                        <button type="submit" class="btn btn-success">{{ __('firefly.update_rule_group') }}</button>
-                    </div>
+                <div class="bf-fs-options">
+                    {!! ExpandedForm::optionsList('update','rule-group') !!}
                 </div>
             </div>
         </div>
 
+        @include('form.sheet.bottom', ['cancel' => route('rules.index'), 'save' => __('firefly.update_rule_group')])
     </form>
 
 @endsection

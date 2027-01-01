@@ -5,55 +5,29 @@
         var locations = {!! json_encode($locations) !!};
         var mapboxToken = "{{ config('firefly.mapbox_api_key') }}";
     </script>
-    <form data-ff-done="tag" data-ff-land="answer" method="POST" action="{{ route('tags.store') }}" accept-charset="UTF-8" class="form-horizontal" id="store"
+    <form data-ff-done="tag" data-ff-land="answer" method="POST" action="{{ route('tags.store') }}" accept-charset="UTF-8" class="form-horizontal bf-fs" id="store"
           enctype="multipart/form-data">
         <input name="_token" type="hidden" value="{{ csrf_token() }}">
         <input type="hidden" name="_from" value="{{ $from }}" />
-        <div class="row">
-            <div class="col-lg-5 col-md-5 col-sm-12">
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.mandatoryFields') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        {!! ExpandedForm::text('tag') !!}
-                    </div>
-                </div>
-            </div>
+        @include('form.sheet.top', ['cancel' => route('tags.index'), 'save' => __('firefly.store_new_tag')])
 
-            <div class="col-lg-7 col-md-7 col-sm-12">
+        <div class="card bf-fs-card">
+            <div class="card-body">
+                <h3 class="bf-fs-head">{{ __('firefly.fs_tag') }}</h3>
+                {!! ExpandedForm::text('tag') !!}
 
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.optionalFields') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        {!! ExpandedForm::date('date') !!}
-                        {!! ExpandedForm::textarea('description') !!}
-                        {!! ExpandedForm::file('attachments[]', ['multiple' => 'multiple','helpText' => trans('firefly.upload_max_file_size', ['size' => print_nice_filesize($uploadSize)])]) !!}
-                    </div>
+                <h3 class="bf-fs-head">{{ __('firefly.fs_tag_extras') }}</h3>
+                {!! ExpandedForm::date('date') !!}
+                {!! ExpandedForm::textarea('description') !!}
+                {!! ExpandedForm::file('attachments[]', ['multiple' => 'multiple', 'helpText' => trans('firefly.upload_max_file_size', ['size' => print_nice_filesize($uploadSize)])]) !!}
+
+                <div class="bf-fs-options">
+                    {!! ExpandedForm::optionsList('create','tag') !!}
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-                {{-- panel for options --}}
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.options') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        {!! ExpandedForm::optionsList('create','tag') !!}
-                    </div>
-                    <div class="card-footer text-end">
-                        <button type="submit" class="btn btn-success">
-                            {{ __('firefly.store_new_tag') }}
-                        </button>
-                    </div>
-                </div>
 
-            </div>
-        </div>
+        @include('form.sheet.bottom', ['cancel' => route('tags.index'), 'save' => __('firefly.store_new_tag')])
     </form>
 @endsection
 @section('scripts')
