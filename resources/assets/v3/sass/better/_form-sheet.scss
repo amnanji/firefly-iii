@@ -96,7 +96,7 @@
         border: 0;
         border-radius: 1rem;
         appearance: none;
-        background: var(--bf-border) radial-gradient(circle at 0.8rem 50%, var(--bf-surface) 0.6rem, transparent 0.65rem);
+        background: var(--bf-muted) radial-gradient(circle at 0.8rem 50%, var(--bf-surface) 0.6rem, transparent 0.65rem);
         cursor: pointer;
 
         &:checked {
