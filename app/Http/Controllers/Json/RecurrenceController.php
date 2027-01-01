@@ -88,7 +88,8 @@ final class RecurrenceController extends Controller
         $skip                          = clamp($skip, 0, 31);
         $weekend                       = clamp($weekend, 1, 4);
 
-        $start                         = session()->get('start');
+        // the form's "next dates" count from today, whatever period is on screen.
+        $start                         = $request->boolean('upcoming') ? today(config('app.timezone')) : session()->get('start');
 
         if (!$endDate instanceof Carbon) {
             // safety catch:
@@ -130,7 +131,9 @@ final class RecurrenceController extends Controller
             $occurrences = $this->recurring->getOccurrencesInRange($repetition, $actualStart, $actualEnd);
         }
         if ('times' === $endsAt) {
-            $occurrences = $this->recurring->getXOccurrences($repetition, $actualStart, $repetitions);
+            // the same calculation as the job that creates them, which counts the first date itself.
+            $horizon     = today(config('app.timezone'))->max($actualStart)->copy()->addYears(10);
+            $occurrences = array_slice($this->recurring->getOccurrencesInRange($repetition, clone $actualStart, $horizon), 0, $repetitions);
         }
         if ('times' !== $endsAt && 'until_date' !== $endsAt) {
             // 'forever'

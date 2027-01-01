@@ -19,6 +19,7 @@
  */
 
 import { api } from "../../../boot/axios";
+import { withOrdinals } from "./ordinals.js";
 
 function parseRepetitionSuggestions(response) {
     let data = response.data;
@@ -38,8 +39,8 @@ function parseRepetitionSuggestions(response) {
             if ("" !== currentValue && k.startsWith(currentValue)) {
                 opt.selected = true;
             }
-            opt.label = data[k].label;
-            opt.text = data[k].label;
+            opt.label = withOrdinals(data[k].label);
+            opt.text = opt.label;
             if (data[k].selected) {
                 opt.selected = true;
             }

@@ -33,6 +33,7 @@ import { createButtonSwitcher } from "./shared/create-button-switcher.js";
 import { respondToFirstDateChange } from "./shared/respond-to-first-date-change.js";
 import { switchTransactionType } from "./shared/switch-transaction-type.js";
 import { respondToRepetitionEnd } from "./shared/respond-to-repetition-end.js";
+import { startLiveSummary } from "./shared/live-summary.js";
 // stylesheets
 import "fullcalendar/skeleton.css"; // ALWAYS NEED SKELETON
 import "fullcalendar/themes/monarch/theme.css"; // YOUR THEME
@@ -66,6 +67,7 @@ let create = function () {
             });
             this.calendar.render();
             document.getElementById("calendar-link").addEventListener("click", this.showRepCalendar.bind(this));
+            startLiveSummary();
         },
         showRepCalendar() {
             let eventsUrl = document.getElementById("eventsUrl").value;

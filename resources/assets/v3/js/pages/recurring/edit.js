@@ -27,6 +27,7 @@ import { createButtonSwitcher } from "./shared/create-button-switcher.js";
 import { switchTransactionType } from "./shared/switch-transaction-type.js";
 import { respondToFirstDateChange } from "./shared/respond-to-first-date-change.js";
 import { respondToRepetitionEnd } from "./shared/respond-to-repetition-end.js";
+import { startLiveSummary } from "./shared/live-summary.js";
 import { Calendar } from "fullcalendar";
 import themePlugin from "fullcalendar/themes/monarch";
 import dayGridPlugin from "fullcalendar/daygrid";
@@ -65,6 +66,7 @@ let edit = function () {
             });
             this.calendar.render();
             document.getElementById("calendar-link").addEventListener("click", this.showRepCalendar.bind(this));
+            startLiveSummary();
         },
 
         showRepCalendar() {

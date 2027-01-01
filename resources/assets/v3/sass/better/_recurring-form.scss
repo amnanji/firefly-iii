@@ -1,0 +1,134 @@
+// Recurring transaction create and edit. The steps, sentence and side column
+// come from the rule form; fields stack under their labels, two across.
+
+.bf-rec-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem 1.25rem;
+    align-content: start;
+    align-items: start;
+
+    [id$="_holder"] {
+        margin: 0 !important;
+        padding: 0;
+        min-width: 0;
+
+        > .input-group {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        > [class*="col-"],
+        > .input-group > [class*="col-"],
+        > .input-group > label {
+            width: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        > .input-group > label[class] {
+            margin-bottom: 0.35rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .form-text {
+            margin: 0.35rem 0 0;
+            font-size: 0.8rem;
+        }
+    }
+}
+
+@container (min-width: 34rem) {
+    .bf-rec-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.bf-rec-wide {
+    grid-column: 1 / -1;
+    min-width: 0;
+
+    > [id$="_holder"] + [id$="_holder"] {
+        margin-top: 1rem !important;
+    }
+}
+
+.bf-rec-sub {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.bf-rec-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+// the scripts mark the chosen button with btn-primary.
+.bf-rec-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    max-width: 100%;
+    padding: 3px;
+    border: 1px solid var(--bf-border);
+    border-radius: 0.75rem;
+
+    .btn {
+        flex: 1 1 auto;
+        min-height: 2.4rem;
+        padding: 0 0.9rem;
+        border: 0;
+        border-radius: 0.55rem;
+        background: transparent;
+        color: var(--bf-muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .btn-primary,
+    .btn-primary:hover {
+        background: var(--bf-text);
+        color: var(--bf-bg);
+    }
+}
+
+// the buttons stand in for this select.
+.bf-rec #repetition_end_holder {
+    display: none;
+}
+
+.bf-rec-dates {
+    margin: 0 0 0.75rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.25rem 0.75rem;
+        padding: 0.55rem 0;
+        border-bottom: 1px solid var(--bf-border);
+    }
+}
+
+.bf-rec-date-amount {
+    color: var(--bf-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+// the grid gap spaces the cards; the theme sets its own card margin as important.
+.app-content .bf-rec .bf-rf-layout .card {
+    margin-bottom: 0 !important;
+}
