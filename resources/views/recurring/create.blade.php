@@ -5,7 +5,7 @@
           enctype="multipart/form-data" x-data="create">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         <input type="hidden" name="_from" value="{{ $from }}" />
-        <input type="hidden" name="transaction_type" value="withdrawal">
+        <input type="hidden" name="transaction_type" value="{{ in_array($preFilled['transaction_type'] ?? '', ['withdrawal', 'deposit', 'transfer'], true) ? $preFilled['transaction_type'] : 'withdrawal' }}">
         @include('form.sheet.top', ['cancel' => route('recurring.index'), 'save' => __('firefly.store_new_recurrence')])
         @include('recurring.partials.sentence')
 

@@ -96,6 +96,11 @@ final class RecurrenceController extends Controller
             $endDate = now()->addYear();
         }
 
+        // a half-typed year would have every day since then built up, until memory runs out.
+        if ($firstDate instanceof Carbon && $firstDate->year < 1970) {
+            return response()->json();
+        }
+
         if (!$start instanceof Carbon || !$firstDate instanceof Carbon) {
             return response()->json();
         }
@@ -132,7 +137,9 @@ final class RecurrenceController extends Controller
         }
         if ('times' === $endsAt) {
             // the same calculation as the job that creates them, which counts the first date itself.
-            $horizon     = today(config('app.timezone'))->max($actualStart)->copy()->addYears(10);
+            // look far enough ahead for every repetition, with room for skipped weekends.
+            $days        = ['daily' => 1, 'weekly' => 7, 'monthly' => 31, 'ndom' => 31, 'yearly' => 366][$repetitionType] ?? 1;
+            $horizon     = $actualStart->copy()->addDays(($repetitions + 1) * ($skip + 1) * $days * 2);
             $occurrences = array_slice($this->recurring->getOccurrencesInRange($repetition, clone $actualStart, $horizon), 0, $repetitions);
         }
         if ('times' !== $endsAt && 'until_date' !== $endsAt) {

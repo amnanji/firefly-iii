@@ -28,6 +28,11 @@ function startLiveSummary() {
         const parts = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
         return null === parts ? null : new Date(Number(parts[1]), parts[2] - 1, Number(parts[3]));
     };
+    // a date is typed digit by digit, so the year passes through 0002, 0020 and 0202.
+    const usable = (text) => {
+        const year = parseDate(text)?.getFullYear();
+        return year >= 1970 && year <= 2200;
+    };
     const showDate = (text, options) => {
         const date = parseDate(text);
         if (null === date) {
@@ -56,14 +61,17 @@ function startLiveSummary() {
         const to = picked("withdrawal" === type ? "withdrawal_destination_id" : "destination_id");
         const template = { withdrawal: sentence.dataset.paid, deposit: sentence.dataset.received, transfer: sentence.dataset.moved }[type];
         const repeat = picked("repetition_type");
-        const first = showDate(value("first_date"), { dateStyle: "long" });
+        const first = usable(value("first_date")) ? showDate(value("first_date"), { dateStyle: "long" }) : "";
         if (!template || "" === amount() || "" === repeat || "" === first) {
             return sentence.dataset.incomplete;
         }
         let end = sentence.dataset.forever;
         if ("times" === value("repetition_end")) {
             const count = parseInt(value("repetitions"), 10);
-            end = Number.isNaN(count) ? "" : fill(1 === count ? sentence.dataset.once : sentence.dataset.times, { count: count });
+            if (!(count >= 1)) {
+                return sentence.dataset.incomplete;
+            }
+            end = fill(1 === count ? sentence.dataset.once : sentence.dataset.times, { count: count });
         }
         if ("until_date" === value("repetition_end")) {
             const until = showDate(value("repeat_until"), { dateStyle: "long" });
@@ -113,15 +121,18 @@ function startLiveSummary() {
         const first = value("first_date");
         const type = value("repetition_type");
         // nothing to ask for while a needed value is still missing.
-        if (null === parseDate(first) || "" === type || ("times" === ends && "" === value("repetitions")) || ("until_date" === ends && null === parseDate(value("repeat_until")))) {
+        if (!usable(first) || "" === type || ("times" === ends && !(parseInt(value("repetitions"), 10) >= 1)) || ("until_date" === ends && !usable(value("repeat_until")))) {
             lastQuery = null;
             dates = [];
             drawDates();
             return;
         }
-        // "forever" is looked at five years ahead, enough for five yearly dates.
+        // "forever" is looked far enough ahead to find five dates, skipped ones included.
+        const perYear = { daily: 365, weekly: 52, monthly: 12, ndom: 12, yearly: 1 }[type.split(",")[0]] ?? 1;
+        const skipped = Math.min(Math.max(parseInt(value("skip"), 10) || 0, 0), 31);
         const far = new Date();
-        const horizon = [far.getFullYear() + 5, far.getMonth() + 1, Math.min(far.getDate(), 28)].map((part) => String(part).padStart(2, "0")).join("-");
+        const ahead = Math.max(5, Math.ceil((SHOWN * (skipped + 1)) / perYear) + 1);
+        const horizon = [far.getFullYear() + ahead, far.getMonth() + 1, Math.min(far.getDate(), 28)].map((part) => String(part).padStart(2, "0")).join("-");
         const params = {
             type: type,
             skip: value("skip"),
@@ -148,6 +159,9 @@ function startLiveSummary() {
                 drawDates();
             })
             .catch(() => {
+                if (query !== lastQuery) {
+                    return;
+                }
                 lastQuery = null;
                 dates = [];
                 drawDates(list.dataset.failed);

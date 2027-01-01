@@ -50,7 +50,8 @@ let create = function () {
             createTagField("ffInput_tags");
             createAutocomplete("ffInput_category", "./api/v1/autocomplete/categories");
             createButtonSwitcher();
-            switchTransactionType("withdrawal");
+            // after a rejected save this is the type that was picked.
+            switchTransactionType(document.getElementsByName("transaction_type")[0].value);
             this.respondToFirstDateChange();
             respondToRepetitionEnd();
             document.getElementById("ffInput_first_date").addEventListener("change", this.respondToFirstDateChange);
