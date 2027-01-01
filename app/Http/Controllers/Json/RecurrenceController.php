@@ -108,7 +108,8 @@ final class RecurrenceController extends Controller
         $start->startOfDay();
 
         // if $firstDate is beyond $end, simply return an empty array.
-        if ($firstDate->gt($endDate)) {
+        // not for "a number of times", which has no end date to be beyond.
+        if ('times' !== $endsAt && $firstDate->gt($endDate)) {
             return response()->json();
         }
         // if $firstDate is beyond start, use that one:
