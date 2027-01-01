@@ -161,6 +161,9 @@ final class SelectController extends Controller
 
         $rule->ruleTriggers = $triggers;
 
+        // the edit page's live test only looks at recent transactions, and counts all of them.
+        $live               = '1' === $request->input('live');
+
         // create new rule engine:
         /** @var RuleEngineInterface $newRuleEngine */
         $newRuleEngine      = app(RuleEngineInterface::class);
@@ -169,6 +172,25 @@ final class SelectController extends Controller
         $newRuleEngine->setRules(new Collection()->push($rule));
         $newRuleEngine->setRefreshTriggers(false);
         $collection         = $newRuleEngine->find();
+        if ($live) {
+            // filtered here, not in the engine: an added date operator would replace the rule's own
+            // "date is after" condition. A split can be found by two conditions, so count it once.
+            $since = today(config('app.timezone'))->subMonthsNoOverflow(3);
+            $rows  = $collection
+                ->flatMap(static fn (array $group): array => array_values($group['transactions']))
+                ->filter(static fn (array $row): bool => $row['date']->gte($since))
+                ->unique('transaction_journal_id')
+                ->sortByDesc('date')
+                ->values()
+            ;
+
+            return response()->json([
+                'count' => $rows->count(),
+                'label' => trans_choice('firefly.rf_matches', $rows->count()),
+                'more'  => trans('firefly.rf_see_all', ['count' => min(50, $rows->count())]),
+                'html'  => view('rules.partials.live-matches', ['rows' => $rows->take(50)])->render(),
+            ]);
+        }
         $collection         = $collection->slice(0, 20);
 
         // Warn the user if only a subset of transactions is returned

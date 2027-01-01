@@ -45,14 +45,14 @@ $(function () {
     makeRuleStrict();
     $('.add_rule_trigger').click(addNewTrigger);
     $('.add_rule_action').click(addNewAction);
-    $('#ffInput_strict').change(makeRuleStrict);
-    $('.test_rule_triggers').click(testRuleTriggers);
+    $('input[name="strict"]').change(makeRuleStrict);
+    startLivePreview();
     $('.remove-trigger').unbind('click').click(removeTrigger);
     $('.remove-action').unbind('click').click(removeAction);
 });
 
 function makeRuleStrict() {
-    var value = $('#ffInput_strict').is(':checked');
+    var value = '1' === $('input[name="strict"]:checked').val();
     if (value) {
         // is checked, stop processing triggers is not relevant.
         $('.trigger-stop-processing').prop('checked', false);
@@ -76,7 +76,7 @@ function addNewTrigger() {
     $.getJSON('json/trigger', {count: triggerCount}).done(function (data) {
 
         // append it to the other triggers
-        $('tbody.rule-trigger-tbody').append(data.html);
+        $('.rule-trigger-tbody').append(data.html);
         $('.remove-trigger').unbind('click').click(removeTrigger);
 
         // update all "select trigger type" dropdowns
@@ -106,7 +106,7 @@ function addNewAction() {
 
 
     $.getJSON('json/action', {count: actionCount}).done(function (data) {
-        $('tbody.rule-action-tbody').append(data.html);
+        $('.rule-action-tbody').append(data.html);
 
         // add action things.
         $('.remove-action').unbind('click').click(removeAction);
@@ -132,15 +132,10 @@ function addNewAction() {
  */
 function removeTrigger(e) {
     "use strict";
-    var target = $(e.currentTarget);
-    if (target.prop("tagName") === "SPAN") {
-        target = target.parent();
-    }
-    // remove grand parent:
-    target.parent().parent().remove();
+    $(e.currentTarget).closest('.rule-trigger-holder').remove();
 
     // if now at zero, immediately add one again:
-    if ($('.rule-trigger-tbody tr').length === 0) {
+    if ($('.rule-trigger-holder').length === 0) {
         addNewTrigger();
     }
     return false;
@@ -153,15 +148,10 @@ function removeTrigger(e) {
  */
 function removeAction(e) {
     "use strict";
-    var target = $(e.target);
-    if (target.prop("tagName") === "SPAN") {
-        target = target.parent();
-    }
-    // remove grand parent:
-    target.parent().parent().remove();
+    $(e.currentTarget).closest('.rule-action-holder').remove();
 
     // if now at zero, immediately add one again:
-    if ($('.rule-action-tbody tr').length === 0) {
+    if ($('.rule-action-holder').length === 0) {
         addNewAction();
     }
     return false;
@@ -232,7 +222,7 @@ function onAddNewTrigger() {
 function updateActionInput(selectList) {
     console.log('Now in updateActionInput() for a select list, currently with value "' + selectList.val() + '".');
     // the actual row this select list is in:
-    var parent = selectList.parent().parent();
+    var parent = selectList.closest('.bf-rf-row');
     // the text input we're looking for:
     var inputQuery = 'input[name^="actions["][name$="][value]"]';
     var inputResult = parent.find(inputQuery);
@@ -320,7 +310,7 @@ function updateActionInput(selectList) {
 function updateTriggerInput(selectList) {
     console.log('Now in updateTriggerInput() for a select list, currently with value "' + selectList.val() + '".');
     // the actual row this select list is in:
-    var parent = selectList.parent().parent();
+    var parent = selectList.closest('.bf-rf-row');
     // the text input we're looking for:
     var inputQuery = 'input[name^="triggers["][name$="][value]"]';
     var inputResult = parent.find(inputQuery);
@@ -470,41 +460,134 @@ function createAutoComplete(input, URL) {
 
 }
 
-function testRuleTriggers() {
+/**
+ * Keeps the plain words line and the live test in step with the form.
+ */
+function startLivePreview() {
     "use strict";
-    console.log('testRuleTriggers');
-    // find the button:
-    $('.test_rule_triggers em').removeClass('bi-flask').addClass('bi-hourglass');
-    // $('.test_rule_triggers span').text = testRuleTriggersText;
+    var form = $('form.bf-rf');
+    var panel = $('#bf-rf-live');
+    var timer = null;
+    var request = null;
+    var lastData = null;
 
-    // replace with spinner. fa-spin fa-spinner
-    // button.html('<span class="bi bi-hourglass"></span> ' + testRuleTriggersText);
-    $('.test_rule_triggers').attr('disabled', 'disabled');
+    function value(row) {
+        var input = row.find('input[name$="[value]"]');
+        return input.prop('disabled') ? null : String(input.val()).trim();
+    }
 
-    // Serialize all trigger data
-    var triggerData = $('.app-content').find("#ffInput_strict, .rule-trigger-tbody input[type=text], .rule-trigger-tbody input[type=number], .rule-trigger-tbody input[type=checkbox], .rule-trigger-tbody select").serializeArray();
-
-    console.log('Found the following trigger data: ');
-    console.log(triggerData);
-
-    // Find a list of existing transactions that match these triggers
-    $.get('rules/test', triggerData).done(function (data) {
-        var modal = $("#testTriggerModal");
-        console.log('here we are');
-
-        // Set title and body
-        modal.find(".transactions-list").html(data.html);
-        // Show warning if appropriate
-        if (data.warning) {
-            modal.find(".transaction-warning .warning-contents").text(data.warning);
-            modal.find(".transaction-warning").show();
-        } else {
-            modal.find(".transaction-warning").hide();
+    // "Set category to .." with "Dining out" reads as: set category to “Dining out”.
+    function phrase(row, lower) {
+        var label = row.find('select option:selected').text().trim().replace(/\s*(\.\.|…)\s*$/, '');
+        var text = value(row);
+        if (lower) {
+            label = label.charAt(0).toLowerCase() + label.slice(1);
         }
-        $('.test_rule_triggers em').removeClass('bi-hourglass').addClass('bi-flask');
-        $('.test_rule_triggers').attr('disabled', false);
-    }).fail(function () {
-        alert('Cannot get transactions for given triggers.');
+        if (null === text) {
+            return label;
+        }
+        var quoted = '' === text ? '\u2026' : '\u201c' + text + '\u201d';
+        return -1 !== label.indexOf('..') ? label.replace('..', quoted) : label + ' ' + quoted;
+    }
+
+    function sentence() {
+        var target = $('#bf-rf-sentence');
+        var lower = 0 === String(target.data('lang')).indexOf('en');
+        var strict = '1' === $('input[name="strict"]:checked').val();
+        var conditions = $('.rule-trigger-holder').map(function () {
+            var row = $(this);
+            var text = phrase(row, lower);
+            return row.find('.bf-rf-not').is(':checked') ? target.data('not') + ' (' + text + ')' : text;
+        }).get();
+        var actions = $('.rule-action-holder').map(function () {
+            return phrase($(this), lower);
+        }).get();
+        var text = target.data($('input[name="trigger"]:checked').val()) || '';
+        if (conditions.length > 0) {
+            text += ', ' + target.data('if') + ' ' + conditions.join(' ' + target.data(strict ? 'and' : 'or') + ' ');
+        }
+        if (actions.length > 0) {
+            text += ', ' + target.data('then') + ' ' + actions.join(' ' + target.data('and') + ' ');
+        }
+        text += '.';
+        if (!$('#bf-rf-active').is(':checked')) {
+            text += ' ' + target.data('off');
+        }
+        target.text(text);
+    }
+
+    function show(count, status) {
+        panel.find('.bf-rf-count').text(count);
+        panel.find('.bf-rf-status').text(status);
+    }
+
+    function clear(count, status) {
+        show(count, status);
+        panel.find('.bf-rf-matches').empty();
+        panel.find('.bf-rf-all-matches').addClass('d-none');
+    }
+
+    function test() {
+        var rows = $('.rule-trigger-holder');
+        var incomplete = 0 === rows.length || rows.filter(function () {
+            return '' === value($(this));
+        }).length > 0;
+        var data = $('input[name="strict"]:checked, .rule-trigger-tbody input, .rule-trigger-tbody select').serialize();
+        if (!incomplete && data === lastData) {
+            return;
+        }
+        if (null !== request) {
+            request.abort();
+            request = null;
+        }
+        if (incomplete) {
+            lastData = null;
+            clear('\u2013', panel.data('incomplete'));
+            return;
+        }
+        lastData = data;
+        panel.addClass('bf-rf-busy');
+        request = $.get('rules/test', data + '&live=1').done(function (result) {
+            show(result.count, result.label);
+            var list = panel.find('.bf-rf-matches').html(result.html);
+            panel.find('.bf-rf-all-matches').text(result.more).toggleClass('d-none', list.children().length <= 5);
+            panel.removeClass('bf-rf-busy');
+        }).fail(function (xhr, reason) {
+            if ('abort' === reason) {
+                return;
+            }
+            lastData = null;
+            panel.removeClass('bf-rf-busy');
+            clear('\u2013', panel.data('failed'));
+        });
+    }
+
+    function changed() {
+        sentence();
+        window.clearTimeout(timer);
+        timer = window.setTimeout(test, 600);
+    }
+
+    // keyup too: picking a suggestion with the keyboard fills the box without an input event.
+    form.on('input change keyup', changed);
+    // rows come and go, and autocomplete fills boxes without an input event.
+    new MutationObserver(changed).observe(form.find('.rule-trigger-tbody')[0], {childList: true});
+    new MutationObserver(changed).observe(form.find('.rule-action-tbody')[0], {childList: true});
+    form.on('focusout click', '.bf-rf-row', function () {
+        window.setTimeout(changed, 200);
     });
-    return false;
+
+    $('.bf-rf-test').on('click', function () {
+        lastData = null;
+        test();
+        panel[0].scrollIntoView({behavior: 'smooth', block: 'nearest'});
+        panel[0].focus({preventScroll: true});
+    });
+    panel.find('.bf-rf-all-matches').on('click', function () {
+        panel.find('.bf-rf-match').removeClass('d-none');
+        $(this).addClass('d-none');
+    });
+
+    // rows added through the server arrive with their value boxes not yet set up.
+    changed();
 }
