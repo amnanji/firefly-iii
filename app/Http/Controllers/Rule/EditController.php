@@ -29,6 +29,7 @@ use FireflyIII\Http\Controllers\Controller;
 use FireflyIII\Http\Requests\RuleFormRequest;
 use FireflyIII\Models\Rule;
 use FireflyIII\Repositories\Rule\RuleRepositoryInterface;
+use FireflyIII\Repositories\RuleGroup\RuleGroupRepositoryInterface;
 use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\Support\Http\Controllers\RenderPartialViews;
 use FireflyIII\Support\Http\Controllers\RuleManagement;
@@ -141,6 +142,7 @@ final class EditController extends Controller
             'triggerCount'   => $triggerCount,
             'actionCount'    => $actionCount,
             'from'           => $this->requestFrom,
+            'ruleGroups'   => app(RuleGroupRepositoryInterface::class)->get(),
         ]);
     }
 

@@ -161,6 +161,9 @@ final class SelectController extends Controller
 
         $rule->ruleTriggers = $triggers;
 
+        // the edit page's live test only looks at recent transactions, and counts all of them.
+        $live               = '1' === $request->input('live');
+
         // create new rule engine:
         /** @var RuleEngineInterface $newRuleEngine */
         $newRuleEngine      = app(RuleEngineInterface::class);
@@ -168,7 +171,20 @@ final class SelectController extends Controller
         // set rules:
         $newRuleEngine->setRules(new Collection()->push($rule));
         $newRuleEngine->setRefreshTriggers(false);
+        if ($live) {
+            $newRuleEngine->addOperator(['type' => 'date_after', 'value' => today(config('app.timezone'))->subMonthsNoOverflow(3)->format('Y-m-d')]);
+        }
         $collection         = $newRuleEngine->find();
+        if ($live) {
+            $rows = $collection->flatMap(static fn (array $group): array => array_values($group['transactions']))->sortByDesc('date')->values();
+
+            return response()->json([
+                'count' => $rows->count(),
+                'label' => trans_choice('firefly.rf_matches', $rows->count()),
+                'more'  => trans('firefly.rf_see_all', ['count' => min(50, $rows->count())]),
+                'html'  => view('rules.partials.live-matches', ['rows' => $rows->take(50)])->render(),
+            ]);
+        }
         $collection         = $collection->slice(0, 20);
 
         // Warn the user if only a subset of transactions is returned

@@ -32,6 +32,7 @@ use FireflyIII\Models\Rule;
 use FireflyIII\Models\RuleGroup;
 use FireflyIII\Models\TransactionJournal;
 use FireflyIII\Repositories\Rule\RuleRepositoryInterface;
+use FireflyIII\Repositories\RuleGroup\RuleGroupRepositoryInterface;
 use FireflyIII\Support\Facades\Preferences;
 use FireflyIII\Support\Http\Controllers\ModelInformation;
 use FireflyIII\Support\Http\Controllers\RuleManagement;
@@ -136,6 +137,7 @@ final class CreateController extends Controller
             'ruleGroup'    => $ruleGroup,
             'subTitle'     => $subTitle,
             'from'         => $this->requestFrom,
+            'ruleGroups'   => app(RuleGroupRepositoryInterface::class)->get(),
         ]);
     }
 
@@ -189,6 +191,7 @@ final class CreateController extends Controller
             'actionCount'  => $actionCount,
             'subTitle'     => $subTitle,
             'from'         => $this->requestFrom,
+            'ruleGroups'   => app(RuleGroupRepositoryInterface::class)->get(),
         ]);
     }
 
@@ -237,6 +240,7 @@ final class CreateController extends Controller
             'actionCount'  => $actionCount,
             'subTitle'     => $subTitle,
             'from'         => $this->requestFrom,
+            'ruleGroups'   => app(RuleGroupRepositoryInterface::class)->get(),
         ]);
     }
 
