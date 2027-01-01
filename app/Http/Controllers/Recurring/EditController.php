@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace FireflyIII\Http\Controllers\Recurring;
 
+use FireflyIII\Repositories\Currency\CurrencyRepositoryInterface;
 use FireflyIII\Enums\RecurrenceRepetitionWeekend;
 use FireflyIII\Exceptions\FireflyException;
 use FireflyIII\Helpers\Attachments\AttachmentHelperInterface;
@@ -165,6 +166,7 @@ final class EditController extends Controller
             'repetitionEnd'    => $repetitionEnd,
             'repetitionEnds'   => $repetitionEnds,
             'from'             => $this->requestFrom,
+            'currencySymbols'  => $this->currencySymbols(),
         ]);
     }
 
@@ -202,5 +204,17 @@ final class EditController extends Controller
         }
 
         return redirect(route('recurring.show', [$recurrence->id]));
+    }
+
+    /**
+     * Symbol and decimal places per currency, for the amounts the form reads back.
+     */
+    private function currencySymbols(): array
+    {
+        return app(CurrencyRepositoryInterface::class)
+            ->get()
+            ->mapWithKeys(static fn ($currency): array => [$currency->id => ['symbol' => $currency->symbol, 'dp' => $currency->decimal_places]])
+            ->all()
+        ;
     }
 }

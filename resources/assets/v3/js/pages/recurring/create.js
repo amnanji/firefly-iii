@@ -33,6 +33,7 @@ import { createButtonSwitcher } from "./shared/create-button-switcher.js";
 import { respondToFirstDateChange } from "./shared/respond-to-first-date-change.js";
 import { switchTransactionType } from "./shared/switch-transaction-type.js";
 import { respondToRepetitionEnd } from "./shared/respond-to-repetition-end.js";
+import { startLiveSummary } from "./shared/live-summary.js";
 // stylesheets
 import "fullcalendar/skeleton.css"; // ALWAYS NEED SKELETON
 import "fullcalendar/themes/monarch/theme.css"; // YOUR THEME
@@ -49,7 +50,8 @@ let create = function () {
             createTagField("ffInput_tags");
             createAutocomplete("ffInput_category", "./api/v1/autocomplete/categories");
             createButtonSwitcher();
-            switchTransactionType("withdrawal");
+            // after a rejected save this is the type that was picked.
+            switchTransactionType(document.getElementsByName("transaction_type")[0].value);
             this.respondToFirstDateChange();
             respondToRepetitionEnd();
             document.getElementById("ffInput_first_date").addEventListener("change", this.respondToFirstDateChange);
@@ -66,6 +68,7 @@ let create = function () {
             });
             this.calendar.render();
             document.getElementById("calendar-link").addEventListener("click", this.showRepCalendar.bind(this));
+            startLiveSummary();
         },
         showRepCalendar() {
             let eventsUrl = document.getElementById("eventsUrl").value;

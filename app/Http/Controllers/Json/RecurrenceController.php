@@ -88,11 +88,17 @@ final class RecurrenceController extends Controller
         $skip                          = clamp($skip, 0, 31);
         $weekend                       = clamp($weekend, 1, 4);
 
-        $start                         = session()->get('start');
+        // the form's "next dates" count from today, whatever period is on screen.
+        $start                         = $request->boolean('upcoming') ? today(config('app.timezone')) : session()->get('start');
 
         if (!$endDate instanceof Carbon) {
             // safety catch:
             $endDate = now()->addYear();
+        }
+
+        // a half-typed year would have every day since then built up, until memory runs out.
+        if ($firstDate instanceof Carbon && $firstDate->year < 1970) {
+            return response()->json();
         }
 
         if (!$start instanceof Carbon || !$firstDate instanceof Carbon) {
@@ -102,7 +108,8 @@ final class RecurrenceController extends Controller
         $start->startOfDay();
 
         // if $firstDate is beyond $end, simply return an empty array.
-        if ($firstDate->gt($endDate)) {
+        // not for "a number of times", which has no end date to be beyond.
+        if ('times' !== $endsAt && $firstDate->gt($endDate)) {
             return response()->json();
         }
         // if $firstDate is beyond start, use that one:
@@ -130,7 +137,11 @@ final class RecurrenceController extends Controller
             $occurrences = $this->recurring->getOccurrencesInRange($repetition, $actualStart, $actualEnd);
         }
         if ('times' === $endsAt) {
-            $occurrences = $this->recurring->getXOccurrences($repetition, $actualStart, $repetitions);
+            // the same calculation as the job that creates them, which counts the first date itself.
+            // look far enough ahead for every repetition, with room for skipped weekends.
+            $days        = ['daily' => 1, 'weekly' => 7, 'monthly' => 31, 'ndom' => 31, 'yearly' => 366][$repetitionType] ?? 1;
+            $horizon     = $actualStart->copy()->addDays(($repetitions + 1) * ($skip + 1) * $days * 2);
+            $occurrences = array_slice($this->recurring->getOccurrencesInRange($repetition, clone $actualStart, $horizon), 0, $repetitions);
         }
         if ('times' !== $endsAt && 'until_date' !== $endsAt) {
             // 'forever'

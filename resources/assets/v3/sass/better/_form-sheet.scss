@@ -78,7 +78,8 @@
 }
 
 // switches instead of checkboxes.
-.bf-fs-card .form-check {
+.bf-fs-card .form-check,
+.bf-rec .form-check {
     display: flex;
     flex-wrap: wrap;
     gap: 0 0.75rem;
