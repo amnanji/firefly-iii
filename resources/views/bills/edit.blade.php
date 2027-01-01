@@ -1,70 +1,46 @@
 @extends('layout.v3.session')
 @section('content')
 
-    <form data-ff-done="bill" data-ff-land="answer" method="post" action="{{ route('subscriptions.update', $bill->id) }}" class="form-horizontal" accept-charset="UTF-8"
+    <form data-ff-done="bill" data-ff-land="answer" method="post" action="{{ route('subscriptions.update', $bill->id) }}" class="form-horizontal bf-fs" accept-charset="UTF-8"
           enctype="multipart/form-data">
         <input type="hidden" name="_token" value="{{ csrf_token() }}"/>
         <input type="hidden" name="_from" value="{{ $from }}" />
         <input type="hidden" name="id" value="{{ $bill->id }}"/>
 
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.mandatoryFields') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        @if($rules->count() > 0)
-                            {!! ExpandedForm::text('name', $bill->name, ['helpText' => trans_choice('firefly.bill_edit_rules', $rules->count())]) !!}
-                        @else
-                            {!! ExpandedForm::text('name', $bill->name) !!}
-                        @endif
-                        {!! CurrencyForm::currencyList('transaction_currency_id') !!}
-                        {!! ExpandedForm::amountNoCurrency('amount_min', $bill->amount_min) !!}
-                        {!! ExpandedForm::amountNoCurrency('amount_max',  $bill->amount_max) !!}
-                        {!! ExpandedForm::date('date',$bill->date->format('Y-m-d')) !!}
-                        {!! ExpandedForm::select('repeat_freq', $periods, $bill->repeat_freq) !!}
-                        {!! ExpandedForm::integer('skip', $bill->skip, ['helpText' => trans('firefly.skip_help_text')])  !!}
-                    </div>
-                </div>
+        @include('form.sheet.top', ['cancel' => route('subscriptions.index'), 'save' => __('firefly.update_bill')])
 
+        <div class="card bf-fs-card">
+            <div class="card-body">
+                <h3 class="bf-fs-head">{{ __('firefly.fs_subscription') }}</h3>
+                @if($rules->count() > 0)
+                    {!! ExpandedForm::text('name', $bill->name, ['helpText' => trans_choice('firefly.bill_edit_rules', $rules->count())]) !!}
+                @else
+                    {!! ExpandedForm::text('name', $bill->name) !!}
+                @endif
+                {!! CurrencyForm::currencyList('transaction_currency_id') !!}
+                {!! ExpandedForm::amountNoCurrency('amount_min', $bill->amount_min) !!}
+                {!! ExpandedForm::amountNoCurrency('amount_max', $bill->amount_max) !!}
+                {!! ExpandedForm::checkbox('active', 1) !!}
 
-            </div>
-            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.optionalFields') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        {!! ExpandedForm::date('bill_end_date',null, ['helpText' => trans('firefly.bill_end_date_help')])  !!}
-                        {!! ExpandedForm::date('extension_date',null,['helpText' => trans('firefly.bill_extension_date_help')] )  !!}
+                <h3 class="bf-fs-head">{{ __('firefly.fs_when') }}</h3>
+                {!! ExpandedForm::date('date', $bill->date->format('Y-m-d')) !!}
+                {!! ExpandedForm::select('repeat_freq', $periods, $bill->repeat_freq) !!}
+                {!! ExpandedForm::integer('skip', $bill->skip, ['helpText' => trans('firefly.skip_help_text')]) !!}
+                {!! ExpandedForm::date('bill_end_date', null, ['helpText' => trans('firefly.bill_end_date_help')]) !!}
+                {!! ExpandedForm::date('extension_date', null, ['helpText' => trans('firefly.bill_extension_date_help')]) !!}
 
-                        {!! ExpandedForm::textarea('notes',null,['helpText' => trans('firefly.field_supports_markdown')])  !!}
-                        {!! ExpandedForm::file('attachments[]', ['multiple' => 'multiple','helpText' => trans('firefly.upload_max_file_size', ['size' => print_nice_filesize($uploadSize)])]) !!}
-                        {!! ExpandedForm::objectGroup()  !!}
-                        {!! ExpandedForm::checkbox('active', 1) !!}
+                <h3 class="bf-fs-head">{{ __('firefly.fs_extras') }}</h3>
+                {!! ExpandedForm::textarea('notes', null, ['helpText' => trans('firefly.field_supports_markdown')]) !!}
+                {!! ExpandedForm::file('attachments[]', ['multiple' => 'multiple', 'helpText' => trans('firefly.upload_max_file_size', ['size' => print_nice_filesize($uploadSize)])]) !!}
+                {!! ExpandedForm::objectGroup() !!}
 
-                    </div>
+                <div class="bf-fs-options">
+                    {!! ExpandedForm::optionsList('update','bill') !!}
                 </div>
             </div>
         </div>
-        <div class="row">
-            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-                <div class="card mb-2">
-                    <div class="card-header">
-                        <h3 class="card-title">{{ __('firefly.options') }}</h3>
-                    </div>
-                    <div class="card-body">
-                        {!! ExpandedForm::optionsList('update','bill') !!}
-                    </div>
-                    <div class="card-footer text-end">
-                        <button type="submit" class="btn btn-success">
-                            {{ __('firefly.update_bill') }}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+
+        @include('form.sheet.bottom', ['cancel' => route('subscriptions.index'), 'save' => __('firefly.update_bill')])
     </form>
 
 @endsection
