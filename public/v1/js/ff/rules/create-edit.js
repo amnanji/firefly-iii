@@ -568,7 +568,8 @@ function startLivePreview() {
         timer = window.setTimeout(test, 600);
     }
 
-    form.on('input change', changed);
+    // keyup too: picking a suggestion with the keyboard fills the box without an input event.
+    form.on('input change keyup', changed);
     // rows come and go, and autocomplete fills boxes without an input event.
     new MutationObserver(changed).observe(form.find('.rule-trigger-tbody')[0], {childList: true});
     new MutationObserver(changed).observe(form.find('.rule-action-tbody')[0], {childList: true});

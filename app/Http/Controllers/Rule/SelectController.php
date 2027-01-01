@@ -171,12 +171,18 @@ final class SelectController extends Controller
         // set rules:
         $newRuleEngine->setRules(new Collection()->push($rule));
         $newRuleEngine->setRefreshTriggers(false);
-        if ($live) {
-            $newRuleEngine->addOperator(['type' => 'date_after', 'value' => today(config('app.timezone'))->subMonthsNoOverflow(3)->format('Y-m-d')]);
-        }
         $collection         = $newRuleEngine->find();
         if ($live) {
-            $rows = $collection->flatMap(static fn (array $group): array => array_values($group['transactions']))->sortByDesc('date')->values();
+            // filtered here, not in the engine: an added date operator would replace the rule's own
+            // "date is after" condition. A split can be found by two conditions, so count it once.
+            $since = today(config('app.timezone'))->subMonthsNoOverflow(3);
+            $rows  = $collection
+                ->flatMap(static fn (array $group): array => array_values($group['transactions']))
+                ->filter(static fn (array $row): bool => $row['date']->gte($since))
+                ->unique('transaction_journal_id')
+                ->sortByDesc('date')
+                ->values()
+            ;
 
             return response()->json([
                 'count' => $rows->count(),
